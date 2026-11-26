@@ -1,0 +1,2498 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "//www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html class="side-panel" xmlns="//www.w3.org/1999/xhtml" xml:lang="ko" lang="ko">
+
+
+
+    <head><script>(function(i, s, o, g, r) {
+    var a = s.createElement(o);
+    var m = s.getElementsByTagName(o)[0];
+    a.async = true;
+    a.src = g;
+    a.onload = function() {
+        if (i[r].init) {
+            i[r].init('https://js-error-tracer-api.cafe24.com', 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJvcGM0NTQ2LmNhZmUyNC5jb20iLCJhdWQiOiJqcy1lcnJvci10cmFjZXItYXBpLmNhZmUyNC5jb20iLCJtYWxsX2lkIjoib3BjNDU0NiIsInNob3Bfbm8iOjEsInBhdGhfcm9sZSI6IlBST0RVQ1RfU0VBUkNIIiwibGFuZ3VhZ2VfY29kZSI6ImtvX0tSIiwiY291bnRyeV9jb2RlIjoiS1IiLCJpc195dHMiOmZhbHNlLCJpc19jb250YWluZXIiOmZhbHNlLCJ3b3Jrc3BhY2UiOiJwcm9kdWN0aW9uIn0.vv18_ZhRLc-jPGgFJUX-dDfrSIsb6p0YXBeQ5hUyCYo', {"errors":{"path":"\/api\/v1\/store","collectWindowErrors":true,"preventDuplicateReports":true,"storageKeyPrefix":"EC_JET.PRODUCT_SEARCH","samplingEnabled":true,"samplingRate":0.5},"vitals":{"path":"\/api\/v1\/vitals","samplingEnabled":true,"samplingRate":0.3},"resources":{"path":"\/api\/v1\/resources","samplingEnabled":true,"samplingRate":0.5,"durationThreshold":3000}});
+        }
+    };
+    m.parentNode.insertBefore(a, m);
+}(window, document, 'script', '//assets.poxo.com/jet/jet.js', 'EC_JET'));</script>
+<script type="text/javascript">window.CAFE24 = window.CAFE24 || {};CAFE24.ROUTE = {"is_mobile":false,"is_need_route":false,"language_code":"ZZ","path":{"origin":"\/product\/search.html","result":"\/product\/search.html","prefix":""},"shop_no":0,"skin_code":"default","support_language_list":{"ar":"ar_EG","ar-EG":"ar_EG","de":"de_DE","de-DE":"de_DE","en":"en_US","en-IN":"en_IN","en-PH":"en_PH","en-US":"en_US","es":"es_ES","es-ES":"es_ES","hi":"hi_IN","hi-IN":"hi_IN","id":"id_ID","id-ID":"id_ID","it":"it_IT","it-IT":"it_IT","ja":"ja_JP","ja-JP":"ja_JP","ko":"ko_KR","ko-KR":"ko_KR","ms":"ms_MY","ms-MY":"ms_MY","pt":"pt_PT","pt-PT":"pt_PT","ru":"ru_RU","ru-RU":"ru_RU","th":"th_TH","th-TH":"th_TH","tr":"tr_TR","tr-TR":"tr_TR","vi":"vi_VN","vi-VN":"vi_VN","zh":"zh_CN","zh-CN":"zh_CN","zh-HK":"zh_HK","zh-MO":"zh_MO","zh-SG":"zh_SG","zh-TW":"zh_TW"}};</script><script type="text/javascript">if (typeof EC_ROUTE === "undefined") {
+    /**
+     * 프론트용 라우트 플러그인
+     * @type {{bInit: boolean, init: EC_ROUTE.init}}
+     * CAFE24.ROUTE 참조
+     */
+    var EC_ROUTE = {
+        EC_DOMAIN_PATH_INFO: 'EC_DOMAIN_PATH_INFO',
+        bInit: false,
+        aFromList: [],
+        aToList: [],
+        aCleanFilter: null,
+        init: function () {
+            if (this.bInit || typeof CAFE24.ROUTE === 'undefined') {
+                return;
+            }
+            this.bInit = true;
+            this.aCleanFilter = [
+                /^shop[1-9][0-9]*$/,
+                /^(m|p)$/,
+                new RegExp('^(' + Object.keys(CAFE24.ROUTE.support_language_list).join('|')  + ')$'),
+                /^skin-(base|skin[1-9][0-9]*|mobile[0-9]*)$/,
+            ];
+        },
+        isNeedRoute: function ()
+        {
+            return CAFE24.ROUTE.is_need_route;
+        },
+        /**
+         *
+         * @param iShopNo
+         * @param bMobile
+         * @param sFrontLanguage
+         * @param sSkinCode
+         * @returns {*|string}
+         */
+        getUrlDomain: function (iShopNo, bMobile, sFrontLanguage, sSkinCode)
+        {
+            var oRouteConfig = {};
+            if (typeof iShopNo == 'undefined') {
+                oRouteConfig.shop_no = CAFE24.SDE_SHOP_NUM;
+            } else {
+                oRouteConfig.shop_no = iShopNo;
+            }
+            if (typeof bMobile == 'undefined') {
+                oRouteConfig.is_mobile = false;
+            } else {
+                oRouteConfig.is_mobile = bMobile;
+            }
+            if (typeof sFrontLanguage == 'undefined') {
+                oRouteConfig.language_code = '';
+            }else {
+                oRouteConfig.language_code = sFrontLanguage; // 내부에서 로직으로 동작할땐 언어_지역 형태의 로케일 형태를 따른다.
+            }
+            if (typeof sSkinCode == 'undefined') {
+                oRouteConfig.skin_code = '';
+            }else {
+                oRouteConfig.skin_code = sSkinCode;
+            }
+
+            var sDomain = '';
+            if (oRouteConfig.shop_no != CAFE24.SDE_SHOP_NUM) {
+                // 접근된 다른 멀티샵 도메인 정보는 primary domain 를 조회해야함으로 ajax 를 통해 정보를 얻는다.
+                sDomain = this._getUrlDomainMultishop(oRouteConfig);
+            } else {
+                // 샵이 동일할 경우에는 접근된 domain 에 path 정보만 정리하여 반환함.
+                sDomain = this._getUrlDomain(oRouteConfig);
+            }
+            return sDomain;
+        },
+        _getUrlDomainMultishop: function (oRouteConfig)
+        {
+            var sDomain = '';
+            EC$.ajax({
+                type: 'GET',
+                url: '/exec/front/Shop/Domain',
+                data: {
+                    '_shop_no' : oRouteConfig.shop_no,
+                    'is_mobile' : oRouteConfig.is_mobile,
+                    'language_code' : oRouteConfig.language_code,
+                    'skin_code' : oRouteConfig.skin_code,
+                },
+                async: false,
+                dataType: 'json',
+                cache: true,
+                success: function(oResult) {
+                    switch (oResult.code) {
+                        case '0000' :
+                            sDomain = oResult.data;
+                            break;
+                        default :
+                            break;
+                    }
+                    return false;
+                }
+            });
+            return sDomain;
+        },
+        _getUrlDomain: function (oRouteConfig)
+        {
+            oRouteConfig.domain = this._getCreateHost(oRouteConfig);
+            return location.protocol + '//' + oRouteConfig.domain + this._getCreateUri(oRouteConfig);
+        },
+        _getCreateHost : function (oRouteConfig)
+        {
+            var sHost = location.host;
+            var aHost = sHost.split('.');
+            if (this.isBaseDomain(sHost)) {
+                if (aHost.length > 3) {
+                    aHost[0] = '';
+                }
+            } else if (oRouteConfig.is_mobile) {
+                if (this.isMobileDomain()) {
+                    oRouteConfig.is_mobile = false;
+                }
+            }
+            return aHost.filter(Boolean).join('.');
+        },
+        _getCreateUri: function (oRouteInfo)
+        {
+            var aUrl = [];
+            if (this.isBaseDomain() && oRouteInfo.shop_no > 1) {
+                aUrl.push('shop' + oRouteInfo.shop_no);
+            }
+            if (oRouteInfo.is_mobile) {
+                aUrl.push('m');
+            }
+            if (oRouteInfo.language_code != 'ZZ' && oRouteInfo.language_code != '') {
+                var iIndex = Object.values(CAFE24.ROUTE.support_language_list).indexOf(oRouteInfo.language_code);
+                if (iIndex !== -1) {
+                    aUrl.push(Object.keys(CAFE24.ROUTE.support_language_list)[iIndex]);
+                }
+            }
+            if (this.isBaseDomain() && oRouteInfo.skin_code != 'default' && oRouteInfo.skin_code != '') {
+                aUrl.push('skin-' + oRouteInfo.skin_code);
+            }
+            var sUrl= '/';
+            if (aUrl.length > 0) {
+                sUrl= '/' + aUrl.join('/');
+                sUrl = this.rtrim(sUrl, '/');
+            }
+            return sUrl;
+        },
+        /**
+         * en, en-US => en_US
+         */
+        convertValidLanguageCode: function (sUrlLanguageCode)
+        {
+            if (typeof CAFE24.ROUTE.support_language_list[sUrlLanguageCode] != 'undefined') {
+                return CAFE24.ROUTE.support_language_list[sUrlLanguageCode];
+            }
+            return false;
+        },
+        isMobileDomain: function (sHost)
+        {
+            if (typeof sHost == 'undefined') {
+                sHost = location.host;
+            }
+            var aMatched = sHost.match(/^(m|mobile|skin\-mobile|skin\-mobile[0-9]+[\-]{2}shop[0-9]+|skin\-mobile[0-9]+|mobile[\-]{2}shop[0-9]+)\./i);
+            return aMatched != null;
+        },
+        isBaseDomain: function (sHost)
+        {
+            if (typeof sHost == 'undefined') {
+                sHost = location.host;
+            }
+            return sHost.indexOf(CAFE24.GLOBAL_INFO.getRootDomain()) !== -1;
+        },
+        removePrefixUrl: function (sUrl)
+        {
+            if (this.isNeedRoute()) {
+                sUrl = sUrl.replace(this.getPrefixUrl('/'), '/'); // 자동으로  prefix 붙은 영역을 제거해준다.
+            }
+            return sUrl;
+        },
+        getPrefixUrl: function (sUrl)
+        {
+            if (this.isNeedRoute() === false) {
+                return sUrl;
+            }
+            if (sUrl.indexOf('/') !== 0) {
+                return sUrl;
+            }
+            if (sUrl.match(/^\/{2,}/) !== null) {
+                return sUrl;
+            }
+
+            var iCachedPosition = this.aFromList.indexOf(sUrl);
+            if (iCachedPosition > -1) {
+                return this.aToList[iCachedPosition];
+            }
+
+            var bTailSlash = (sCleanUrl !== '/' && sUrl.substr(-1) === '/');
+            var sCleanUrl = this.getCleanUrl(sUrl);
+            var aPrefixPart = CAFE24.ROUTE.path.prefix.split('/');
+            var aUrlPart = sCleanUrl.split('/');
+            var bMatched = true;
+            var sReturnUrl = sCleanUrl;
+            if (aUrlPart.length < aPrefixPart.length) {
+                bMatched = false;
+            } else {
+                for (var i = 0; i < aPrefixPart.length ; i++) {
+                    if (aPrefixPart[i] != aUrlPart[i]) {
+                        bMatched = false;
+                        break;
+                    }
+                }
+            }
+            if (bMatched === false) {
+                if (sCleanUrl == '/') {
+                    sReturnUrl = CAFE24.ROUTE.path.prefix;
+                } else {
+                    sReturnUrl = CAFE24.ROUTE.path.prefix +  sCleanUrl;
+                }
+                sReturnUrl = bTailSlash ? sReturnUrl : this.rtrim(sReturnUrl, '/')
+                this.aFromList.push(sUrl);
+                this.aToList.push(sReturnUrl);
+            }
+            return sReturnUrl;
+        },
+        /**
+         * document.location.pathname 이 필요할 경우 사용한다.
+         * @returns {*}
+         */
+        getPathName: function()
+        {
+            if (typeof CAFE24.ROUTE.path.result == 'undefined') {
+                return document.location.pathname;
+            }
+            return CAFE24.ROUTE.path.result;
+        },
+        rtrim: function (str, chr)
+        {
+            var rgxtrim = (!chr) ? new RegExp('\\s+$') : new RegExp(chr+'+$');
+            return str.replace(rgxtrim, '');
+        },
+        getShopNo: function ()
+        {
+            return CAFE24.ROUTE.shop_no;
+        },
+        getSkinCode: function ()
+        {
+            return CAFE24.ROUTE.skin_code;
+        },
+        getLanguageCode: function ()
+        {
+            return CAFE24.ROUTE.language_code;
+        },
+        getMobile: function ()
+        {
+            return CAFE24.ROUTE.is_mobile;
+        },
+        getIsMobile: function ()
+        {
+            return CAFE24.ROUTE.is_mobile || CAFE24.ROUTE.skin_code.match(/^mobile[0-9]*$/);
+        },
+        getCleanUrl: function (sUrl)
+        {
+            if (sUrl === '/') {
+                return sUrl;
+            }
+
+            var aUrl = sUrl.split('/');
+            aUrl.shift();
+
+            if (aUrl.length < 1) {
+                return sUrl;
+            }
+
+            // 현재 4 depth 까지 미리보기 기능이 구현되어있음
+            var iPos = 0;
+            var bFind = false;
+            for (var i = 0; i < aUrl.length ; i++) {
+                bFind = false;
+                for (var iSub = iPos, iSubCount = this.aCleanFilter.length; iSub < iSubCount ; iSub++) {
+                    if (aUrl[i].match(this.aCleanFilter[iSub]) !== null) {
+                        bFind = true;
+                        iPos = iSub + 1;
+                        aUrl.splice(i, 1);
+                        i--; // aUrl 을 삭제해 주었으니 검색 조건을 -1 제거하여 초기화 한다. 다음 for i++ 로 증감 조회됨.
+                        break;
+                    }
+                }
+                if (bFind === false) {
+                    break;
+                }
+            }
+            return '/' + aUrl.join('/');
+        },
+        getIsEasyUrl : function ()
+        {
+            return !window.location.pathname.match(/^[\w\/\-\.]+(php|html|htm)$/i);
+        }
+    };
+    EC_ROUTE.init();
+}
+</script>
+<meta name="path_role" content="PRODUCT_SEARCH" />
+<meta name="author" content="퍼시스스토어 에 오신것을 환영합니다. 퍼시스스토어은 사무용가구 전문브랜드인 퍼시스쇼핑몰 입니다." />
+<meta name="description" content="퍼시스스토어 퍼시스몰 퍼시스가구 퍼시스의자 퍼시스책상 퍼시스데스크 퍼시스테이블 사무용책상 사무용의자 사무용소파 회의용테이블 중역책상 중역의자" />
+<meta name="keywords" content="퍼시스 퍼시스쇼핑몰 퍼시스가구 퍼시스의자 퍼시스책상 퍼시스테이블 퍼시스데스크 사무용가구 사무용책상 사무용의자 회의용테이블 파티션 퍼시스매장 퍼시스사무용책상 중역의자 중역책상 사무용쇼파 퍼시스책장 퍼시스사무용의자 퍼시스사무용가구 퍼시스서랍장 퍼시스캐비넷 퍼시스사이트 스탠딩책상 각도조절책상 스탠딩데스크
+" /><meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+
+        <!-- Basic -->
+        
+        <meta http-equiv="X-UA-Compatible" content="IE=edge"/>	
+        <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1.0, shrink-to-fit=no"/>
+        
+    <!-- PG크로스브라우징필수내용 -->
+    <meta http-equiv="Cache-Control" content="no-cache"/>
+    <meta http-equiv="Expires" content="0"/>
+    <meta http-equiv="Pragma" content="no-cache"/>
+
+
+    <!-- Web Fonts  -->
+    <link id="googleFonts" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700,800%7CShadows+Into+Light&amp;display=swap" rel="stylesheet" type="text/css"/>
+    <!-- Vendor CSS -->
+    <link rel="stylesheet" href="/_html/vendor/bootstrap/bootstrap.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css"/>
+	<link rel="stylesheet" href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css"/>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/simple-line-icons/2.5.5/css/simple-line-icons.min.css"/>
+    <link rel="stylesheet" href="/_html/vendor/animate/animate.compat.css"/>
+    <link rel="stylesheet" href="/_html/vendor/simple-line-icons/css/simple-line-icons.min.css"/>
+    <link rel="stylesheet" href="/_html/vendor/owl.carousel/assets/owl.carousel.min.css"/>
+    <link rel="stylesheet" href="/_html/vendor/owl.carousel/assets/owl.theme.default.min.css"/>
+    <link rel="stylesheet" href="/_html/vendor/magnific-popup/magnific-popup.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Swiper/4.3.3/css/swiper.css"/>
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.0/dist/aos.css"/>
+    <!-- Theme CSS -->
+    <link rel="stylesheet" href="/_html/css/theme.css"/>
+    <link rel="stylesheet" href="/_html/css/theme-elements.css"/>
+    <link rel="stylesheet" href="/_html/css/theme-blog.css"/>
+    <link rel="stylesheet" href="/_html/css/theme-shop.css"/>
+	<link rel="stylesheet" href="/_html/css/theme-font.css"/>
+
+
+	<!-- Skin Color CSS -->
+	<link id="skinCSS" rel="stylesheet" href="/_html/css/skin-color-red.css"/>
+
+
+    <!-- 카페24 Resource -->
+    <!--[if lt IE 9]>
+    <script src="http://css3-mediaqueries-js.googlecode.com/svn/trunk/css3-mediaqueries.js"></script>
+    <script src="https://oss.maxcdn.com/html5shiv/3.7.2/html5shiv.min.js"></script>
+    <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
+    <![endif]-->
+    <!--해당 CSS는 쇼핑몰 전체 페이지에 영향을 줍니다. 삭제와 수정에 주의해주세요.-->
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+     
+
+	<!--  m_module 반응형 전용 css -->
+	
+    
+
+    <!-- 스마트디자인에서는 JQuery 1.4.4 버전이 내장되어있습니다. 추가로 호출하면 충돌이 생길 수 있습니다. -->
+    
+    
+    
+    <script type="text/javascript" src="/ec-js/common.js"></script>   
+
+    <!-- Head Libs -->
+    <script src="/_html/vendor/modernizr/modernizr.min.js"></script>
+
+
+
+
+
+
+        
+        <!--사용자 커스텀 CSS-->
+        
+        
+
+<!-- Google Tag Manager 2025년~ -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-534K42MN');</script>
+<!-- End Google Tag Manager -->
+        
+        
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-137909301-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-137909301-1');
+</script>
+
+<link rel="canonical" href="https://fursys-store.com/product/search.html" />
+<meta property="og:url" content="https://fursys-store.com/product/search.html" />
+<meta property="og:title" content="퍼시스 FURSYS" />
+<meta property="og:description" content="대한민국 오피스의 변화를 선도하는 사무가구 대표 기업" />
+<meta property="og:site_name" content="퍼시스스토어" />
+<meta property="og:type" content="website" />
+<meta name="google-site-verification" content="_jZtGFrscM8l9Cm2EWZ5_SuzisO8a-2grVCluVCurzY" />
+<meta name="naver-site-verification" content="ea2b2fdcec213e7d466ee0a498232e60313bb6ed" />
+<link rel="shortcut icon" href="/web/upload/favicon-797682c33184ece9f7dde1010d2bfd15.ico" />
+<link rel="manifest" href="/web/upload/pwa/manifest-fce4800f8dc070d7083f5fa08392bfa9.json" crossorigin="anonymous" />
+<script type="text/javascript" src="//wcs.naver.net/wcslog.js"></script>
+<script type="text/javascript">var CAFE24API = { instance: [], MALL_ID: 'opc4546', SHOP_NO: 1, basicAuthKeys: {}, setBasicAuthKey: function (clientId, basicAuthKey) { if (typeof basicAuthKey !== 'string') { return; } if (clientId) { CAFE24API.basicAuthKeys[clientId] = basicAuthKey; } else { CAFE24API.basicAuthKeys['default'] = basicAuthKey; } }, init: function (appInfo) { if (typeof appInfo == 'object') { if (appInfo.hasOwnProperty('client_id')) { var appKey = appInfo.client_id; } } else { var appKey = appInfo; } if (appKey) { if (!this.instance[appKey]) { CAFE24API.clientId = appKey; if (appInfo.hasOwnProperty('version')) { CAFE24API.version = appInfo.version; } else { if (CAFE24API.hasOwnProperty('version')) { delete CAFE24API.version; } } var copyObject = CAFE24API.constructor(); for (var attr in CAFE24API) { if (CAFE24API.hasOwnProperty(attr)) { copyObject[attr] = CAFE24API[attr]; } } this.instance[appKey] = copyObject; } return this.instance[appKey]; } }, initializeXhr: function () { try { return new XMLHttpRequest(); } catch (error) { return new window.ActiveXObject('Microsoft.XMLHTTP'); } }, fullPath: function (url) { return 'https://opc4546.cafe24api.com' + url; }, getLoginProvider: function (callback) { if (!CAFE24API.__chkValidSessionScope(callback, 'customer')) { return; } callback(null, { 'login': CAPP_ASYNC_METHODS.AppCommon.getLoginProvider() }); }, getCustomerProvider: function (callback) { if (!CAFE24API.__chkValidSessionScope(callback, 'customer')) { return; } callback(null, { 'login': CAPP_ASYNC_METHODS.AppCommon.getCustomerProvider() }); }, getMemberID: function (callback) { if (!CAPP_ASYNC_METHODS.IS_LOGIN) { callback(null); } else { callback(CAPP_ASYNC_METHODS.AppCommon.getMemberID()); } }, getEncryptedMemberId: function (client_id, callback) { if (!CAFE24API.__chkValidSessionScope(callback, 'customer')) { return; } callback(null, CAPP_ASYNC_METHODS.AppCommon.getEncryptedMemberId(client_id)); }, getMemberInfo: function (callback) { callback({ 'id': CAPP_ASYNC_METHODS.AppCommon.getMemberInfo() }); }, getCustomerIDInfo: function (callback) { if (!CAFE24API.__scopeErr(callback, 'application')) { return; } callback(null, { 'id': CAPP_ASYNC_METHODS.AppCommon.getCustomerIDInfo() }); }, getCustomerInfo: function (callback) { if (!CAFE24API.__chkValidSessionScope(callback, 'customer')) { return; } callback(null, { 'customer': CAPP_ASYNC_METHODS.AppCommon.getCustomerInfo() }); }, getDefaultShippingAddress: function (callback) { if (!CAFE24API.__chkValidSessionScope(callback, 'customer')) { return; } callback(null, { 'shipping_address': CAPP_ASYNC_METHODS.AppCommon.getDefaultShippingAddress() }); }, getMileageInfo: function (callback) { if (!CAFE24API.__chkValidSessionScope(callback, 'customer')) { return; } callback(null, { 'mileage': CAPP_ASYNC_METHODS.AppCommon.getMileageInfo() }); }, getPointInfo: function (callback) { if (!CAFE24API.__chkValidSessionScope(callback, 'customer')) { return; } callback(null, { 'point': CAPP_ASYNC_METHODS.AppCommon.getPointInfo() }); }, getDepositInfo: function (callback) { if (!CAFE24API.__chkValidSessionScope(callback, 'customer')) { return; } callback(null, { 'deposit': CAPP_ASYNC_METHODS.AppCommon.getDepositInfo() }); }, getCreditInfo: function (callback) { if (!CAFE24API.__chkValidSessionScope(callback, 'customer')) { return; } callback(null, { 'credit': CAPP_ASYNC_METHODS.AppCommon.getCreditInfo() }); }, getCartList: function (callback) { if (!CAFE24API.__scopeErr(callback, 'personal')) { return; } CAPP_ASYNC_METHODS.AppCommon.getCartList().then(function (data) { callback(null, { 'carts': data }); }); }, getCartInfo: function (callback) { if (!CAFE24API.__chkValidSessionScope(callback, 'personal')) { return; } callback(null, { 'cart': CAPP_ASYNC_METHODS.AppCommon.getCartInfo() }); }, getCartItemList: function (callback) { if (!CAFE24API.__scopeErr(callback, 'order')) { return; } callback(null, { 'items': CAPP_ASYNC_METHODS.AppCommon.getCartItemList() }); }, getCartCount: function (callback) { if (!CAFE24API.__chkValidSessionScope(callback, 'personal')) { return; } callback(null, CAPP_ASYNC_METHODS.AppCommon.getCartCount()); }, getCouponCount: function (callback) { if (!CAFE24API.__chkValidSessionScope(callback, 'promotion')) { return; } callback(null, CAPP_ASYNC_METHODS.AppCommon.getCouponCount()); }, getWishCount: function (callback) { if (!CAFE24API.__chkValidSessionScope(callback, 'personal')) { return; } callback(null, CAPP_ASYNC_METHODS.AppCommon.getWishCount()); }, getShopInfo: function (callback) { if (!CAFE24API.__scopeErr(callback, 'store')) { return; } callback(null, { 'shop': CAPP_ASYNC_METHODS.AppCommon.getShopInfo() }); }, addCurrentProductToCart: function (mall_id, time, app_key, member_id, hmac, callback) { if (!CAFE24API.__scopeErr(callback, 'order')) { return; } CAPP_ASYNC_METHODS.AppCommon.addCurrentProductToCart(mall_id, time, app_key, member_id, hmac).then(function (data) { callback(null, { 'cart': data }); }).catch(function (data) { if (data) { callback(new Error('422'), { 'error': { code: data.code, message: data.message } }); } else { callback(new Error('422'), { 'error': { code: 422, message: 'This sdk is not available on the current page' } }); } }); }, precreateOrder: function (mall_id, time, app_key, member_id, hmac, callback) { if (!CAFE24API.__scopeErr(callback, 'order')) { return; } CAPP_ASYNC_METHODS.AppCommon.precreateOrder(mall_id, time, app_key, member_id, hmac).then(function (data) { callback(null, { 'order': data }); }).catch(function (data) { if (data) { callback(new Error('422'), { 'error': { code: data.code, message: data.message } }); } else { callback(new Error('422'), { 'error': { code: 422, message: 'This sdk is not available on the current page' } }); } }); }, calculatePayment: function (mall_id, request_time, app_key, member_id, request_data_json, hmac, callback) { if (!CAFE24API.__scopeErr(callback, 'order')) { return; } CAPP_ASYNC_METHODS.AppCommon.calculatePayment(mall_id, request_time, app_key, member_id, request_data_json, hmac).then(function (data) { callback(null, { 'expected_payment': data }); }).catch(function (data) { if (data) { callback(new Error('422'), { 'error': { code: data.code, message: data.message } }); } else { callback(new Error('422'), { 'error': { code: 422, message: 'This sdk is not available on the current page' } }); } }); }, precreateOrderV2: function (mall_id, time, app_key, member_id, request_data_json, hmac, callback) { if (!CAFE24API.__scopeErr(callback, 'order')) { return; } CAPP_ASYNC_METHODS.AppCommon.precreateOrderV2(mall_id, time, app_key, member_id, request_data_json, hmac).then(function (data) { callback(null, { 'order': data }); }).catch(function (data) { if (data) { callback(new Error('422'), { 'error': { code: data.code, message: data.message } }); } else { callback(new Error('422'), { 'error': { code: 422, message: 'This sdk is not available on the current page' } }); } }); }, getOrderItemList: function (start_date, end_date, order_status, page, count, order_id, callback) { if (!CAFE24API.__scopeErr(callback, 'order')) { return; } CAPP_ASYNC_METHODS.AppCommon.getOrderItemList(start_date, end_date, order_status, page, count, order_id).then(function (data) { callback(null, { 'items': data }); }).catch(function (data) { if (data) { callback(new Error('422'), { 'error': { code: data.code, message: data.message } }); } else { callback(new Error(422), { 'error': { code: 422, message: 'This sdk is not available on the current page' } }); } }); }, getOrderDetailInfo: function (shop_no, order_id, callback) { if (!CAFE24API.__scopeErr(callback, 'order')) { return; } CAPP_ASYNC_METHODS.AppCommon.getOrderDetailInfo(shop_no, order_id).then(function (data) { callback(null, { 'orders': data }); }).catch(function (data) { if (data) { callback(new Error('422'), { 'error': { code: data.code, message: data.message } }); } else { callback(new Error(422), { 'error': { code: 422, message: 'This sdk is not available on the current page' } }); } }); }, getClaimableItemList: function (order_id, customer_service_type, callback) { if (!CAFE24API.__scopeErr(callback, 'order')) { return; } CAPP_ASYNC_METHODS.AppCommon.getClaimableItemList(order_id, customer_service_type).then(function (data) { callback(null, { 'items': data }); }).catch(function (data) { if (data) { callback(new Error('422'), { 'error': { code: data.code, message: data.message } }); } else { callback(new Error(422), { 'error': { code: 422, message: 'This sdk is not available on the current page' } }); } }); }, emptyCart: function (basket_shipping_type, callback) { if (!CAFE24API.__scopeErr(callback, 'personal')) { return; } CAPP_ASYNC_METHODS.AppCommon.emptyCart(basket_shipping_type).then(function (data) { callback(null, { 'result': data }); }).catch(function (data) { if (data) { callback(new Error('422'), { 'error': { code: data.code, message: data.message } }); } else { callback(new Error(422), { 'error': { code: 422, message: 'This sdk is not available on the current page' } }); } }); }, deleteCartItems: function (basket_shipping_type, product_list, callback) { if (!CAFE24API.__scopeErr(callback, 'personal')) { return; } CAPP_ASYNC_METHODS.AppCommon.deleteCartItems(basket_shipping_type, product_list).then(function (data) { callback(null, { 'result': data }); }).catch(function (data) { if (data) { callback(new Error('422'), { 'error': { code: data.code, message: data.message } }); } else { callback(new Error(422), { 'error': { code: 422, message: 'This sdk is not available on the current page' } }); } }); }, addCart: function (basket_type, prepaid_shipping_fee, product_list, callback) { if (!CAFE24API.__scopeErr(callback, 'personal')) { return; } CAPP_ASYNC_METHODS.AppCommon.addCart(basket_type, prepaid_shipping_fee, product_list).then(function (data) { callback(null, data); }).catch(function (data) { if (data) { callback(new Error('422'), { 'error': { code: data.code, message: data.message } }); } else { callback(new Error(422), { 'error': { code: 422, message: 'This sdk is not available on the current page' } }); } }) }, addBundleProductsCart: function (basket_type, prepaid_shipping_fee, product_list, callback) { if (!CAFE24API.__scopeErr(callback, 'personal')) { return; } CAPP_ASYNC_METHODS.AppCommon.addBundleProductsCart(basket_type, prepaid_shipping_fee, product_list).then(function (data) { callback(null, data); }).catch(function (data) { if (data) { callback(new Error('422'), { 'error': { code: data.code, message: data.message } }); } else { callback(new Error(422), { 'error': { code: 422, message: 'This sdk is not available on the current page' } }); } }) }, get: function (url, callback) { return CAFE24API.complete('GET', url, this, null, callback); }, post: function (url, params, callback) { return CAFE24API.complete('POST', url, this, params, callback); }, put: function (url, params, callback) { return CAFE24API.complete('PUT', url, this, params, callback); }, delete: function (url, callback) { return CAFE24API.complete('DELETE', url, this, null, callback); }, complete: function (method, url, obj, params, callback) { var xhr = CAFE24API.sendXhr(method, url, obj, params, callback); xhr.onreadystatechange = function () { if (xhr.readyState === XMLHttpRequest.DONE) { if (xhr.status >= 200 && xhr.status <= 208) { callback(null, JSON.parse(xhr.responseText)); } else { callback(new Error(xhr.status), JSON.parse(xhr.responseText)); } } }; }, sendXhr: function (method, url, obj, params, callback) { if (method !== 'POST') { var url = obj.fullPath(url); } var xhr = obj.initializeXhr(); var queryVars = {}; if (obj.clientId) queryVars['cafe24_app_key'] = obj.clientId; if (obj.version) queryVars['cafe24_api_version'] = obj.version; var basicAuthKey = CAFE24API.basicAuthKeys[obj.clientId] || CAFE24API.basicAuthKeys['default']; if (basicAuthKey && basicAuthKey.length > 0) { queryVars['authorization'] = 'Basic ' + basicAuthKey; } if (params === null) { var seperator = url.indexOf('?') == -1 ? '?' : '&'; var queryString = []; for (var key in queryVars) { queryString.push(key + '=' + encodeURIComponent(queryVars[key])); } if (queryString.length > 0) { url = url + seperator + queryString.join('&'); } } xhr.open(method, url, true); if (typeof params == 'object' && params !== null) { xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded; charset=utf-8'); for (var key in queryVars) { params[key] = queryVars[key]; } params = 'formData=' + JSON.stringify(params); } xhr.send(params || null); return xhr; }, __sessionErr: function (callback) { callback(new Error(403), { 'error': { code: 403, message: 'Failed to get session. Only available when log in.' } }); }, __scopeErr: function (callback, scope) { if (typeof CAFE24.APPSCRIPT_SDK_DATA != "undefined" && jQuery.inArray(scope, CAFE24.APPSCRIPT_SDK_DATA) > -1) { return true; } callback(new Error(403), { 'error': { code: 403, message: 'You do not have the necessary authority(scope) to use the SDK.' } }); }, __chkValidSessionScope: function (callback, scope) { if (!CAPP_ASYNC_METHODS.IS_LOGIN) { CAFE24API.__sessionErr(callback); return false; } if (!CAFE24API.__scopeErr(callback, scope)) { return false; } return true; } }; </script>
+<script type="text/javascript">
+window.CAFE24 = window.CAFE24 || {};
+CAFE24.MANIFEST_CACHE_REVISION = '2609231507';
+CAFE24.getDeprecatedNamespace = function(sDeprecatedNamespace, sSupersededNamespace) {
+var sNamespace = sSupersededNamespace 
+? sSupersededNamespace 
+: sDeprecatedNamespace.replace(/^EC_/, '');
+return CAFE24[sNamespace];
+}
+CAFE24.FRONT_LANGUAGE_CODE = "ko_KR";
+CAFE24.MOBILE = false;
+CAFE24.MOBILE_DEVICE = false;
+CAFE24.MOBILE_USE = false;
+var EC_MOBILE = CAFE24.MOBILE;
+var EC_MOBILE_DEVICE = CAFE24.MOBILE_DEVICE;
+var EC_MOBILE_USE = CAFE24.MOBILE_USE;
+CAFE24.SKIN_CODE = "skin8";
+CAFE24.FRONT_EXTERNAL_SCRIPT_VARIABLE_DATA = {"common_member_id_crypt":""};
+var EC_FRONT_EXTERNAL_SCRIPT_VARIABLE_DATA = CAFE24.getDeprecatedNamespace('EC_FRONT_EXTERNAL_SCRIPT_VARIABLE_DATA');
+CAFE24.SDE_SHOP_NUM = 1;CAFE24.SHOP = {getLanguage : function() { return "ko_KR"; },getSkinLanguageCode : function() { return "ko_KR"; },getCurrency : function() { return "KRW"; },getFlagCode : function() { return "KR"; },getTimezone: function() { return "Asia/Seoul" },getDateFormat: function() { return "Y-m-d" },isMultiShop : function() { return false; },isDefaultShop : function() { return true; },isDefaultLanguageShop : function(sLanguageCode) { return SHOP.isDefaultShop() && SHOP.isLanguageShop(sLanguageCode); },isKR : function() { return true; },isUS : function() { return false; },isJP : function() { return false; },isCN : function() { return false; },isTW : function() { return false; },isES : function() { return false; },isPT : function() { return false; },isVN : function() { return false; },isPH : function() { return false; },getCountryAndLangMap : function() { return {
+"KR": "ko_KR",
+"US": "en_US",
+"JP": "ja_JP",
+"CN": "zh_CN",
+"TW": "zh_TW",
+"VN": "vi_VN",
+"PH": "en_PH"
+}},isLanguageShop : function(sLanguageCode) { return sLanguageCode === "ko_KR"; },getDefaultShopNo : function() { return 1; },getProductVer : function() { return 2; },isSDE : function() { return true; },isMode : function() {return false; },getModeName : function() {return false; },isMobileAdmin : function() {return false; },isNewProMode : function() {return true; },isExperienceMall : function() { return false; },isDcollection : function() {return false; },isYoutubeShops : function() {return false; },getYtShopsShopNo : function() {return 0; },isFrontDesignChangeRequired : function() {return false;},isG2G : function() {return false; },isGlobale : function() {return false; },getAdminID : function() {return ''},getMallID : function() {return 'opc4546'},getCurrencyFormat : function(sPriceTxt, bIsNumberFormat) { 
+sPriceTxt = String(sPriceTxt);
+var aCurrencySymbol = ["","\uc6d0",false];
+if (typeof CAFE24.SHOP_PRICE !== 'undefined' && isNaN(sPriceTxt.replace(/[,]/gi, '')) === false && bIsNumberFormat === true) {
+// bIsNumberFormat 사용하려면 Ui(':libUipackCurrency')->plugin('Currency') 화폐 라이브러리 추가 필요
+sPriceTxt = CAFE24.SHOP_PRICE.toShopPrice(sPriceTxt.replace(/[,]/gi, ''), true, CAFE24.SDE_SHOP_NUM);
+}
+try {
+var sPlusMinusSign = (sPriceTxt.toString()).substr(0, 1);
+if (sPlusMinusSign === '-' || sPlusMinusSign === '+') {
+sPriceTxt = (sPriceTxt.toString()).substr(1);
+return sPlusMinusSign + aCurrencySymbol[0] + sPriceTxt + aCurrencySymbol[1];
+} else {
+return aCurrencySymbol[0] + sPriceTxt + aCurrencySymbol[1];
+}
+} catch (e) {
+return aCurrencySymbol[0] + sPriceTxt + aCurrencySymbol[1];
+}
+}};CAFE24.CURRENCY_INFO = {getOriginReferenceCurrency : function() {return 'USD'},getCurrencyList : function(sCurrencyCode) { var aCurrencyList = {"AED":{"currency_symbol":"&#1601;&#1604;&#1587;","decimal_place":2,"round_method_type":"R"},"AMD":{"currency_symbol":"\u058f","decimal_place":2,"round_method_type":"R"},"AOA":{"currency_symbol":"Kz","decimal_place":2,"round_method_type":"R"},"AUD":{"currency_symbol":"A$","decimal_place":2,"round_method_type":"R"},"BDT":{"currency_symbol":"&#2547;","decimal_place":2,"round_method_type":"R"},"BHD":{"currency_symbol":".&#1583;.&#1576;","decimal_place":3,"round_method_type":"R"},"BRL":{"currency_symbol":"R$","decimal_place":2,"round_method_type":"R"},"CAD":{"currency_symbol":"C$","decimal_place":2,"round_method_type":"R"},"CHF":{"currency_symbol":"Fr","decimal_place":2,"round_method_type":"R"},"CNY":{"currency_symbol":"&yen;","decimal_place":2,"round_method_type":"R"},"CRC":{"currency_symbol":"\u20a1","decimal_place":2,"round_method_type":"R"},"CVE":{"currency_symbol":"$","decimal_place":2,"round_method_type":"R"},"CZK":{"currency_symbol":"K&#269;","decimal_place":2,"round_method_type":"R"},"DJF":{"currency_symbol":"Fdj","decimal_place":0,"round_method_type":"F"},"DKK":{"currency_symbol":"kr","decimal_place":2,"round_method_type":"R"},"DZD":{"currency_symbol":"\u062f.\u062c","decimal_place":2,"round_method_type":"R"},"ETB":{"currency_symbol":"Br","decimal_place":2,"round_method_type":"R"},"EUR":{"currency_symbol":"\u20ac","decimal_place":2,"round_method_type":"R"},"GBP":{"currency_symbol":"&pound;","decimal_place":2,"round_method_type":"R"},"GEL":{"currency_symbol":"\u20be","decimal_place":2,"round_method_type":"R"},"GHS":{"currency_symbol":"GH\u20b5","decimal_place":2,"round_method_type":"R"},"GMD":{"currency_symbol":"D","decimal_place":2,"round_method_type":"R"},"GNF":{"currency_symbol":"FG","decimal_place":0,"round_method_type":"F"},"HKD":{"currency_symbol":"HK$","decimal_place":2,"round_method_type":"R"},"HUF":{"currency_symbol":"Ft","decimal_place":2,"round_method_type":"R"},"IDR":{"currency_symbol":"Rp","decimal_place":0,"round_method_type":"F"},"ILS":{"currency_symbol":"&#8362;","decimal_place":2,"round_method_type":"R"},"INR":{"currency_symbol":"&#8377;","decimal_place":2,"round_method_type":"R"},"JOD":{"currency_symbol":" &#1583;&#1610;&#1606;&#1575;&#1585;","decimal_place":3,"round_method_type":"R"},"JPY":{"currency_symbol":"&yen;","decimal_place":0,"round_method_type":"F"},"KES":{"currency_symbol":"KSh","decimal_place":2,"round_method_type":"R"},"KMF":{"currency_symbol":"CF","decimal_place":0,"round_method_type":"F"},"KWD":{"currency_symbol":"&#1583;&#1610;&#1606;&#1575;&#1585;","decimal_place":3,"round_method_type":"R"},"MAD":{"currency_symbol":"\u062f.\u0645.","decimal_place":2,"round_method_type":"R"},"MDL":{"currency_symbol":"L","decimal_place":2,"round_method_type":"R"},"MOP":{"currency_symbol":"MOP$","decimal_place":2,"round_method_type":"R"},"MVR":{"currency_symbol":"Rf","decimal_place":2,"round_method_type":"R"},"MWK":{"currency_symbol":"MK","decimal_place":2,"round_method_type":"R"},"MXN":{"currency_symbol":"Mex$","decimal_place":2,"round_method_type":"R"},"MYR":{"currency_symbol":"RM","decimal_place":2,"round_method_type":"R"},"NOK":{"currency_symbol":"kr","decimal_place":2,"round_method_type":"R"},"NZD":{"currency_symbol":"NZ$","decimal_place":2,"round_method_type":"R"},"PGK":{"currency_symbol":"K","decimal_place":2,"round_method_type":"R"},"PHP":{"currency_symbol":"&#8369;","decimal_place":2,"round_method_type":"R"},"PKR":{"currency_symbol":"&#8360;","decimal_place":2,"round_method_type":"R"},"PLN":{"currency_symbol":"z\u0142","decimal_place":2,"round_method_type":"R"},"RUB":{"currency_symbol":"\u0440\u0443\u0431","decimal_place":2,"round_method_type":"R"},"RWF":{"currency_symbol":"RF","decimal_place":0,"round_method_type":"F"},"SAR":{"currency_symbol":"&#65020;","decimal_place":2,"round_method_type":"R"},"SEK":{"currency_symbol":"kr","decimal_place":2,"round_method_type":"R"},"SGD":{"currency_symbol":"S$","decimal_place":2,"round_method_type":"R"},"SLL":{"currency_symbol":"Le","decimal_place":2,"round_method_type":"R"},"STN":{"currency_symbol":"Db","decimal_place":2,"round_method_type":"R"},"THB":{"currency_symbol":"&#3647;","decimal_place":2,"round_method_type":"R"},"TND":{"currency_symbol":"\u062f.\u062a","decimal_place":3,"round_method_type":"R"},"TOP":{"currency_symbol":"T$","decimal_place":2,"round_method_type":"R"},"TRY":{"currency_symbol":"TL","decimal_place":2,"round_method_type":"R"},"TWD":{"currency_symbol":"NT$","decimal_place":0,"round_method_type":"F"},"TZS":{"currency_symbol":"TSh","decimal_place":2,"round_method_type":"R"},"UGX":{"currency_symbol":"USh","decimal_place":0,"round_method_type":"F"},"USD":{"currency_symbol":"$","decimal_place":2,"round_method_type":"R"},"VND":{"currency_symbol":"&#8363;","decimal_place":0,"round_method_type":"F"},"VUV":{"currency_symbol":"VT","decimal_place":0,"round_method_type":"F"},"WST":{"currency_symbol":"WS$","decimal_place":2,"round_method_type":"R"},"XAF":{"currency_symbol":"FCFA","decimal_place":0,"round_method_type":"F"},"XOF":{"currency_symbol":"CFA","decimal_place":0,"round_method_type":"F"},"XPF":{"currency_symbol":"\u20a3","decimal_place":0,"round_method_type":"F"},"ZAR":{"currency_symbol":"R","decimal_place":2,"round_method_type":"R"},"ZMW":{"currency_symbol":"ZK","decimal_place":2,"round_method_type":"R"}}; return aCurrencyList[sCurrencyCode] },isUseReferenceCurrency : function() {return false }};CAFE24.COMMON_UTIL = {convertSslForString : function(sString) { return sString.replace(/http:/gi, '');},convertSslForHtml : function(sHtml) { return sHtml.replace(/((?:src|href)\s*=\s*['"])http:(\/\/(?:[a-z0-9\-_\.]+)\/)/ig, '$1$2');},getProtocol : function() { return 'https'; },moveSsl : function() { if (CAFE24.COMMON_UTIL.getProtocol() === 'http') { var oLocation = jQuery(window.location); var sUrl = 'https://' + oLocation.attr('host') + oLocation.attr('pathname') + oLocation.attr('search'); window.location.replace(sUrl); } },setEcCookie : function(sKey, sValue, iExpire) {var exdate = new Date();exdate.setDate(exdate.getDate() + iExpire);var setValue = escape(sValue) + "; domain=." + CAFE24.GLOBAL_INFO.getBaseDomain() + "; path=/;expires=" + exdate.toUTCString();document.cookie = sKey + "=" + setValue;}};CAFE24.SHOP_LIB_INFO = {getBankInfo : function() { 
+var oBankInfo = "";
+$.ajax({
+type: "GET",
+url: "/exec/front/Shop/Bankinfo",
+dataType: "json",
+async: false,
+success: function(oResponse) {
+oBankInfo = oResponse;
+}
+});
+return oBankInfo; }};            var EC_SDE_SHOP_NUM = CAFE24.SDE_SHOP_NUM;
+var SHOP = CAFE24.getDeprecatedNamespace('SHOP');
+var EC_COMMON_UTIL = CAFE24.getDeprecatedNamespace('EC_COMMON_UTIL');
+var EC_SHOP_LIB_INFO = CAFE24.getDeprecatedNamespace('EC_SHOP_LIB_INFO');
+var EC_CURRENCY_INFO = CAFE24.getDeprecatedNamespace('EC_CURRENCY_INFO');
+CAFE24.ROOT_DOMAIN = "cafe24.com";
+CAFE24.API_DOMAIN = "cafe24api.com";
+CAFE24.GLOBAL_INFO = (function() {
+var oData = {"base_domain":"opc4546.cafe24.com","root_domain":"cafe24.com","api_domain":"cafe24api.com","is_global":false,"is_global_standard":false,"country_code":"KR","language_code":"ko_KR","admin_language_code":"ko_KR","front_language_code":"ko_KR"};
+return {
+getBaseDomain: function() {
+return oData['base_domain'];
+},
+getRootDomain: function() {
+return oData['root_domain'];
+},
+getApiDomain: function() {
+return oData['api_domain'];
+},
+isGlobal: function() {
+return oData['is_global'];
+},
+isGlobalStandard: function() {
+return oData['is_global_standard'];
+},
+getCountryCode: function() {
+return oData['country_code'];
+},
+getLanguageCode: function() {
+return oData['language_code'];
+},
+getAdminLanguageCode: function() {
+return oData['admin_language_code'];
+},
+getFrontLanguageCode: function() {
+return oData['front_language_code'];
+}
+};
+})();
+var EC_ROOT_DOMAIN = CAFE24.ROOT_DOMAIN;
+var EC_API_DOMAIN = CAFE24.API_DOMAIN;
+var EC_TRANSLATE_LOG_STATUS = CAFE24.TRANSLATE_LOG_STATUS;
+var EC_GLOBAL_INFO = CAFE24.getDeprecatedNamespace('EC_GLOBAL_INFO');
+CAFE24.AVAILABLE_LANGUAGE = ["ko_KR","zh_CN","en_US","zh_TW","es_ES","pt_PT","vi_VN","ja_JP","en_PH"];
+CAFE24.AVAILABLE_LANGUAGE_CODES = {"ko_KR":"KOR","zh_CN":"CHN","en_US":"ENG","zh_TW":"TWN","es_ES":"ESP","pt_PT":"PRT","vi_VN":"VNM","ja_JP":"JPN","en_PH":"PHL"};
+var EC_AVAILABLE_LANGUAGE = CAFE24.AVAILABLE_LANGUAGE;
+var EC_AVAILABLE_LANGUAGE_CODES = CAFE24.AVAILABLE_LANGUAGE_CODES;
+CAFE24.GLOBAL_PRODUCT_LANGUAGE_CODES = {  
+sClearanceCategoryCode: '',
+sManualLink: '//support.cafe24.com/hc/ko/articles/7739013909529',
+sHsCodePopupLink: 'https://www.wcotradetools.org/en/harmonized-system',
+aCustomRegex: '"PHL" : "^[0-9]{8}[A-Z]?$"',
+sCountryCodeData: 'kor',
+sEnglishExampleURlForGlobal: '',
+aReverseAddressCountryCode: ["VNM","PHL"],
+aSizeGuideCountryAlign: '["US","UK","EU","KR","JP","CN"]',
+aIsSupportTran: ["ja_JP","zh_CN","zh_TW","en_US","vi_VN","en_PH","pt_PT","es_ES"]
+};
+var EC_GLOBAL_PRODUCT_LANGUAGE_CODES = CAFE24.getDeprecatedNamespace('EC_GLOBAL_PRODUCT_LANGUAGE_CODES');
+CAFE24.GLOBAL_ORDER_LANGUAGE_CODES = {
+aModifyOrderLanguage: {"KR":"ko_KR","JP":"ja_JP","CN":"zh_CN","TW":"zh_TW","VN":"vi_VN","PH":"en_PH"},
+aUseIdCardKeyCountry: ["CN","TW"],
+aLanguageWithCountryCode: {"zh_CN":["CN","CHN","HK","HNK"],"ja_JP":["JP","JPN"],"zh_TW":["TW","TWN"],"ko_KR":["KR","KOR"],"vi_VN":["VN","VNM"],"en_PH":["PH","PHL"]},
+aCheckDisplayRequiredIcon: ["ja_JP","zh_CN","zh_TW","en_US","vi_VN","en_PH"],
+aSetReceiverName: {"zh_CN":{"sCountry":"CN","bUseLastName":true},"zh_TW":{"sCountry":"TW","bUseLastName":false},"ja_JP":{"sCountry":"JP","bUseLastName":true}},
+aSetDeferPaymethodLanguage: {"ja_JP":"\uc77c\ubcf8","zh_CN":"\uc911\uad6d"},
+aUseDeferPaymethod: ["ja_JP","zh_CN"],
+aCheckShippingCompanyAndPaymethod: ["ja_JP","zh_CN"],
+aSetDeferPaymethodLanguageForShipping: {"ja_JP":"\u65e5\u672c","zh_CN":"\uc911\uad6d"},
+aCheckStoreByPaymethod: ["ja_JP","zh_CN"],
+aCheckIsEmailRequiredForJs: ["en_US","zh_CN","zh_TW","ja_JP","vi_VN","en_PH"],
+aSetIdCardKeyCountryLanguage: {"CN":"\uc911\uad6d\uc758","TW":"\ub300\ub9cc\uc758"},
+aReverseGlobalAddress: ["en_PH","vi_VN","PHL","VNM","VN","PH"],
+aNoCheckZipCode: ["KOR","JPN"],
+aNotPostCodeAPICountryList: ["en_US","es_ES","pt_PT","en_PH"],
+aEnableSearchExchangeAddr: ["KR","JP","CN","VN","TW","PH"],
+aDuplicatedBaseAddr: ["TW","JP"],
+aReverseAddressCountryCode: ["VN","PH"],
+aCheckZipCode: ["PHL","en_PH","PH"]
+};
+var EC_GLOBAL_ORDER_LANGUAGE_CODES = CAFE24.getDeprecatedNamespace('EC_GLOBAL_ORDER_LANGUAGE_CODES');
+CAFE24.GLOBAL_MEMBER_LANGUAGE_CODES = {  
+sAdminWebEditorLanguageCode: 'ko' ,
+oNotAvailDecimalPointLanguages: ["ko_KR","ja_JP","zh_TW","vi_VN"],
+oAddressCountryCode: {"KOR":"ko_KR","JPN":"ja_JP","CHN":"zh_CN","TWN":"zh_TW","VNM":"vi_VN","PHL":"en_PH"},
+};
+var EC_GLOBAL_MEMBER_LANGUAGE_CODES = CAFE24.getDeprecatedNamespace('EC_GLOBAL_MEMBER_LANGUAGE_CODES');
+CAFE24.GLOBAL_BOARD_LANGUAGE_CODES = {  
+bUseLegacyBoard: true
+};
+var EC_GLOBAL_BOARD_LANGUAGE_CODES = CAFE24.getDeprecatedNamespace('EC_GLOBAL_BOARD_LANGUAGE_CODES');
+CAFE24.GLOBAL_MALL_LANGUAGE_CODES = {
+oDesign: {
+oDesignAddReplaceInfo: {"group_id":"SKIN.ADD.ADMIN.DESIGNDETAIL","replacement":{"KR":"KOREAN","US":"ENGLISH","JP":"JAPANESE","CN":"SIMPLIFIED.CHINESE","TW":"TRADITIONAL.CHINESE","ES":"SPANISH","PT":"PORTUGUESE","PH":"ENGLISH"}},
+oDesignDetailLanguageCountryMap: {"KR":"ko_KR","JP":"ja_JP","CN":"zh_CN","TW":"zh_TW","US":"en_US","ES":"es_ES","PT":"pt_PT","PH":"en_PH"},
+oSmartDesignSwitchTipLink: {"edibot":{"img":"\/\/img.echosting.cafe24.com\/smartAdmin\/img\/design\/img_editor_dnd.png","link":"\/\/ecsupport.cafe24.com\/board\/free\/list.html?board_act=list&board_no=12&category_no=9&cate_no=9"},"smart":{"img":"\/\/img.echosting.cafe24.com\/smartAdmin\/img\/design\/ko_KR\/img_editor_smart.png","link":"\/\/sdsupport.cafe24.com"}},
+oSmartDesignDecoShopList: ["ko_KR","ja_JP","zh_CN","en_US","zh_TW","es_ES","pt_PT"],
+oSmartDesignDecoMultilingual: {"list":{"ko_KR":"KOREAN","en_US":"ENGLISH","ja_JP":"JAPANESE","zh_CN":"SIMPLIFIED.CHINESE","zh_TW":"TRADITIONAL.CHINESE","es_ES":"SPANISH","pt_PT":"PORTUGUESE","vi_VN":"VIETNAMESE"},"group_id":"EDITOR.LAYER.EDITING.DECO"},
+aSmartDesignModuleShopList: ["ko_KR","ja_JP","zh_CN","en_US","zh_TW","es_ES","pt_PT"]
+},
+oStore: {
+oMultiShopCurrencyInfo: {"en_US":{"currency":"USD"},"zh_CN":{"currency":"USD","sub_currency":"CNY"},"ja_JP":{"currency":"JPY"},"zh_TW":{"currency":"TWD"},"es_ES":{"currency":"EUR"},"pt_PT":{"currency":"EUR"},"ko_KR":{"currency":"KRW"},"vi_VN":{"currency":"VND"},"en_PH":{"currency":"PHP"}},
+oBrowserRedirectLanguage: {"ko":{"primary":"ko_KR","secondary":"en_US"},"en":{"detail":{"en-ph":{"primary":"en_PH","secondary":"en_US"},"en-us":{"primary":"en_US","secondary":"es_ES"},"default":{"primary":"en_US","secondary":"es_ES"}}},"ja":{"primary":"ja_JP","secondary":"en_US"},"zh":{"detail":{"zh-cn":{"primary":"zh_CN","secondary":"en_US"},"zh-tw":{"primary":"zh_TW","secondary":"zh_CN"},"default":{"primary":"en_US","secondary":"ko_KR"}}},"es":{"primary":"es_ES","secondary":"en_US"},"pt":{"primary":"pt_PT","secondary":"en_US"},"vi":{"primary":"vi_VN","secondary":"en_US"},"default":{"primary":"en_US","secondary":"ko_KR"}},
+aChangeableLanguages: ["en_US","ja_JP","ko_KR"],
+aNoZipCodeLanguage: ["ko_KR","ja_JP"]
+},
+oMobile: {
+sSmartWebAppFaqUrl: "https://support.cafe24.com/hc/ko/articles/8466586607641",
+sAmpFaqUrl: "https://ecsupport.cafe24.com/board/free/read.html?no=1864&board_no=5&category_no=13&cate_no=13&category_no=13&category_no=13",
+},
+oPromotion: {
+bQrCodeAvailable: true,
+bSnsMarketingAvailable: true
+},
+oShippingReverseAddressLanguage: ["vi_VN","en_PH"] ,
+oGlobalStandardSwitchHelpCodeLink: {"SH.DS":{"link":"\/\/serviceguide.cafe24shop.com\/en_PH\/SH.DS.html"},"PR.DS":{"link":"\/\/serviceguide.cafe24shop.com\/en_PH\/PR.DS.html"},"OR.SM.BO":{"link":"\/\/serviceguide.cafe24shop.com\/en_PH\/OR.SM.BO.html"},"DE.DS":{"link":"\/\/serviceguide.cafe24shop.com\/en_PH\/DE.DS.html"},"MB.DS":{"link":"\/\/serviceguide.cafe24shop.com\/en_PH\/MB.DS.html"},"PM.DS":{"link":"\/\/serviceguide.cafe24shop.com\/en_PH\/PM.DS.html"}},
+getAdminMainLocaleLanguage: function(sSkinLocaleCode) {
+var oLocaleData = [];
+var locale = "";
+var shopLangName = "";
+if (sSkinLocaleCode == "US") {
+locale = "en_US";
+shopLangName = "ENGLISH";
+} else if (sSkinLocaleCode == "JP") {
+locale = "ja_JP";
+shopLangName = "JAPANESE";
+} else if (sSkinLocaleCode == "CN") {
+locale = "zh_CN";
+shopLangName = "SIMPLIFIED.CHINESE";
+} else if (sSkinLocaleCode == "TW") {
+locale = "zh_TW";
+shopLangName = "TRADITIONAL.CHINESE";
+} else if (sSkinLocaleCode == "ES") {
+locale = "es_ES";
+shopLangName = "SPANISH";
+} else if (sSkinLocaleCode == "PT") {
+locale = "pt_PT";
+shopLangName = "PORTUGUESE";
+} else if (sSkinLocaleCode == "VN") {
+locale = "vi_VN";
+shopLangName = "VIETNAMESE";
+} else if(sSkinLocaleCode == "PH") {
+locale = "en_PH";
+shopLangName = "ENGLISH.PH";
+}
+oLocaleData["locale"] = locale;
+oLocaleData["shopLangName"] = shopLangName;
+return oLocaleData;
+}
+};
+var EC_GLOBAL_MALL_LANGUAGE_CODES = CAFE24.getDeprecatedNamespace('EC_GLOBAL_MALL_LANGUAGE_CODES');
+CAFE24.GLOBAL_DATETIME_INFO = {
+oConstants: {"STANDARD_DATE_REGEX":"\/([12]\\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01]))\/","IN_ZONE":"inZone","OUT_ZONE":"outZone","IN_FORMAT":"inFormat","OUT_FORMAT":"outFormat","IN_DATE_FORMAT":"inDateFormat","IN_TIME_FORMAT":"inTimeFormat","OUT_DATE_FORMAT":"outDateFormat","OUT_TIME_FORMAT":"outTimeFormat","IN_FORMAT_DATE_ONLY":1,"IN_FORMAT_TIME_ONLY":2,"IN_FORMAT_ALL":3,"OUT_FORMAT_DATE_ONLY":1,"OUT_FORMAT_TIME_ONLY":2,"OUT_FORMAT_ALL":3,"DATE_ONLY":"YYYY-MM-DD","TIME_ONLY":"HH:mm:ss","FULL_TIME":"YYYY-MM-DD HH:mm:ss","ISO_8601":"YYYY-MM-DD[T]HH:mm:ssZ","YEAR_ONLY":"YYYY","MONTH_ONLY":"MM","DAY_ONLY":"DD","WEEK_ONLY":"e","TIME_H_I_ONLY":"HH:mm","TIME_HOUR_ONLY":"HH","TIME_MINUTE_ONLY":"mm","POSTGRE_FULL_TIME":"YYYY-MM-DD HH24:MI:SS","POSTGRE_TIME_ONLY":" HH24:MI:SS","MICRO_SECOND_ONLY":"u","SEOUL":"Asia\/Seoul","TOKYO":"Asia\/Tokyo","SHANGHAI":"Asia\/Shanghai","TAIPEI":"Asia\/Taipei","HANOI":"Asia\/Bangkok","LOS_ANGELES":"America\/Los_Angeles","LISBON":"Europe\/Lisbon","MADRID":"Europe\/Madrid","SINGAPORE":"Asia\/Singapore","UTC":"Etc\/UTC","MAX_DATETIME":"9999-12-31 23:59:59"},
+oOptions: {"inZone":"Asia\/Seoul","inFormat":"YYYY-MM-DD HH:mm:ss","inDateFormat":"YYYY-MM-DD","inTimeFormat":"HH:mm:ss","outZone":"Asia\/Seoul","outFormat":"YYYY-MM-DD HH:mm:ss","outDateFormat":"YYYY-MM-DD","outTimeFormat":"HH:mm:ss"},
+oPolicies: {"shop":{"outZone":"Asia\/Seoul","outFormat":"YYYY-MM-DD HH:mm:ss","outDateFormat":"YYYY-MM-DD","outTimeFormat":"HH:mm:ss"}},
+sOverrideTimezone: '',
+sMomentNamespace: 'EC_GLOBAL_MOMENT'
+};
+CAFE24.FRONT_JS_CONFIG_MANAGE = {"sSmartBannerScriptUrl":"https:\/\/app4you.cafe24.com\/SmartBanner\/tunnel\/scriptTags?vs=1563164396689206","sMallId":"opc4546","sDefaultAppDomain":"https:\/\/app4you.cafe24.com","sWebLogOffFlag":"F"};
+var EC_FRONT_JS_CONFIG_MANAGE = CAFE24.getDeprecatedNamespace('EC_FRONT_JS_CONFIG_MANAGE');
+CAFE24.FRONT_JS_CONFIG_MEMBER = {"sAuthUrl":"https:\/\/ipin-ec.cafe24.com\/certify\/v1\/?action=auth"};
+var EC_FRONT_JS_CONFIG_MEMBER = CAFE24.getDeprecatedNamespace('EC_FRONT_JS_CONFIG_MEMBER');
+CAFE24.FRONT_JS_CONFIG_SHOP = {"search_period":[],"calendar_config":{"maxDate":"2028-09-23","locale":"ko"},"aProductPurchaseInfo_4232":{"bIsSuccess":true,"sMessage":"","bReplaceLoginPage":false,"bIsDisplayPurchaseButton":true},"aProductPurchaseInfo_4230":{"bIsSuccess":true,"sMessage":"","bReplaceLoginPage":false,"bIsDisplayPurchaseButton":true},"aProductPurchaseInfo_350":{"bIsSuccess":true,"sMessage":"","bReplaceLoginPage":false,"bIsDisplayPurchaseButton":true}};
+var EC_FRONT_JS_CONFIG_SHOP = CAFE24.getDeprecatedNamespace('EC_FRONT_JS_CONFIG_SHOP');
+typeof window.CAFE24 === "undefined" && (window.CAFE24 = {});
+CAFE24.FRONTEND = {"IS_RENDERED_LOGIN":"F","FW_MANIFEST_CACHE_REVISION":2609231507,"IS_WEB_VIEW":"F"};
+CAFE24.ROUTE = {"is_mobile":false,"is_need_route":false,"language_code":"ZZ","path":{"origin":"\/product\/search.html","result":"\/product\/search.html","prefix":""},"shop_no":0,"skin_code":"default","support_language_list":{"ar":"ar_EG","ar-EG":"ar_EG","de":"de_DE","de-DE":"de_DE","en":"en_US","en-IN":"en_IN","en-PH":"en_PH","en-US":"en_US","es":"es_ES","es-ES":"es_ES","hi":"hi_IN","hi-IN":"hi_IN","id":"id_ID","id-ID":"id_ID","it":"it_IT","it-IT":"it_IT","ja":"ja_JP","ja-JP":"ja_JP","ko":"ko_KR","ko-KR":"ko_KR","ms":"ms_MY","ms-MY":"ms_MY","pt":"pt_PT","pt-PT":"pt_PT","ru":"ru_RU","ru-RU":"ru_RU","th":"th_TH","th-TH":"th_TH","tr":"tr_TR","tr-TR":"tr_TR","vi":"vi_VN","vi-VN":"vi_VN","zh":"zh_CN","zh-CN":"zh_CN","zh-HK":"zh_HK","zh-MO":"zh_MO","zh-SG":"zh_SG","zh-TW":"zh_TW"}};
+</script>
+
+<link rel="stylesheet" type="text/css" href="/ind-script/optimizer.php?filename=lY5BDsIwDATvVa-8wxzgBUg8AMQDHNelURM7chIJfk_hRJEQ5Lqa2d1kejWMYJy1GjFQzjCaSgHSGFX6Jdik7xRTlzXU4lU6p7cmvJbSNhDwztYiFHSBmwRNXfDCnUORj63gHVx8Qprh9N5ywMAyoMGu3_dbGAOW5Gley5gSnCdNa_X4OrAwQ6Xy66do9Tn4YbkVvfzdnhmNpif-AA&type=css&k=15b109bb63c058a33323513f7a1eceb8873c557e&t=1754464559"  /><link rel="stylesheet" type="text/css" href="/ind-script/optimizer_user.php?filename=lZRBbsQgDEX3Q7c9R7Y9QruoVKkncMBJrICNMHSa25fMRKMu2iQsgf_wt7FRh8ah0sidzsQvnZly8J1V7QIQG8ZrTOKMfGHysDzVg2fdYxajefH4t_Am2VXUGFJy14OSvcmthCB8UnzfOClGe6kLvBRqBLKIzxQbqQl9K7JWvtjWfCKMxJCxNSvoG4m-5Hz6aR6QfLcb863JVJXdaUETamE9PuSDeNcgj8m98SAnPaknh-_IZSfC_f4NVYRkp1cEh-lo4KIQtzZIPfjv4l9mJNXwKz1j_gA7w4hHZmztulHS4S8xiOQTDrYEQqnTppPEz4liJB7Pgla4_lpKwtEeMtusbcV3kGFFfgA&type=css&k=ffb239114e7cd54a6693c393475d140fd341eb86&t=1682040486&user=T"  />
+<style type="text/css">
+
+</style>
+<title>퍼시스스토어</title></head>
+
+<body data-spy="scroll" data-target="#sidebar" data-offset="120">    
+    <div id="sub-list" class="body">
+        
+        <!-- ■ 모바일 사이드메뉴 & 푸터메뉴 블록
+        =========================================== --> 
+        
+
+
+<div class="side-panel-wrapper">
+    <!-- 사이드패널 Close버튼 -->
+    <button class="hamburguer-btn side-panel-close side-panel-toggle active" data-set-active="false">
+        <span class="close">
+            <span></span>
+            <span></span>
+        </span>
+    </button>
+
+    <!-- 사이드패널 콘텐츠섹션 -->
+    <aside id="side-panel" class="xans-element- xans-layout xans-layout-slidepackage sidebar ani scrollbar "><!-- ■ 패널의 배경색을 아래의 스타일에서 변경하세요-->
+<div class="force-overflow" style="background: #89827c;">
+
+
+            <!-- ■ 사이드패널 회원정보영역
+			=========================================== -->
+             	<!-- ■ 사이드패널 회원정보 영역 -->
+	
+
+
+    
+<div class="aside-part1-wrap p-3">
+
+
+    <!-- ■ 인사말 영역 -->
+    <div class="greeting">
+                <div class="xans-element- xans-layout xans-layout-statelogoff "><p>고객님은 현재 <a href="/member/login.html" class="btnJoin"><strong>'로그아웃'</strong></a>상태입니다.</p>
+<p><a href="/member/agreement.html" class="btnJoin"><strong>'회원가입'</strong></a> 후 다양한 서비스를 이용해보세요.</p>
+</div>
+    </div>   
+
+
+
+    <!-- ■ 계정/보안 메뉴링크 -->
+    <!-- 아이콘 변경 매뉴얼 : http://xpressengine.github.io/XEIcon/examples.html -->
+    <div class="xans-element- xans-myshop xans-myshop-main iclass nobg "><a href="/member/login.html" class="" class=""><i class="icon-login icons"></i>
+로그인
+</a>
+<a href="/member/login.html" class="" class=""><i class="icon-note icons"></i>
+회원가입
+</a>
+<a href="/order/basket.html" class=""><i class="icon-basket icons"></i>장바구니</a>
+<a href="/myshop/index.html" class=""><i class="icon-user icons"></i>마이페이지</a>
+</div>
+
+</div>
+
+
+
+
+
+
+            <!-- ■ 사이드패널 쇼핑메뉴영역
+			=========================================== -->
+            <!-- ■ 사이드바 개별메뉴그룹 
+	 쇼핑카테고리 외에 별도로 링크하고 싶은 메뉴는 이곳에서 추가하실 수 있습니다.
+-->
+
+   
+
+		<!-- ■ 사이드바 쇼핑메뉴그룹 
+        =========================================== -->
+        <div id="side-shopmenu" class="mt-2">
+            <!-- ■ 탭에 보여질 메뉴명 -->
+            <ul id="tabs" class="mt-2 nav nav-tabs">
+                <li class="nav-item"><a href="" data-target="#m_side_tab1" data-toggle="tab" class="nav-link small text-uppercase active">쇼핑메뉴</a></li>
+                <li class="nav-item"><a href="" data-target="#m_side_tab2" data-toggle="tab" class="nav-link small text-uppercase">기획전</a></li>
+                <li class="nav-item"><a href="" data-target="#m_side_tab3" data-toggle="tab" class="nav-link small text-uppercase">브랜드</a></li>
+                <li class="nav-item"><a href="" data-target="#m_side_tab4" data-toggle="tab" class="nav-link small text-uppercase">커뮤니티</a></li>
+            </ul>
+
+            <div id="tabsContent" class="tab-content">
+                <!-- ■ 탭001 콘텐츠 : 쇼핑메뉴 : 상품관리 > 상품분류 자동노출 영역 -->
+                <div id="m_side_tab1" class="tab-pane fade active show">
+                    <div id="slideCateList" class="categoryCont">
+                        <ul style="padding: 0px 10px;" class="xans-element- xans-layout xans-layout-category categoryList"><li id="cate24" class="list-group xans-record-">
+                                <a href="#none" class="cate" cate="?cate_no=24">데스크/ 수납</a>
+                                <a href="/category/데스크-수납/24/" class="view">상품보기</a>
+                            </li>
+<li id="cate58" class="list-group xans-record-">
+                                <a href="#none" class="cate" cate="?cate_no=58">프리미어 클래스</a>
+                                <a href="/category/프리미어-클래스/58/" class="view">상품보기</a>
+                            </li>
+<li id="cate139" class="list-group xans-record-">
+                                <a href="#none" class="cate" cate="?cate_no=139">파티션</a>
+                                <a href="/category/파티션/139/" class="view">상품보기</a>
+                            </li>
+<li id="cate49" class="list-group xans-record-">
+                                <a href="#none" class="cate" cate="?cate_no=49">의자</a>
+                                <a href="/category/의자/49/" class="view">상품보기</a>
+                            </li>
+<li id="cate79" class="list-group xans-record-">
+                                <a href="#none" class="cate" cate="?cate_no=79">교육/ 강의용</a>
+                                <a href="/category/교육-강의용/79/" class="view">상품보기</a>
+                            </li>
+<li id="cate80" class="list-group xans-record-">
+                                <a href="#none" class="cate" cate="?cate_no=80">회의테이블</a>
+                                <a href="/category/회의테이블/80/" class="view">상품보기</a>
+                            </li>
+<li id="cate81" class="list-group xans-record-">
+                                <a href="#none" class="cate" cate="?cate_no=81">테이블</a>
+                                <a href="/category/테이블/81/" class="view">상품보기</a>
+                            </li>
+<li id="cate97" class="list-group xans-record-">
+                                <a href="#none" class="cate" cate="?cate_no=97">소파</a>
+                                <a href="/category/소파/97/" class="view">상품보기</a>
+                            </li>
+<li id="cate106" class="list-group xans-record-">
+                                <a href="#none" class="cate" cate="?cate_no=106">도서관</a>
+                                <a href="/category/도서관/106/" class="view">상품보기</a>
+                            </li>
+<li id="cate107" class="list-group xans-record-">
+                                <a href="#none" class="cate" cate="?cate_no=107">기숙사</a>
+                                <a href="/category/기숙사/107/" class="view">상품보기</a>
+                            </li>
+<li id="cate124" class="list-group xans-record-">
+                                <a href="#none" class="cate" cate="?cate_no=124">병원</a>
+                                <a href="/category/병원/124/" class="view">상품보기</a>
+                            </li>
+<li id="cate125" class="list-group xans-record-">
+                                <a href="#none" class="cate" cate="?cate_no=125">실험실</a>
+                                <a href="/category/실험실/125/" class="view">상품보기</a>
+                            </li>
+<li id="cate338" class="list-group xans-record-">
+                                <a href="#none" class="cate" cate="?cate_no=338">제휴</a>
+                                <a href="/category/제휴/338/" class="view">상품보기</a>
+                            </li>
+</ul>
+
+                                            </div>
+                </div>
+                
+                <!-- ■ 탭002 콘텐츠 : 기획전 탭메뉴 -->
+                <!-- ■ [제작팁] 관리자화면에서 상품분류를 만들어 할인,기획상품을 모아 해당 분류의 링크주소를 아래의 href=""따옴표사이에 변경하세요 -->
+                <div id="m_side_tab2" class="tab-pane fade">
+                    <div class="row pb-2">
+                        <div class="col-12">
+                            <ul style="padding: 5px 0px;">
+                                <li class="list-group"><a class="list-group-item" href="/_html/time_sale.html"><div>타임세일</div></a></li>
+                                <li class="list-group"><a class="list-group-item" href="/product/list.html?cate_no=30"><div>추가메뉴 직접링크</div></a></li>
+                                <li class="list-group"><a class="list-group-item" href=""><div>추가메뉴 직접링크</div></a></li>
+                                <!-- 바로 위의줄 소스코드를 복사해서 붙여넣기 하시면 메뉴가 추가됩니다. href="" 따옴표사이에 이동될 링크주소를 작성하세요.-->
+                                      
+                            </ul>
+                        </div>
+                        <!-- 배너의 이미지url 경로를 아래의 src="" 따옴표사이에 변경해주세요 [권장이미지사이즈: 가로450px 세로180px] -->
+                        <div class="col-12 mt-2"><img src="/_html/images/banner/side-pannel-hotdeal.jpg" class="float-right img-fluid img-rounded"/></div>
+                    </div>
+                </div>
+                
+                
+                <!-- ■ 탭003 콘텐츠 : ABOUT 탭메뉴 -->
+                <div id="m_side_tab3" class="tab-pane fade">
+                    <div class="row pb-2">
+                        <div class="col-12">
+                            <ul style="padding: 5px 0px;">
+                                <li class="list-group"><a class="list-group-item" href="/_html/about_us.html"><div>BRAND INFO</div></a></li>
+                                <li class="list-group"><a class="list-group-item" href="/_html/store_list.html"><div>매장안내</div></a></li>
+                                <li class="list-group"><a class="list-group-item" href="/_html/shop_video.html"><div>유튜브갤러리</div></a></li>
+                                <!-- 바로 위의줄 소스코드를 복사해서 붙여넣기 하시면 메뉴가 추가됩니다. 메뉴명과 href="" 따옴표사이에 이동될 링크주소를 수정하세요.-->
+                                
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+
+                <!-- ■ 탭004 콘텐츠 : 커뮤니티메뉴 -->
+                <div id="m_side_tab4" class="tab-pane fade">
+                    <!-- ■ 게시판 모음
+ 							관리자화면 > 게시판관리에서 사용함,표시함으로 체크한 게시판만 노출됩니다.
+                            표시순서변경도 관리자화면 > 게시판관리에서 변경할 수 있습니다.
+					 -->
+                    <ul style="padding: 5px 10px;" class="xans-element- xans-layout xans-layout-boardinfo"><li class="list-group xans-record-">
+<a class="list-group-item" href="/board/공지사항/1/">공지사항</a> </li>
+<li class="list-group xans-record-">
+<a class="list-group-item" href="/board/뉴스이벤트/2/">뉴스/이벤트</a> </li>
+<li class="list-group xans-record-">
+<a class="list-group-item" href="/board/이용안내/3/">이용안내</a> </li>
+<li class="list-group xans-record-">
+<a class="list-group-item" href="/board/상품문의/6/">상품문의</a> </li>
+<li class="list-group xans-record-">
+<a class="list-group-item" href="/board/고객후기/4/">고객후기</a> </li>
+<li class="list-group xans-record-">
+<a class="list-group-item" href="/board/시공사례/8/">시공사례</a> </li>
+<li class="list-group xans-record-">
+<a class="list-group-item" href="/board/배송문의/101/">배송문의</a> </li>
+<li class="list-group xans-record-">
+<a class="list-group-item" href="/board/견적문의/1002/">견적문의</a> </li>
+</ul>
+                </div>
+
+            </div>
+        </div>
+   
+
+
+
+
+
+
+
+        
+        
+    
+
+
+
+            <!-- ■ 사이드패널 하단정보영역
+			=========================================== -->
+            
+        <!--  고객센터 정보 -->
+
+        <div class="xans-element- xans-layout xans-layout-footer row bg-white p-3"><div class="col-12 widget clearfix">
+                <!-- 고객센터 : 고객센터 정보를 변경하세요 -->
+                <h4 class="ls0 mb-3 nott">CS CENTER</h4>
+                <div class="subscribe-widget clearfix">
+                    <ul class="list-unstyled iconlist ml-0">
+                        <li class="hb_footer_tel ls1 "><a href="tel:02-597-4546"><i class="fas fa-headphones-alt" style="font-size: 18px;"></i> 고객센터 TEL : 02-597-4546</a></li>
+                        <li class="copy-link ">
+                            <span>법인명(상호) : 주식회사 공간오피씨 </span> | <span>대표자(성명) : 최동현</span> | <span>사업자 등록번호 안내 : [114-87-19298]</span><br/> 
+                            <span>통신판매업 신고 : 2014-서울서초-1306호</span> <span><a href="#none" onclick="window.open('http://www.ftc.go.kr/bizCommPop.do?wrkr_no=1148719298', 'bizCommPop', 'width=750, height=950;');return false;">[사업자정보확인]</a></span> | <span>개인정보보호책임자 : <a href="mailto:4546kg@naver.com">최동현(4546kg@naver.com)</a></span><br/>
+                            <span>전화 : 02-597-4546</span> | <span>주소 : 06675 서울 서초구 방배동 951-16 성현B/D 301호</span><br/>
+                            <p class="copyright">Copyright © <strong>퍼시스스토어</strong>. All rights reserved.</p>
+                        </li>
+                    </ul>
+                    <style> #aside .copyright { padding-top:5px; font-size: 11px;} </style>
+                </div>
+            </div>
+</div>
+        <!--  //고객센터 정보 -->       
+
+
+
+        </div>
+</aside>
+
+</div>
+
+
+
+
+<!-- 모바일 하단 고정메뉴블록 -->
+<div class="footer-bar-wrap">
+    <div id="footer-bar" class="footer-bar-1">
+        <a href="/"><i class="fa fa-home"></i><span>HOME</span></a>
+        <a href="#" data-toggle="modal" data-target="#likeTemplate"><i class="fas fa-thumbs-up"></i><span>LIKE</span></a>
+        <a href="/order/basket.html"><i class="fas fa-shopping-cart"></i><span>CART</span></a>
+        <a href="#" onclick="javascript:window.open('https://pf.kakao.com/_mUNRV/chat/', 'talktalk', 'width=568, height=640, top=100, left=40, resizable=yes, scrollbars=yes');"><i class="fas fa-comments"></i><span>KAKAO</span></a>
+        <a href="#" data-scrollto="#header"><i class="far fa-arrow-alt-circle-up"></i><span>TOP</span></a>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+  
+    
+              
+        <!-- ■ 헤더섹션 : 로고/주메뉴 영역
+		=========================================== -->
+        
+
+<header id="header" data-plugin-options="{'stickyEnabled': true, 'stickyEnableOnBoxed': true, 'stickyEnableOnMobile': true, 'stickyStartAt': 140, 'stickySetTop': '-140px', 'stickyChangeLogo': false}">
+    <div class="header-body border-0">
+        
+        
+        <!-- ■■ 탑바 ■■-->
+        <div class="header-top header-top-default border-bottom-0">
+    <div class="container">
+        <div class="header-row">
+            <!-- 탑바 왼쪽 -->
+            <div class="d-none d-sm-block header-column justify-content-start">
+                <div class="header-row">
+                    <nav class="header-nav-top">
+                        <ul class="nav nav-pills text-uppercase text-2">
+                            <li class="xans-element- xans-layout xans-layout-footer nav-item nav-item-anim-icon "><a href="tel:02-597-4546" class="nav-link pl-0"><i class="fas fa-angle-right"></i> CS CENTER <span class="ts-text">02-597-4546</span></a>
+<a href="/product/list.html?cate_no=122" class="nav-link pl-0"><i class="fas fa-angle-right"></i><span class="ts-text">개인결제</span></a>
+<a href="/article/%EA%B3%B5%EC%A7%80%EC%82%AC%ED%95%AD/1/2666/?no=2666&amp;board_no=1" class="nav-link pl-0"><i class="fas fa-angle-right"></i><span class="ts-text">카드 결제내역 확인</span></a>
+</li>
+                                                     
+                            
+                        </ul>
+                    </nav>
+                    
+                    
+                </div>
+            </div>
+            
+            
+            
+         
+            
+            <!-- 탑바 오른쪽 -->
+                       
+            
+            
+            <div class="header-column justify-content-end">
+                
+
+<div class="header-row">
+
+<!--ghkim.추가 검색 시작 -->
+<form id="searchBarForm" name="" action="/product/search.html" method="get" target="_self" enctype="multipart/form-data" >
+<input id="banner_action" name="banner_action" value="" type="hidden"  /><div id="search_box" class="xans-element- xans-layout xans-layout-searchheader searchBox "><!--
+    $category_page=/product/list.html
+    -->
+<fieldset>
+        <legend>검색</legend>
+        <div class="searchForm input-group">
+            <input id="keyword" name="keyword" fw-filter="" fw-label="검색어" fw-msg="" class="inputTypeText" placeholder="" onmousedown="SEARCH_BANNER.clickSearchForm(this)" value="" type="text"  />            <span class="input-group-append">
+                <button class="search-btn" size="20" type="submit" onclick="SEARCH_BANNER.submitSearchBanner(this); return false;">
+                    <i class="fas fa-search header-nav-top-icon"></i>
+                </button>
+            </span>
+           
+        </div>
+    </fieldset>
+</div>
+</form>            
+<!--ghkim.추가 검색 끝 --> 
+                    
+                    
+                    <nav class="header-nav-top">
+                        <ul class="nav nav-pills text-uppercase text-2">
+                                                        
+                            <li class="xans-element- xans-layout xans-layout-statelogoff nav-item "><a href="/member/login.html" title="로그인">LOGIN</a>
+</li>
+                            <li class="xans-element- xans-layout xans-layout-statelogoff nav-item position-relative "><a href="/member/join.html" title="회원가입">JOIN</a>
+<!-- 적립금 말풍선 : 회원가입시 적립금을 아래에서 변경해주세요 / 회원가입시 적립금 설정은 관리자화면>상점관리>운영관리>적립금설정에서 먼저 세팅하셔야 합니다. -->
+<div class="icon_wrap">
+                                    <a href="/member/join.html" id="join_point"><i class="i-icon fa fa-chevron-up"></i>+2000</a>
+                                </div>
+<!--//적립금 말풍선 끝 -->
+</li>
+                            <li class="nav-item"><a href="/myshop/order/list.html" title="주문조회">주문조회</a></li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+            
+            
+
+            
+            
+        </div>
+    </div>
+</div>
+        
+        
+
+        <!-- ■■ 헤더 로고 영역 ■■ -->
+        <div class="header-container container">
+            <div class="header-row">
+                
+                <!-- ■ 헤더 로고 왼쪽영역 -->
+                <div class="header-column justify-content-start w-50 order-md-1 d-none d-md-flex">
+                    <div class="header-row">
+                        <!-- ■ 이벤트 슬라이드 배너  -->
+                        <div class="top_banner_wrap">
+                            
+
+<!-- Top-banner : 헤더부분의 슬라이더 이벤트배너영역 -->
+<div id="slider_imgbanner" class="slider-element">
+	<div id="header-slide" class="owl-carousel owl-theme manual nav-outside nav-round nav-small">	
+        <!-- ■ 이미지변경 : <a href="링크주소"><img src="이미지경로" alt="이미지명"></a>  -->
+        
+<!---
+<div><a href="/product/list.html?cate_no=302"><img src="/_html/images/banner/header-slide-1.jpg" class="img-fluid" alt="퍼시스 코티 소파테이블"></a></div>
+<div><a href="/product/search.html?banner_action=&keyword=CS7500"><img src="/_html/images/banner/header-slide-2.jpg" class="img-fluid" alt="퍼시스 CS7500 소파"></a></div>
+<div><a href="/category/aerie/307/"><img src="/web/upload/category/editor/2023/04/26/5cbddc7b8ac3b27efdd241ace8803323.jpg" class="img-fluid" alt="퍼시스 CS5900 소파"></a></div>--->
+
+<div><a href="/product/list.html?cate_no=331"><img src="/_html/images/banner/header-slide-4.png" class="img-fluid" alt="ITIS-X 의자 스퀘어 디자인"/></a></div>
+<div><a href="/product/search.html?banner_action=&amp;keyword=%EC%85%80%EB%A6%AC%EC%98%A4%EC%8A%A4"><img src="/_html/images/banner/header-slide-5.png" class="img-fluid" alt="CELIOS
+프리미엄 중역 의자"/></a></div>
+<div><a href="/product/list.html?cate_no=44"><img src="/_html/images/banner/header-slide-6.png" class="img-fluid" alt="PUZZLE PLUS 퍼즐 플러스"/></a></div>
+<div><a href="/product/list.html?cate_no=334"><img src="/_html/images/banner/header-slide-7.png" class="img-fluid" alt="팝필러 회의테이블
+POPILAR  series"/></a></div>
+
+
+        
+         
+    </div> 
+</div>
+
+
+<style>
+    .top_banner_wrap  { float:right }
+    #header-slide.owl-carousel.stage-margin .owl-stage-outer { margin: 0 !important; }
+    #slider_imgbanner { background-color: #fff;width: 280px; height: 70px; }
+    #slider_imgbanner .owl-carousel.nav-arrows-thin .owl-nav .owl-prev:before, #slider_imgbanner .owl-carousel.nav-arrows-thin .owl-nav .owl-next:before { display:none; }
+    #slider_imgbanner .owl-carousel.nav-outside .owl-nav button.owl-prev {left: -30px;}
+    #slider_imgbanner .owl-carousel.nav-outside .owl-nav button.owl-next { right: -30px;}
+</style>  
+                        </div>
+                    </div>
+                </div>
+                
+                                
+				<!-- ■ 로고 이미지영역 
+                ============================= -->
+                <!-- ■ 로고영역 [ 로고이미지 사이즈 : 가로200px 세로100px 안에서 디자인되어야 합니다. ] 
+======================================================================================== -->             
+
+<div class="header-column justify-content-start justify-content-md-center order-1 order-md-2">
+    <div class="header-row">
+        <div class="xans-element- xans-layout xans-layout-logotop header-logo "><a href="/"><img width="200" height="100" src="/web/upload/category/logo/v2_6f5098d4eebadf7f93b8f6f132dc0faa_F6xDRPFRKs_top.jpg" alt="퍼시스스토어"/></a>
+</div>
+ 
+    </div>
+</div>
+                            
+                
+                <!-- ■ 헤더 로고 오른쪽영역 -->
+                <div class="header-column justify-content-end w-50 order-2 order-md-3" style="align-items: flex-end;">
+
+                    
+                    <div class="header-nav-features header-nav-features-no-border">
+                        <!-- 멤버 아이콘 -->
+                        <div class="header-nav-feature d-inline-flex">
+                            <a href="#" class="header-nav-features-toggle">
+                            	<span><img src="/_html/images/icons/icon-user.svg" width="16" alt="" class="header-nav-top-icon-img"/></span>
+                            </a>
+                            <!-- 멤버 아이콘 클릭시 노출되는 메뉴 -->
+                            <div class="header-nav-features-dropdown myshop_dropdown" id="headerTopCartDropdown">
+                                <a class="dropdown-item" href="/myshop/index.html"> 마이쇼핑</a>
+                                <a class="dropdown-item" href="/order/basket.html"> 장바구니</a>
+                                <a class="dropdown-item" href="/myshop/order/list.html"> 주문조회</a>
+                                <a class="dropdown-item" href="/myshop/wish_list.html"> 관심상품</a>
+                                <a class="dropdown-item" href="/board/consult/list.html"> 1:1상담</a>
+                                                            </div>
+                    	</div>
+                        
+                        <!-- 장바구니 아이콘 : 로그인시 노출 -->
+                                                <!-- 장바구니 아이콘 : 로그아웃시 노출 (카운트 모듈을 위해) -->
+                        <div class="xans-element- xans-layout xans-layout-statelogoff header-nav-feature header-nav-features-cart d-inline-flex ml-3 "><a href="#" class="header-nav-features-toggle">
+                                <span><img src="/_html/images/icons/icon-cart.svg" width="14" alt="" class="header-nav-top-icon-img"/></span>
+                                <span class="cart-info displaynone EC-Layout_Basket-count-display">
+                                    <span class="cart-qty EC-Layout-Basket-count"></span>
+                                </span>
+                            </a>
+<!-- 장바구니 드롭다운 -->
+<div id="hb_header_cart" class="xans-element- xans-order xans-order-basketpackage header-nav-features-dropdown "><div class="top-cart-content">
+        <div style="border-bottom:1px solid #ccc;"> 
+            <div class="top-cart-title"> SHOPPING CART </div>
+        	<div class="top-cart-go"><a href="/order/basket.html"> 바로가기</a></div>
+        </div>
+    
+    <!-- 장바구니 비어있을 때 -->
+    <div class="xans-element- xans-order xans-order-empty "><p>장바구니가 비어 있습니다.</p>
+</div>
+
+
+
+    <!-- 일반상품 -->
+    <div class="orderListArea ec-base-table typeList gBorder" style="overflow-x: auto; padding: 0px 5px;">
+        <!-- div class="title" module="Order_NormTitle">
+            <h3>일반상품 ()</h3>
+        </div -->
+
+        <!-- 일반상품 (기본배송) -->
+        
+        <!-- 일반상품 (업체기본배송) -->
+        
+        <!-- 일반상품 (개별배송) -->
+        
+        
+        <!-- 일반상품 (해외배송) -->
+            </div>
+
+    <!-- 무이자상품 -->
+    <div class="orderListArea ec-base-table typeList gBorder">
+        
+        <!-- 무이자상품 (기본배송)-->
+        
+        <!-- 무이자상품 (개별배송)-->
+        
+        
+        <!-- 무이자상품 (해외배송) -->
+        
+    </div>
+    
+    
+
+    <div class="actions"><a class="btn btn-primary" href="/order/basket.html">VIEW CART</a></div>
+    
+     <!-- 해외배송상품 보러가기 버튼 -->
+    <div style="margin: 15px 0 0; font-size: 12px;" class="xans-element- xans-order xans-order-tabinfo ec-base-tab typeLight "><span style="padding: 0px 13px;"><a href="/order/basket.html">국내배송상품 (0)건 </a></span>
+<span> | </span>
+<span style="padding: 0px 13px;"><a href="/order/basket.html?delvtype=B">해외배송상품 (0)건</a></span>
+</div>
+   
+    
+    </div>
+</div>
+</div>
+                        
+                        
+                        <!-- 검색아이콘 -->
+                        <div id="top-cart" class="header-nav-feature header-nav-features-search d-inline-flex ml-3">
+                            <a href="#" class="header-nav-features-toggle text-decoration-none" data-focus="headerSearch">
+                            	<span><img src="/_html/images/icons/icon-search.svg" width="16" alt="" class="header-nav-top-icon-img"/></span>
+                            </a>
+                            <!-- 검색드롭다운 -->
+                            <div class="header-nav-features-dropdown" id="headerTopSearchDropdown">                               
+                                <form id="searchBarForm" name="" action="/product/search.html" method="get" target="_self" enctype="multipart/form-data" >
+<input id="banner_action" name="banner_action" value="" type="hidden"  /><div id="search_box" class="xans-element- xans-layout xans-layout-searchheader searchBox "><!--
+    $category_page=/product/list.html
+    -->
+<fieldset>
+        <legend>검색</legend>
+        <div class="searchForm input-group">
+            <input id="keyword" name="keyword" fw-filter="" fw-label="검색어" fw-msg="" class="inputTypeText" placeholder="" onmousedown="SEARCH_BANNER.clickSearchForm(this)" value="" type="text"  />            <span class="input-group-append">
+                <button class="search-btn" type="submit" onclick="SEARCH_BANNER.submitSearchBanner(this); return false;">
+                    <i class="fas fa-search header-nav-top-icon"></i>
+                </button>
+            </span>
+           
+        </div>
+    </fieldset>
+<!-- Pc에서는 최신검색어 모듈 지원안함 -->
+<div class="pt-2 pb-1 fs-11">인기검색어</div>
+<div class="xans-element- xans-search xans-search-hotkeyword tagcloud"><a href="/product/search.html?keyword=모션데스크" class="xans-record-">모션데스크</a>
+<a href="/product/search.html?keyword=CH4300" class="xans-record-">CH4300</a><a href="/product/search.html?keyword=플레이웍스" class="xans-record-">플레이웍스</a><a href="/product/search.html?keyword=메쉬의자" class="xans-record-">메쉬의자</a><a href="/product/search.html?keyword=교체용좌판" class="xans-record-">교체용좌판</a></div>
+</div>
+</form> 
+                            </div>
+                        </div>
+                        
+                    </div> 
+                </div>
+                <!-- // 헤더 로고 오른쪽 끝 -->
+                
+                    <!-- Aside 모바일메뉴 버튼 --> 
+                    
+                    <div class="d-flex d-lg-none header-column justify-content-end order-3"><a href="#" class="mobi_category btn btn-primary btn-outline side-panel-toggle"><i class="fas fa-bars"></i></a></div>
+        
+            </div>
+        </div>
+        
+        
+
+            <!-- ■■ 주메뉴 네비게이션영역 : 관리자화면 > 상품관리 > 상품분류에서 생성한 분류구조가 자동으로 노출됩니다. ■■  -->
+            <!-- ■■ 헤더 메뉴 영역 ■■ -->
+<div class="header-nav-bar header-nav-bar-top-border bg-light">
+    <div class="header-container container">
+        <div class="header-row">
+
+
+
+			<!-- ■ 자동 노출 상품대분류 카테고리영역 : 수정금지 -->
+            <div class="header-column">
+                <div class="header-nav header-nav-line header-nav-divisor header-nav-spaced">
+                    <div class="header-nav-main header-nav-main-square header-nav-main-effect-1 header-nav-main-sub-effect-1">
+                        <nav id="primary-menu" class="gnb_category collapse">
+                            <ul id="mainNav" class="xans-element- xans-layout xans-layout-category gnb_cate_wrap nav nav-pills flex-column flex-lg-row"><li data-url="?cate_no=24" class="dropdown gnb_cate01 xans-record-"><a class="dropdown-item dropdown-toggle" href="/product/list.html?cate_no=24">데스크/ 수납</a></li>
+<li data-url="?cate_no=58" class="dropdown gnb_cate01 xans-record-"><a class="dropdown-item dropdown-toggle" href="/product/list.html?cate_no=58">프리미어 클래스</a></li>
+<li data-url="?cate_no=139" class="dropdown gnb_cate01 xans-record-"><a class="dropdown-item dropdown-toggle" href="/product/list.html?cate_no=139">파티션</a></li>
+<li data-url="?cate_no=49" class="dropdown gnb_cate01 xans-record-"><a class="dropdown-item dropdown-toggle" href="/product/list.html?cate_no=49">의자</a></li>
+<li data-url="?cate_no=79" class="dropdown gnb_cate01 xans-record-"><a class="dropdown-item dropdown-toggle" href="/product/list.html?cate_no=79">교육/ 강의용</a></li>
+<li data-url="?cate_no=80" class="dropdown gnb_cate01 xans-record-"><a class="dropdown-item dropdown-toggle" href="/product/list.html?cate_no=80">회의테이블</a></li>
+<li data-url="?cate_no=81" class="dropdown gnb_cate01 xans-record-"><a class="dropdown-item dropdown-toggle" href="/product/list.html?cate_no=81">테이블</a></li>
+<li data-url="?cate_no=97" class="dropdown gnb_cate01 xans-record-"><a class="dropdown-item dropdown-toggle" href="/product/list.html?cate_no=97">소파</a></li>
+<li data-url="?cate_no=106" class="dropdown gnb_cate01 xans-record-"><a class="dropdown-item dropdown-toggle" href="/product/list.html?cate_no=106">도서관</a></li>
+<li data-url="?cate_no=107" class="dropdown gnb_cate01 xans-record-"><a class="dropdown-item dropdown-toggle" href="/product/list.html?cate_no=107">기숙사</a></li>
+<li data-url="?cate_no=124" class="dropdown gnb_cate01 xans-record-"><a class="dropdown-item dropdown-toggle" href="/product/list.html?cate_no=124">병원</a></li>
+<li data-url="?cate_no=125" class="dropdown gnb_cate01 xans-record-"><a class="dropdown-item dropdown-toggle" href="/product/list.html?cate_no=125">실험실</a></li>
+<li data-url="?cate_no=338" class="dropdown gnb_cate01 xans-record-"><a class="dropdown-item dropdown-toggle" href="/product/list.html?cate_no=338">제휴</a></li>
+</ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+
+
+			<!-- ■ 주메뉴영역 오른쪽 자유구성 메뉴영역 -->
+            <div class="header-column flex-row h-100 w-auto" style="justify-content: flex-end; ">
+                <div class="header-nav-rmenu pl-0 ml-1">
+                    <div class="header-nav-main header-nav-main-square header-nav-main-dropdown-no-borders header-nav-main-dropdown-arrow header-nav-main-effect-1 header-nav-main-sub-effect-1">
+                        <nav class="collapse">
+                            <ul class="nav nav-pills">
+                                
+                                
+                                <!--ghkim.세일메뉴 통합 : -->
+                                                      <li> <a class="dropdown-item dropdown-toggle" href="/board/%EA%B2%AC%EC%A0%81%EB%AC%B8%EC%9D%98/1002/">견적문의</a></li>   
+                                
+                                  <li> <a class="dropdown-item dropdown-toggle" href="/product/list.html?cate_no=327">세트상품</a></li>   
+
+                     <li class="dropdown">
+                     <a class="dropdown-item dropdown-toggle" href="#"> SALE</a>
+                                    <ul class="dropdown-menu">
+                                     <li><a href="/product/list.html?cate_no=149">특가세일</a></li>                        
+                                        <li><a href="/_html/time_sale.html">타임세일</a></li>
+                                  <!--   <li><a href="/invoice.html">견적요청</a></li>       -->
+                                        
+                                    </ul>
+                                </li> 
+                                
+                                
+                                
+                                                            <!-- 타임세일메뉴 -->
+        
+                                
+                        <!-- 브랜드메뉴 End  -->    
+                         
+                               
+                                                        <!-- 커뮤니티메뉴 -->
+                                <li class="dropdown">
+                                    <a class="dropdown-item dropdown-toggle" href="#"> 커뮤니티</a>
+                                    <!-- 전체 게시판노출 모듈 : 관리자화면 > 게시판관리에서 노출을 원하는 게시판을 사용함으로 체크하세요 -->
+                                    <ul class="xans-element- xans-layout xans-layout-boardinfo dropdown-menu"><li class="xans-record-">
+<a href="/board/공지사항/1/">공지사항</a> </li>
+<li class="xans-record-">
+<a href="/board/뉴스이벤트/2/">뉴스/이벤트</a> </li>
+<li class="xans-record-">
+<a href="/board/이용안내/3/">이용안내</a> </li>
+<li class="xans-record-">
+<a href="/board/상품문의/6/">상품문의</a> </li>
+<li class="xans-record-">
+<a href="/board/고객후기/4/">고객후기</a> </li>
+<li class="xans-record-">
+<a href="/board/시공사례/8/">시공사례</a> </li>
+<li class="xans-record-">
+<a href="/board/배송문의/101/">배송문의</a> </li>
+<li class="xans-record-">
+<a href="/board/견적문의/1002/">견적문의</a> </li>
+</ul>
+                                </li>
+                                
+                                
+                                  
+                                <!-- 브랜드메뉴 -->
+                                <li class="dropdown">
+                                    <a class="dropdown-item dropdown-toggle" href="#"> BRAND</a>
+                                    <ul class="dropdown-menu">
+                                        <li><a href="/_html/about_us.html">BRAND INFO</a></li>
+                                        <li><a href="/_html/store_list.html">매장안내</a></li>
+                                      <!--//  <li><a href="/_html/shop_video.html">유튜브갤러리</a></li>  //-->
+                                    </ul>
+                                </li> 
+                                
+                        <!-- 브랜드메뉴 End  -->            
+                                
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+
+
+        </div>
+    </div>
+</div>
+<!-- //■■ 헤더 메뉴 영역 ■■ -->
+         
+        
+    </div>
+</header>
+
+
+
+
+
+
+
+
+
+
+
+
+
+        <div id="contents">
+            <!-- 서브페이지 콘텐츠 노출영역 -->
+            
+<div class="container clearfix">
+    <div class="path">
+        <span>현재 위치</span>
+        <ol>
+            <li><a href="/">홈</a></li>
+            <li title="현재 위치"><strong>상품검색</strong></li>
+        </ol>
+    </div>
+
+    <div class="titleArea">
+        <h2>상품검색</h2>
+    </div>
+
+    <div class="xans-element- xans-product xans-product-searchdata xans-record-"><form class="searchField" id="ec-product-searchdata-searchkeyword_form" action="/product/search.html" method="get">
+        <fieldset>
+        <legend>상품검색</legend>
+            <div class="searchInput">
+                 <input type="text" class="keyword" name="keyword" id="ec-product-searchdata-keyword" value="UCHN0001"  /> <input type="image" id="ec-product-searchdata-submit_button" src="//img.echosting.cafe24.com/skin/base/product/btn_search.gif" alt="검색" class="btnSearch"/><ul class="autoDrop" id=""></ul>
+            </div>
+            <button type="button" class="btnSearchOption">검색옵션</button>
+            <!-- 검색옵션 레이어 -->
+            <div id="ec-product-searchoption" class="searchOption ec-base-layer">
+                
+                <div class="header">
+                    <h3>검색옵션</h3>
+                </div>
+                <div class="content">
+                    <div class="boardWrite">
+                        <table border="1" summary="">
+                            <caption>검색옵션</caption>
+                            <colgroup>
+                                <col style="width:80px;"/>
+                                <col style="width:auto;"/>
+                            </colgroup>
+                            <tbody>
+                                <tr>
+                                    <th scope="row">검색어</th>
+                                    <td>
+                                         <input type="text"  name="keyword_layer" id="ec-product-searchdata-detail-keyword" />                                         <p class="desc"> <input type="checkbox"name="search_detail_type" id="ec-product-searchdata-detail-type"  value="or"/> <label for="ec-product-searchdata-detail-type"> 단어를 하나 이상 포함하고 있는 모든 상품 검색</label></p>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th scope="row">제외검색어</th>
+                                    <td>
+                                         <input type="text" name="except_keyword" id="ec-product-searchdata-except-keyword"  />                                         <p class="desc">검색결과에서 제외하는 단어 조건을 입력할 수 있습니다.</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="ec-base-button">
+                    <a href="#none"><img src="//img.echosting.cafe24.com/skin/base_ko_KR/product/btn_search.gif" alt="검색" id="ec-product-searchdata-layer-submit"/></a>
+                    <a href="#none"><img src="//img.echosting.cafe24.com/skin/base_ko_KR/product/btn_reset.gif" alt="초기화" id="ec-product-searchdata-layer-reset"/></a>
+                </div>
+                <a href="#none" class="close"><img src="//img.echosting.cafe24.com/skin/base/common/btn_close.gif" alt="닫기"/></a>
+            </div>
+<!-- //참고: 검색옵션 레이어 -->
+        </fieldset>
+                <div class="xans-element- xans-product xans-product-hotkeyword keywordArea"><strong class="heading">인기검색어</strong>
+<ul class="list">
+                <li class="xans-record-"><a href="/product/search.html?keyword=%EB%AA%A8%EC%85%98%EB%8D%B0%EC%8A%A4%ED%81%AC&sort_method=">모션데스크</a></li>
+                <li class="xans-record-"><a href="/product/search.html?keyword=CH4300&sort_method=">CH4300</a></li>
+<li class="xans-record-"><a href="/product/search.html?keyword=%ED%94%8C%EB%A0%88%EC%9D%B4%EC%9B%8D%EC%8A%A4&sort_method=">플레이웍스</a></li>
+<li class="xans-record-"><a href="/product/search.html?keyword=%EB%A9%94%EC%89%AC%EC%9D%98%EC%9E%90&sort_method=">메쉬의자</a></li>
+<li class="xans-record-"><a href="/product/search.html?keyword=%EA%B5%90%EC%B2%B4%EC%9A%A9%EC%A2%8C%ED%8C%90&sort_method=">교체용좌판</a></li>
+            </ul>
+</div>
+    </form>
+<div id="searchContent" class="xans-element- xans-product xans-product-searchdata  xans-record-"><form class="searchCondition" id="ec-product-searchdata-form" name="" method="get">
+            <input type="hidden" name="keyword" id="ec-product-searchdata-keyword_hidden"/>
+             <div class="searchArea" id="ec-searchdata-area">
+                <table>
+                    <caption>검색조건</caption>
+                    <colgroup>
+                    <col style="width:157px;"/>
+                        <col style="width:auto;"/>
+                    </colgroup>
+                    <tbody>
+                    <tr  class="xans-element- xans-product xans-product-searchfilterlist ">
+<th scope="row" class="title ec-searchdata-option-title"></th>
+<td class=" ">
+                            <div class="cell">
+                                <ul class="xans-element- xans-product xans-product-filterform content"><li class="  "></li>
+</ul>
+                                                   <div class="withinInput displaynone"> <button type="button" class="btnResearch">검색</button></div>
+                                <div class="priceInput displaynone">직접입력  <span class="btnPriceSearch"><a href="#none" id="">검색<img src="//img.echosting.cafe24.com/skin/base_ko_KR/product/btn_price_search.gif" alt="검색"/></a></span>
+</div>
+                                <div class="slider displaynone"></div>
+                                <p class="value displaynone"></p>
+                                <div class="extend">
+                                    <button type="button" class="btnExtend ec-searchdata-option-title">펼치기/열기</button>
+                                </div>
+                            </div>
+                        </td>
+</tr>
+                    </tbody>
+                </table>
+                <button type="button" class="btnAllExtend">열기/접기</button>
+            </div>
+        </form>
+</div>
+<div class="searchResult">
+        <p class="record">총 <strong>3</strong> 개 의 상품이 검색되었습니다</p>
+        <ul class="xans-element- xans-product xans-product-searchorderby"><li class="xans-record-"><a href="/product/search.html?keyword=UCHN0001&CategoryUrl=/product/list.html&ProductUrl=/product/detail.html&SearchUrl=/product/search.html&order_by=recent" >신상품</a></li>
+<li class="xans-record-"><a href="/product/search.html?keyword=UCHN0001&CategoryUrl=/product/list.html&ProductUrl=/product/detail.html&SearchUrl=/product/search.html&order_by=name" >상품명</a></li>
+<li class="xans-record-"><a href="/product/search.html?keyword=UCHN0001&CategoryUrl=/product/list.html&ProductUrl=/product/detail.html&SearchUrl=/product/search.html&order_by=priceasc" >낮은가격</a></li>
+<li class="xans-record-"><a href="/product/search.html?keyword=UCHN0001&CategoryUrl=/product/list.html&ProductUrl=/product/detail.html&SearchUrl=/product/search.html&order_by=price" >높은가격</a></li>
+<li class="xans-record-"><a href="/product/search.html?keyword=UCHN0001&CategoryUrl=/product/list.html&ProductUrl=/product/detail.html&SearchUrl=/product/search.html&order_by=manu_name" >제조사</a></li>
+<li class="xans-record-"><a href="/product/search.html?keyword=UCHN0001&CategoryUrl=/product/list.html&ProductUrl=/product/detail.html&SearchUrl=/product/search.html&order_by=review" >사용후기</a></li>
+</ul>
+    </div>
+<p class="noData displaynone">검색 결과가 없습니다.</p>
+</div>
+
+    <div id="main_newprod_overlay">
+        <div class="xans-element- xans-search xans-search-result ec-base-product"><!--
+            $count = 8
+            -->
+<!-- 상품 디스플레이 소스코드 -->
+<ul class="row prdList display-flex">
+                <li id="anchorBoxId_4232" data-filter="" class="col-6 col-md-4  col-lg-3 xans-record-"> 
+                    <div class="isotope-item hb_prod_item">
+                        <!-- 상품이미지 영역 -->
+                        <div class="image-gallery-item mb-0">         
+                            <div class="hb_prod_icons">      </div>
+                            <span class="thumb-info thumb-info-centered-info thumb-info-no-borders">
+                                <span class="thumb-info-wrapper">
+                                    <span class="overlay-item-image">
+                                        <!-- 상품이미지 -->
+                                        <a href="/product/퍼시스-uch0001-강의용-의자등좌판-플라스틱-uchn0001/4232/category/221/display/1/"><img src="//fursys-store.com/web/product/big/202104/18470d910bab494e93d86267b5f437f0.jpg" class="img-fluid" alt="퍼시스 UCH0001 강의용 의자(등/좌판 플라스틱) UCHN0001"/></a>
+                                    </span>
+                                    <span class="thumb-info-title">
+                                        <!-- 호버 콘텐츠 -->
+                                        <span class="thumb-info-inner"><a href="/product/detail.html?product_no=4232&cate_no=221&display_group=1" class=""><span class="" style="font-size:13px;color:#48423c;">퍼시스 UCH0001 강의용 의자(등/좌판 플라스틱) UCHN0001</span></a></span>
+                                        <span class="thumb-info-type thumb-icon"><span class="zoom"><img src="/web/upload/icon_201502170031126100.gif"  onClick="zoom('4232', '221', '1','', '');" style="cursor:pointer" alt="상품 큰 이미지 보기" /></span>  <span class="cart"><img src="/web/upload/icon_201502170031178100.gif"  onClick="CAPP_SHOP_NEW_PRODUCT_OPTIONSELECT.selectOptionCommon(4232,  221, 'basket', '')" alt="장바구니 담기" class="ec-admin-icon cart" /></span>  </span>
+                                    </span>
+                                    <span class="thumb-info-action">
+                                        <!-- 라이크버튼 -->
+                                        <span class="thumb-info-action-icon hb_like hb_vercol4_like likePrd likePrd_4232"><button class="hb_vercol4_like_button" type="button"><img src="//img.echosting.cafe24.com/skin/admin_ko_KR/product/ico_likeit.png"  class="likePrdIcon" product_no="4232" category_no="221" icon_status="off" alt="좋아요 등록 전" />LIKE<strong class="badge grey"><span class="likePrdCount likePrdCount_4232">0</span></strong></button></span>
+                                    </span>
+                                </span>
+                            </span>
+                        </div>
+                        <!-- 상품정보  -->
+                        <div id="hb_description" class="hb_desc_box hb_table"> 
+                            <div class="hb_center hb_table-cell">
+                                <p class="name">
+                                    <strong><a href="/product/detail.html?product_no=4232&cate_no=221&display_group=1" class=""><span class="title displaynone"><span class="" style="font-size:13px;color:#48423c;">상품명</span> :</span> <span class="" style="font-size:13px;color:#48423c;">퍼시스 UCH0001 강의용 의자(등/좌판 플라스틱) UCHN0001</span></a></strong>
+                                </p>
+                                <ul class="xans-element- xans-search xans-search-listitem"><li class=" xans-record-">
+<strong class="title "><span class="" style="font-size:15px;color:#555555;">판매가 : </span> </strong> <span class="" style="font-size:15px;color:#555555;">78,100원</span><span id="span_product_tax_type_text" style=""> </span></li>
+<li class=" xans-record-">
+<strong class="title "><span class="" style="font-size:15px;color:#ff0000;font-weight:bold;">할인가</span> </strong> <span class="" style="font-size:15px;color:#ff0000;font-weight:bold;">68,700원</span></li>
+<!--<div class="liHeightsize" style="height:24px;"></div>// 할인판매가가 없을경우에 공백처리 -->
+</ul>
+                                <!-- ■ 할인시간 카운트다운 ■  -->
+                                <p class="center hpi_time _countdown" data-deadline="남은시간 99일 10:24:57" style="top:10px;bottom:auto;"></p> <!-- 치환자로 값을 알아내고 나중에 히든시킴 / jquery.countdown.js -->
+                            </div>    
+                        </div>
+                        <!-- 컬러칩  -->
+                        <div class="displaynone">
+                                                    </div>
+                        <!-- //컬러칩  -->
+                    </div>
+                </li>
+                <!-- 상품노출 반복구조  -->
+                <li id="anchorBoxId_4230" data-filter="" class="col-6 col-md-4  col-lg-3 xans-record-"> 
+                    <div class="isotope-item hb_prod_item">
+                        <!-- 상품이미지 영역 -->
+                        <div class="image-gallery-item mb-0">         
+                            <div class="hb_prod_icons">      </div>
+                            <span class="thumb-info thumb-info-centered-info thumb-info-no-borders">
+                                <span class="thumb-info-wrapper">
+                                    <span class="overlay-item-image">
+                                        <!-- 상품이미지 -->
+                                        <a href="/product/퍼시스-uch0001-강의용-의자등좌판-플라스틱-uchn0001m/4230/category/221/display/1/"><img src="//fursys-store.com/web/product/big/202104/71b74ff60a274d537d7da6e3a5c5f342.jpg" class="img-fluid" alt="퍼시스 UCH0001 강의용 의자(등/좌판 플라스틱) UCHN0001M"/></a>
+                                    </span>
+                                    <span class="thumb-info-title">
+                                        <!-- 호버 콘텐츠 -->
+                                        <span class="thumb-info-inner"><a href="/product/detail.html?product_no=4230&cate_no=221&display_group=1" class=""><span class="" style="font-size:13px;color:#48423c;">퍼시스 UCH0001 강의용 의자(등/좌판 플라스틱) UCHN0001M</span></a></span>
+                                        <span class="thumb-info-type thumb-icon"><span class="zoom"><img src="/web/upload/icon_201502170031126100.gif"  onClick="zoom('4230', '221', '1','', '');" style="cursor:pointer" alt="상품 큰 이미지 보기" /></span>  <span class="cart"><img src="/web/upload/icon_201502170031178100.gif"  onClick="CAPP_SHOP_NEW_PRODUCT_OPTIONSELECT.selectOptionCommon(4230,  221, 'basket', '')" alt="장바구니 담기" class="ec-admin-icon cart" /></span>  </span>
+                                    </span>
+                                    <span class="thumb-info-action">
+                                        <!-- 라이크버튼 -->
+                                        <span class="thumb-info-action-icon hb_like hb_vercol4_like likePrd likePrd_4230"><button class="hb_vercol4_like_button" type="button"><img src="//img.echosting.cafe24.com/skin/admin_ko_KR/product/ico_likeit.png"  class="likePrdIcon" product_no="4230" category_no="221" icon_status="off" alt="좋아요 등록 전" />LIKE<strong class="badge grey"><span class="likePrdCount likePrdCount_4230">0</span></strong></button></span>
+                                    </span>
+                                </span>
+                            </span>
+                        </div>
+                        <!-- 상품정보  -->
+                        <div id="hb_description" class="hb_desc_box hb_table"> 
+                            <div class="hb_center hb_table-cell">
+                                <p class="name">
+                                    <strong><a href="/product/detail.html?product_no=4230&cate_no=221&display_group=1" class=""><span class="title displaynone"><span class="" style="font-size:13px;color:#48423c;">상품명</span> :</span> <span class="" style="font-size:13px;color:#48423c;">퍼시스 UCH0001 강의용 의자(등/좌판 플라스틱) UCHN0001M</span></a></strong>
+                                </p>
+                                <ul class="xans-element- xans-search xans-search-listitem"><li class=" xans-record-">
+<strong class="title "><span class="" style="font-size:15px;color:#555555;">판매가 : </span> </strong> <span class="" style="font-size:15px;color:#555555;">88,000원</span><span id="span_product_tax_type_text" style=""> </span></li>
+<li class=" xans-record-">
+<strong class="title "><span class="" style="font-size:15px;color:#ff0000;font-weight:bold;">할인가</span> </strong> <span class="" style="font-size:15px;color:#ff0000;font-weight:bold;">77,400원</span></li>
+<!--<div class="liHeightsize" style="height:24px;"></div>// 할인판매가가 없을경우에 공백처리 -->
+</ul>
+                                <!-- ■ 할인시간 카운트다운 ■  -->
+                                <p class="center hpi_time _countdown" data-deadline="남은시간 99일 10:24:57" style="top:10px;bottom:auto;"></p> <!-- 치환자로 값을 알아내고 나중에 히든시킴 / jquery.countdown.js -->
+                            </div>    
+                        </div>
+                        <!-- 컬러칩  -->
+                        <div class="displaynone">
+                                                    </div>
+                        <!-- //컬러칩  -->
+                    </div>
+                </li>
+<li id="anchorBoxId_350" data-filter="" class="col-6 col-md-4  col-lg-3 xans-record-"> 
+                    <div class="isotope-item hb_prod_item">
+                        <!-- 상품이미지 영역 -->
+                        <div class="image-gallery-item mb-0">         
+                            <div class="hb_prod_icons">      </div>
+                            <span class="thumb-info thumb-info-centered-info thumb-info-no-borders">
+                                <span class="thumb-info-wrapper">
+                                    <span class="overlay-item-image">
+                                        <!-- 상품이미지 -->
+                                        <a href="/product/퍼시스-uchn0001-강의용-의자-uchn0001m-캐스터형강의용/350/category/221/display/1/"><img src="//fursys-store.com/web/product/big/202104/0b1041452a87df8439f76b0ad2892e3b.jpg" class="img-fluid" alt="[퍼시스 UCHN0001 의자 시리즈] UCHN0001M (캐스터형/강의용)"/></a>
+                                    </span>
+                                    <span class="thumb-info-title">
+                                        <!-- 호버 콘텐츠 -->
+                                        <span class="thumb-info-inner"><a href="/product/detail.html?product_no=350&cate_no=221&display_group=1" class=""><span class="" style="font-size:13px;color:#48423c;">퍼시스 UCHN0001 강의용 의자 UCHN0001M (캐스터형/강의용)</span></a></span>
+                                        <span class="thumb-info-type thumb-icon"><span class="zoom"><img src="/web/upload/icon_201502170031126100.gif"  onClick="zoom('350', '221', '1','', '');" style="cursor:pointer" alt="상품 큰 이미지 보기" /></span>  <span class="cart"><img src="/web/upload/icon_201502170031178100.gif"  onClick="CAPP_SHOP_NEW_PRODUCT_OPTIONSELECT.selectOptionCommon(350,  221, 'basket', '')" alt="장바구니 담기" class="ec-admin-icon cart" /></span>  </span>
+                                    </span>
+                                    <span class="thumb-info-action">
+                                        <!-- 라이크버튼 -->
+                                        <span class="thumb-info-action-icon hb_like hb_vercol4_like likePrd likePrd_350"><button class="hb_vercol4_like_button" type="button"><img src="//img.echosting.cafe24.com/skin/admin_ko_KR/product/ico_likeit.png"  class="likePrdIcon" product_no="350" category_no="221" icon_status="off" alt="좋아요 등록 전" />LIKE<strong class="badge grey"><span class="likePrdCount likePrdCount_350">0</span></strong></button></span>
+                                    </span>
+                                </span>
+                            </span>
+                        </div>
+                        <!-- 상품정보  -->
+                        <div id="hb_description" class="hb_desc_box hb_table"> 
+                            <div class="hb_center hb_table-cell">
+                                <p class="name">
+                                    <strong><a href="/product/detail.html?product_no=350&cate_no=221&display_group=1" class=""><span class="title displaynone"><span class="" style="font-size:13px;color:#48423c;">상품명</span> :</span> <span class="" style="font-size:13px;color:#48423c;">퍼시스 UCHN0001 강의용 의자 UCHN0001M (캐스터형/강의용)</span></a></strong>
+                                </p>
+                                <ul class="xans-element- xans-search xans-search-listitem"><li class=" xans-record-">
+<strong class="title "><span class="" style="font-size:15px;color:#555555;">판매가 : </span> </strong> <span class="" style="font-size:15px;color:#555555;">88,000원</span><span id="span_product_tax_type_text" style=""> </span></li>
+<li class=" xans-record-">
+<strong class="title "><span class="" style="font-size:15px;color:#ff0000;font-weight:bold;">할인가</span> </strong> <span class="" style="font-size:15px;color:#ff0000;font-weight:bold;">77,400원</span></li>
+<!--<div class="liHeightsize" style="height:24px;"></div>// 할인판매가가 없을경우에 공백처리 -->
+</ul>
+                                <!-- ■ 할인시간 카운트다운 ■  -->
+                                <p class="center hpi_time _countdown" data-deadline="남은시간 99일 10:24:57" style="top:10px;bottom:auto;"></p> <!-- 치환자로 값을 알아내고 나중에 히든시킴 / jquery.countdown.js -->
+                            </div>    
+                        </div>
+                        <!-- 컬러칩  -->
+                        <div class="displaynone">
+                                                    </div>
+                        <!-- //컬러칩  -->
+                    </div>
+                </li>
+            </ul>
+</div>
+    </div>
+    
+    <div class="xans-element- xans-search xans-search-paging ec-base-paginate"><a href="#none" class="first"><img src="//img.echosting.cafe24.com/skin/base/common/btn_page_first.gif" alt="첫 페이지"/></a>
+<a href="#none"><img src="//img.echosting.cafe24.com/skin/base/common/btn_page_prev.gif" alt="이전 페이지"/></a>
+<ol>
+            <li class="xans-record-"><a href="?keyword=UCHN0001&page=1&CategoryUrl=%2Fproduct%2Flist.html&ProductUrl=%2Fproduct%2Fdetail.html&SearchUrl=%2Fproduct%2Fsearch.html" class="this">1</a></li>
+                    </ol>
+<a href="#none"><img src="//img.echosting.cafe24.com/skin/base/common/btn_page_next.gif" alt="다음 페이지"/></a>
+<a href="#none" class="last"><img src="//img.echosting.cafe24.com/skin/base/common/btn_page_last.gif" alt="마지막 페이지"/></a>
+</div>
+</div>
+        </div>
+
+
+        <!-- ■ Footer : 푸터스타일
+		============================================= -->
+        
+<footer id="footer" class="xans-element- xans-layout xans-layout-footer "><!-- ■ Footer : 푸터 아이콘배너
+	============================================= -->
+<!-- 푸터 상단 아이콘배너 링크: 
+		 아이콘변경가능 페이지 미리보기: https://simplelineicons.github.io/ -->
+<!-- 아래의 스타일에서 배경색을 변경하실 수 있습니다. -->
+<div class="row border border-left-0 border-bottom-0 border-right-0 border-color-light-2" style="background-color: #545454;">
+        
+        <!-- 1. 아이콘배너 -->
+        <div class="col-6 col-md-3 text-center d-flex align-items-center justify-content-center py-3">
+            <!-- ✔ 이동링크변경: 아래의 href="" 따옴표사이에 이미지클릭시 이동될 페이지 URL을 교체/변경하세요 -->
+            <a href="/_html/about_us.html" class="text-decoration-none">
+                <div class="icon-box mt-2">
+                    <!-- ✔ 아이콘 클래스 변경하기 : https://simplelineicons.github.io/  -->
+                    <i class="icon-home icons"></i>
+                    <!-- ✔ 아래에서 원하는 텍스트로 변경해주세요 -->
+                    <h4 class="text-4 mb-0">COMPANY<small class="d-block p-relative bottom-4 opacity-6 ls-0">회사소개</small>
+</h4>
+                </div>
+            </a>
+        </div>
+        
+        <!-- 2. 아이콘배너 -->
+        <div class="col-6 col-md-3 text-center divider-left-border border-color-light-2 d-flex align-items-center justify-content-center py-3">
+            <!-- ✔ 이동링크변경: 아래의 href="" 따옴표사이에 이미지클릭시 이동될 페이지 URL을 교체/변경하세요 -->
+            <a href="/board/free/list.html?board_no=3" class="text-decoration-none">
+                <div class="icon-box mt-2">
+                    <!-- ✔ 아이콘 클래스 변경하기 : https://simplelineicons.github.io/  -->
+                    <i class="icon-support icons"></i>
+                    <!-- ✔ 아래에서 원하는 텍스트로 변경해주세요 -->
+                    <h4 class="text-4 mb-0">FAQ<small class="d-block p-relative bottom-4 opacity-6 ls-0">자주하는질문</small>
+</h4>
+                </div>
+            </a>
+        </div>
+        
+        <!-- 3. 아이콘배너 -->
+        <div class="col-6 col-md-3 text-center divider-left-border border-color-light-2 d-flex align-items-center justify-content-center py-3">
+            <!-- ✔ 이동링크변경: 아래의 href="" 따옴표사이에 이미지클릭시 이동될 페이지 URL을 교체/변경하세요 -->
+            <a href="/_html/store_list.html" class="text-decoration-none">
+                <div class="icon-box mt-2">
+                    <!-- ✔ 아이콘 클래스 변경하기 : https://simplelineicons.github.io/  -->
+                    <i class="icon-map icons"></i>
+                    <!-- ✔ 아래에서 원하는 텍스트로 변경해주세요 -->
+                    <h4 class="text-4 mb-0">STORE MAP<small class="d-block p-relative bottom-4 opacity-6 ls-0">매장위치</small>
+</h4>
+                </div>
+            </a>
+        </div>
+        
+        <!-- 4. 아이콘배너 -->
+        <div class="col-6 col-md-3 text-center divider-left-border border-color-light-2 d-flex align-items-center justify-content-center py-3">
+            <!-- ✔ 이동링크변경: 아래의 href="" 따옴표사이에 이미지클릭시 이동될 페이지 URL을 교체/변경하세요 -->
+            <a href="/board/consult/list.html" class="text-decoration-none" target="_blank">
+                <div class="icon-box mt-2">
+                    <!-- ✔ 아이콘 클래스 변경하기 : https://simplelineicons.github.io/  -->
+                    <i class="icon-envelope-letter icons"></i>
+                    <!-- ✔ 아래에서 원하는 텍스트로 변경해주세요 -->
+                    <h4 class="text-4 mb-0">PRIVATE Q&amp;A<small class="d-block p-relative bottom-4 opacity-6 ls-0">1:1문의</small>
+</h4>
+                </div>
+            </a>
+        </div>
+        
+    </div>
+<!-- // 푸터 상단 아이콘배너 끝 -->
+<div class="container">
+        <div class="footer-wrap clearfix">
+
+            <div class="row clearfix">
+                <div class="col-lg-6 mt-4 p-0">
+                    <div class="widget clearfix">
+                        <div class="row">
+
+                            <!-- ■ 쇼핑몰가이드 / 무통장입금정보 변경하기 -->
+                            <div class="col-4 p-0 cs_info widget_links">
+                                <h4>SHOP GUIDE</h4>
+                                <ul>
+                                    <li><a href="/">HOME</a></li>
+                                    <li><a href="/habanas/about/about1.html">ABOUT</a></li>
+                                    <li><a href="/board/free/list.html?board_no=3">FAQ's</a></li>
+                                    <li><a href="/member/agreement.html" class="bottom-line">쇼핑몰이용약관</a></li>
+                                    <li><a href="/member/privacy.html" class="bottom-line">개인정보취급방침</a></li>
+                                </ul>
+                            </div>
+
+                            <div class="col-8 cs_info widget_links">
+                                <h4>BANK INFO</h4>
+                                <ul>
+                                    <li>
+<span class="pr-2">신한은행 </span> 140-010-623039</li>
+                                    <li>
+<span class="pr-2">예금주 :</span> (주)공간오피씨 최동현</li>
+                                    <li>
+<select name="select" onchange="window.open(value,'_blank');" style="display:block !important; width:80%;">
+                                        <option>== 뱅킹바로가기 ==</option>
+                                        <option value="https://www.wooribank.com">우리은행</option>
+                                        <option value="https://www.shinhan.com">신한은행</option>
+                                        <option value="https://www.ibk.co.kr">IBK기업은행</option>
+                                        <option value="https://www.kbstar.com">KB국민은행</option>
+                                        <option value="https://www.kebhana.com">KEB하나은행</option>
+                                        <option value="https://banking.nonghyup.com">NH농협</option>
+                                        <option value="https://www.kakaobank.com/">카카오뱅크</option>
+                                        </select>
+                                    </li>   
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-none d-md-block d-lg-none bottommargin-sm"></div>
+                </div>
+
+
+                <!-- ■ 쇼핑몰 일반정보 / 택배업체 배송조회 링크 변경하기 -->
+                <div class="col-lg-6 mt-4 p-0">
+                    <div class="widget_links clearfix">
+                        <div class="row clearfix">
+                            <!-- CS CENTER INFO 정보영역 -->
+                            <div class="col-6 widget_links p-0">
+                                <h4>CS CENTER:</h4> 
+                                <p><a href="tel:02-597-4546" class="fs-20 ls1 text-bold">02-597-4546</a></p>
+                                <p><a href="mailto:4546kg@naver.com" class="fs-11">e-MAIL : 4546kg@naver.com</a></p>  
+                                <p class="fs-11"> 운영시간 : 09:00 - 18:00</p> 
+                                <p class="fs-11"> 점심시간 : 12:00 - 13:00</p> 
+                                <p class="fs-11"> 휴무일 안내 : 토 / 일 / 법정공휴일</p> 
+                            </div>
+
+                            <!-- 빠른신청 배너 -->
+                            <div class="col-6 widget_links p-0">
+                                <!-- ■ 쇼핑몰 SNS정보 변경하기 -->
+                                <div class="clearfix fright">
+                                    <!-- 페이스북 링크를 연결하세요 -->
+                                    <a href="https://www.facebook.com/fursysstore" target="_blank" class="social-icon si-rounded si-small si-colored si-facebook">
+                                        <i><img src="/_html/images/icons/sns-facebook.jpg" alt="페이스북"/></i>
+                                        <i><img src="/_html/images/icons/sns-facebook.jpg" alt="페이스북"/></i>
+                                    </a>
+                                    <!-- 인스타그램 링크를 연결하세요 -->
+                                    <a href="https://www.instagram.com/fursysstore/" target="_blank" class="social-icon si-rounded si-small si-colored">
+                                        <i><img src="/_html/images/icons/sns-instagram.jpg" alt="인스타그램"/></i>
+                                        <i><img src="/_html/images/icons/sns-instagram.jpg" alt="인스타그램"/></i>
+                                    </a>
+                                    <!-- 카카오플러스 링크를 연결하세요 -->
+                                    <a href="https://pf.kakao.com/_mUNRV" target="_blank" class="social-icon si-rounded si-small si-colored">
+                                        <i><img src="/_html/images/icons/sns-kakao.jpg" alt="카카오플러스"/></i>
+                                        <i><img src="/_html/images/icons/sns-kakao.jpg" alt="카카오플러스"/></i>
+                                    </a>
+                                    <!-- 네이버블로그 링크를 연결하세요 -->
+                                    <a href="https://blog.naver.com/4546kg" target="_blank" class="social-icon si-rounded si-small si-colored">
+                                        <i><img src="/_html/images/icons/sns-naver.jpg" alt="네이버블로그"/></i>
+                                        <i><img src="/_html/images/icons/sns-naver.jpg" alt="네이버블로그"/></i>
+                                    </a>
+                                    <!-- 유튜브채널 링크를 연결하세요 -->
+                                    <a href="https://www.youtube.com/channel/UCBCp7LLkpaFGsQ4NCC0nvIQ" target="_blank" class="social-icon si-rounded si-small si-colored">
+                                        <i><img src="/_html/images/icons/sns-youtube.jpg" alt="유튜브채널"/></i>
+                                        <i><img src="/_html/images/icons/sns-youtube.jpg" alt="유튜브채널"/></i>
+                                    </a>
+                                    <!-- 네이버스토어 링크를 연결하세요 
+                                    <a href="https://smartstore.naver.com/sugarfun" target="_blank" class="social-icon si-rounded si-small si-colored">
+                                        <i><img src="/_html/images/icons/sns-naverstore.jpg" alt="네이버스마트스토어"/></i>
+                                        <i><img src="/_html/images/icons/sns-naverstore.jpg" alt="네이버스마트스토어"/></i>
+                                    </a>
+                                    -->
+                                    
+                                </div>
+                            </div>
+                        </div>
+
+                        <h4 class="mt-4">SHOPPINGMALL INFO</h4>
+                        <!-- 쇼핑몰 운영자 정보 : 아래의 치환자는 삭제하시면 안됩니다.  관리자화면 상점관리 > 기본정보관리 > 내쇼핑몰정보 에서 입력하신 정보가 노출됩니다.  -->
+                        <div class="copy-link pb-3">
+                            <span>법인명(상호) : 주식회사 공간오피씨 </span> | <span>대표자(성명) : 최동현</span> | <span>사업자 등록번호 안내 : [114-87-19298]</span> | 
+                            <span>통신판매업 신고 : 2014-서울서초-1306호</span> <span><a href="#none" onclick="window.open('http://www.ftc.go.kr/bizCommPop.do?wrkr_no=1148719298', 'bizCommPop', 'width=750, height=950;');return false;">[사업자정보확인]</a></span> | <span>개인정보보호책임자 : <a href="mailto:4546kg@naver.com">최동현(4546kg@naver.com)</a></span> | 
+                            <span>전화 : 02-597-4546</span> | <span>FAX : 02-6499-9298</span> | <span>주소 : 06675 서울 서초구 방배동 951-16 성현B/D 301호</span><br/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+<!--// row end -->
+        </div>
+<!--// footer-wrap end -->
+    </div>
+<!-- //container end -->
+<!-- Copyrights
+	============================================= -->
+<div id="copyrights" class="center">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 col-md-6 d-inline-block center uppercase clearfix">
+                    <p class="copyright">Copyrights © 2021 <strong>퍼시스스토어</strong>. All rights reserved.</p>
+                </div>
+                <div class="col-12 col-md-6 copyrights-menu copyright-links clearfix">
+                    <!-- 쇼핑몰 인증 뱃지 링크 필요에 따라 사용하세요 불필요한 마크는 <a~ </a>까지 해당 소스코드 줄을 삭제하세요. 
+						 아래 href="" 에 링크url을 변경하세요 / src="" 에 이미지 주소url을 변경하세요 -->
+                    <a href="#"><img src="//img.echosting.cafe24.com/skin/admin_ko_KR/common/admin_fair_trade.gif"/></a>/
+                    <a href="#"><img src="//img.echosting.cafe24.com/skin/admin_ko_KR/common/admin_cafe24.gif"/></a>/
+                    <a href="#"><img src="//img.echosting.cafe24.com/skin/admin_ko_KR/common/admin_ssl.gif"/></a>
+                </div>
+            </div>
+        </div>
+    </div>
+<!-- #copyrights end -->
+</footer>
+
+
+
+
+ 
+
+     </div><!-- //div body -->   
+        
+        
+        
+
+    <!-- ■ 카페24 필수 소스코드와 JS: 삭제하면 안됨
+	=============================================== -->
+    
+
+
+<!-- 결제를 위한 필수 영역 -->
+<div id="progressPaybar" style="display:none;">
+    <div id="progressPaybarBackground" class="layerProgress"></div>
+    <div id="progressPaybarView">
+        <div class="box">
+            <p class="graph">
+                <span><img src="//img.echosting.cafe24.com/skin/base_ko_KR/layout/txt_progress.gif" alt="현재 결제가 진행중입니다."/></span>
+                <span><img src="//img.echosting.cafe24.com/skin/base/layout/img_loading.gif" alt=""/></span>
+            </p>
+            <p class="txt">
+                본 결제 창은 결제완료 후 자동으로 닫히며,결제 진행 중에 본 결제 창을 닫으시면<br/>
+                주문이 되지 않으니 결제 완료 될 때 까지 닫지 마시기 바랍니다.
+            </p>
+        </div>
+    </div>
+</div>
+<!-- // 결제를 위한 필수 영역 -->
+
+
+
+
+
+
+
+
+
+
+        <!-- Vendor -->
+        <script src="/_html/vendor/jquery/jquery.min.js"></script>
+        <script src="/_html/vendor/jquery.appear/jquery.appear.min.js"></script>
+        <script src="/_html/vendor/jquery.easing/jquery.easing.min.js"></script>
+        <script src="/_html/vendor/jquery.cookie/jquery.cookie.min.js"></script>
+        <script src="/_html/vendor/popper/umd/popper.min.js"></script>
+        <script src="/_html/vendor/bootstrap/bootstrap.min.js"></script>
+        <script src="/_html/vendor/jquery.validation/jquery.validate.min.js"></script>
+        <script src="/_html/vendor/jquery.easy-pie-chart/jquery.easypiechart.min.js"></script>
+        <script src="/_html/vendor/jquery.gmap/jquery.gmap.min.js"></script>
+        <script src="/_html/vendor/lazysizes/lazysizes.min.js"></script>
+        <script src="/_html/vendor/isotope/jquery.isotope.min.js"></script>
+        <script src="/_html/vendor/owl.carousel/owl.carousel.min.js"></script>
+        <script src="/_html/vendor/magnific-popup/jquery.magnific-popup.min.js"></script>
+        <script src="/_html/vendor/vide/jquery.vide.min.js"></script>
+        <script src="/_html/vendor/vivus/vivus.min.js"></script>
+
+        <!-- Theme Base, Components and Settings -->
+        <script src="/_html/js/theme.js"></script>
+
+
+
+        <!-- Theme Custom -->
+        <script src="/_html/js/custom.js"></script>
+
+        <!-- Theme Initialization Files -->
+        <script src="/_html/js/theme.init.js"></script>
+
+
+
+
+
+
+
+           
+
+       
+    <span itemscope="" itemtype="https://schema.org/Organization">
+<link itemprop="url" href="https://fursys-store.com">
+</span>
+<script type="text/javascript" src="/app/Eclog/js/cid.generate.js?vs=3d0b473968a0ec4ec41e3bf59df3aa51&u=opc4546.1"></script>
+<script type="text/javascript" src="/app/Manage/js/inflowbeacon.js?vs=3d0b473968a0ec4ec41e3bf59df3aa51&u=opc4546.1"></script>
+<script>        (function (i, s, o, g) {
+            var a = s.createElement(o), m = s.getElementsByTagName(o)[0];
+            var initialized = false;
+            var interval = null;
+
+            function safeInit() {
+              if (initialized) return;
+              if (typeof i.initCaWebAnalytics === 'function') {
+                try {
+                  i.initCaWebAnalytics({"mid":"opc4546","stype":"e","domain":"","shop_no":1,"lang":"ko_KR","mobile_flag":"F","send_endpoint":"https://ca-log.cafe24data.com","path_role":"PRODUCT_SEARCH"});
+                  initialized = true;
+                } finally {
+                  if (interval) clearInterval(interval);
+                  a.onload = a.onreadystatechange = a.onerror = null;
+                }
+              }
+            }
+
+            a.onload = a.onreadystatechange = function () {
+              if (!a.readyState || a.readyState === 'loaded' || a.readyState === 'complete') {
+                safeInit();
+              }
+            };
+
+            a.onerror = function () {
+              if (interval) { clearInterval(interval); interval = null; }
+              a.onload = a.onreadystatechange = a.onerror = null;
+            };
+
+            interval = setInterval(safeInit, 200);
+            setTimeout(function () {
+              if (interval) { clearInterval(interval); interval = null; }
+            }, 10000);
+
+            safeInit();
+
+            a.async = 1;
+            a.setAttribute('crossorigin', 'anonymous');
+            a.src = g;
+            m.parentNode.insertBefore(a, m);
+        })(window, document, 'script', "//optimizer.poxo.com/ca2/analytics.js?v=20260923");</script>
+
+                <script>
+                try {
+                    // Account ID 적용
+                    if (!wcs_add) var wcs_add = {};
+                    wcs_add["wa"] = "s_290e878fea3d";
+            
+                    // 네이버 페이 White list가 있을 경우
+                    wcs.checkoutWhitelist = ["opc4546.cafe24.com", "www.opc4546.cafe24.com", "m.opc4546.cafe24.com", "fursys-store.com", "www.fursys-store.com", "m.fursys-store.com", "퍼시스스토어.com", "www.퍼시스스토어.com", "m.퍼시스스토어.com"];
+                
+                    // 레퍼러 
+                    wcs.setReferer("");
+
+                    // 유입 추적 함수 호출
+                    wcs.inflow("fursys-store.com");
+
+                    // 로그수집
+                    wcs_do();
+                } catch (e) {};
+                </script>
+            
+
+<!-- External Script Start -->
+
+<!-- fbe -->
+<!-- CMC3 script -->
+<div id="fbe_common_top_script" style="display:none;">
+  <script type="text/javascript">
+if (typeof facebookChannel === 'undefined') {
+  var facebookChannel = {
+    mall_id: CAFE24.SHOP.getMallID(),
+    shop_no: CAFE24.SDE_SHOP_NUM,
+    shop_id: CAFE24.SHOP.getMallID() + '.' + CAFE24.SDE_SHOP_NUM,
+    external_id: null,
+    event_id: null,
+
+    setInitActivated: function(is_activated) {
+      window.top.fbe_init_activated = !!is_activated;
+    },
+    getInitActivated: function() {
+      return !!window.top.fbe_init_activated;
+    },
+    setEventActivated: function(event_type, is_activated) {
+      if (typeof event_type === 'string' && event_type) {
+        let key = 'fbe_' + event_type + '_activated'
+        window.top[key] = !!is_activated;
+      }
+    },
+    getEventActivated: function(event_type) {
+      if (typeof event_type === 'string' && event_type) {
+        let key = 'fbe_' + event_type + '_activated'
+        return !!window.top[key];
+      }
+      return false;
+    },
+    getCookie: function(name) {
+      return (name = (document.cookie + ';').match(name + '=.*;')) && name[0].split(/=|;/)[1];
+    },
+    getExternalId: function() {
+      return facebookChannel.getCookie('fb_external_id');
+    },
+    getEventId: function() {
+      return facebookChannel.getCookie('fb_event_id');
+    },
+    getInt: function(value) {
+      let value_int = parseInt(value);
+      value_int = isNaN(value_int) ? 0 : value_int;
+      return value_int;
+    },
+    getFloat: function(value) {
+      let value_float = parseFloat(value);
+      value_float = isNaN(value_float) ? 0.00 : value_float.toFixed(2);
+      return value_float;
+    },
+    init: function() {
+      if (facebookChannel.getInitActivated()) {
+        return;
+      }
+      facebookChannel.setInitActivated(true);
+
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window,document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+
+      if ((typeof EC_GLOBAL_INFO !== 'undefined' && EC_GLOBAL_INFO.getCountryCode() === 'US') || (typeof SHOP !== 'undefined' && SHOP.getLanguage() === 'en_US')) {
+        fbq('dataProcessingOptions', ['LDU'], 0, 0);
+      }
+
+      if (typeof ECLOG !== 'undefined' && !!ECLOG.EXTERNAL_ID) {
+        ECLOG.EXTERNAL_ID.chk(facebookChannel.shop_id, function(error, external_id) {
+          if (error || !external_id) {
+            external_id = facebookChannel.getExternalId();
+            console.info('external_id is cookie value.', '(1)');
+          }
+          fbq('init', '1015164413168482',{external_id: external_id}, {agent: 'plcafe24'});
+          fbq('trackSingle', '1015164413168482', 'PageView');
+          facebookChannel.external_id = external_id;
+          facebookChannel.basketEvent();
+        });
+      } else {
+        let external_id = facebookChannel.getExternalId();
+        console.info('external_id is cookie value.', '(2)');
+
+        fbq('init', '1015164413168482',{external_id: external_id}, {agent: 'plcafe24'});
+        fbq('trackSingle', '1015164413168482', 'PageView');
+        facebookChannel.external_id = external_id;
+        facebookChannel.basketEvent();
+      }
+    },
+    pixelEvent: function(event_type, callback, is_cookie_event) {
+      if (facebookChannel.getEventActivated(event_type)) {
+        return;
+      }
+      facebookChannel.setEventActivated(event_type, true);
+      is_cookie_event = !!is_cookie_event;
+
+      let retry = 0;
+      let execute = function() {
+        if (!facebookChannel.external_id) {
+          if (retry < 300) {
+            retry++;
+            if (retry >= 5) {
+              console.warn('retry #' + retry, event_type);
+            }
+            setTimeout(execute, 1000);
+          } else {
+            console.warn('external_id is empty.');
+          }
+          return;
+        }
+
+        if (callback.length === 0) {
+          callback();
+        }
+        else if (!is_cookie_event && typeof ECLOG !== 'undefined' && !!ECLOG.EVENT_ID) {
+          ECLOG.EVENT_ID.chk(facebookChannel.shop_id, function(error, event_id) {
+            if (error || !event_id) {
+              event_id = facebookChannel.getEventId();
+              console.info('event_id is cookie value.', '(1)');
+            }
+            facebookChannel.event_id = event_id;
+            if (event_id) {
+              callback(event_id);
+            } else {
+              console.warn('event_id is empty.', '(1)');
+            }
+          });
+        }
+        else {
+          let event_id = facebookChannel.getEventId();
+          console.info('event_id is cookie value.', '(2)');
+          facebookChannel.event_id = event_id;
+          if (event_id) {
+            callback(event_id);
+          } else {
+            console.warn('event_id is empty.', '(2)');
+          }
+        }
+      };
+      execute();
+    },
+    messengerChatPlugin: function() {
+      let event_type = 'messenger';
+      let sdk_version = '';
+      let locale = '';
+      if (!sdk_version) {
+        console.warn('sdk_version is empty.');
+        return;
+      }
+      if (!locale) {
+        console.warn('locale is empty.');
+        return;
+      }
+      if (facebookChannel.getEventActivated(event_type)) {
+        return;
+      }
+      facebookChannel.setEventActivated(event_type, true);
+
+      window.fbAsyncInit = function() {
+        FB.init({
+          appId : '216637735743129',
+          autoLogAppEvents : true,
+          xfbml : true,
+          version : sdk_version
+        });
+      };
+      (function(d, s, id) {
+        var js, fjs = d.getElementsByTagName(s)[0];
+        if (d.getElementById(id)) return;
+        js = d.createElement(s); js.id = id;
+        js.src = 'https://connect.facebook.net/' + locale + '/sdk/xfbml.customerchat.js';
+        fjs.parentNode.insertBefore(js, fjs);
+      }(document, 'script', 'facebook-jssdk'));
+    },
+    basketEvent: function() {
+      let event_key = 'AddToCart';
+      if (facebookChannel.getEventActivated(event_key + '_listener')) {
+        return;
+      }
+      facebookChannel.setEventActivated(event_key + '_listener', true);
+
+      facebookChannel.pixelEvent(event_key, function(event_id) {
+        EC$("body").bind("EC_PRODUCT_ACTION_BASKET", function(e, params) {
+          try {
+            // 필수 데이터 검증
+            let validation_error = null;
+
+            if (!params || typeof params !== 'object') {
+              validation_error = 'params가 없거나 유효하지 않음';
+            } else if (!params.product_no) {
+              validation_error = 'product_no가 없음';
+            } else if (!params.contents || params.contents.length === 0) {
+              validation_error = 'contents가 비어있음';
+            } else if (typeof params.total_price === 'undefined' || params.total_price === null) {
+              validation_error = 'total_price가 없음';
+            } else {
+              // contents 배열의 각 항목 검증
+              for (let i = 0; i < params.contents.length; i++) {
+                let item = params.contents[i];
+                if (!item.variant_code) {
+                  validation_error = 'contents[' + i + '].variant_code가 없음';
+                  break;
+                }
+                if (!item.quantity) {
+                  validation_error = 'contents[' + i + '].quantity가 없음';
+                  break;
+                }
+                if (typeof item.price === 'undefined' || item.price === null) {
+                  validation_error = 'contents[' + i + '].price가 없음';
+                  break;
+                }
+              }
+            }
+
+            // 검증 실패 시 로그 전송 후 종료
+            if (validation_error) {
+              console.warn('AddToCart 이벤트 무시: ' + validation_error);
+              window.EC_JET?.message?.({
+                mall_id: facebookChannel.mall_id,
+                shop_no: facebookChannel.shop_no,
+                pixel_id: 1015164413168482,
+                external_id: facebookChannel.external_id,
+                event_id: event_id,
+                validation_error: validation_error,
+                params: params
+              }, 'MBE_ADDTOCART_VALIDATION_ERROR');
+              return;
+            }
+
+            let event_data = {
+              contents: params.contents.map(function(v) {
+                return {
+                  id: params.product_no + '.' + v.variant_code,
+                  quantity: facebookChannel.getInt(v.quantity),
+                  item_price: facebookChannel.getFloat(v.price)
+                };
+              }),
+              content_type: 'product',
+              value: facebookChannel.getFloat(params.total_price),
+              currency: params.currency
+            };
+
+            let event_log_data = Object.assign({
+              mall_id: facebookChannel.mall_id,
+              shop_no: facebookChannel.shop_no,
+              pixel_id: 1015164413168482,
+              external_id: facebookChannel.external_id,
+              event_id: event_id
+            }, event_data);
+
+            window.EC_JET?.message?.(event_log_data, 'MBE_ADDTOCART_EVENT');
+            fbq('trackSingle', '1015164413168482', event_key, event_data, {eventID: event_id});
+          } catch (e) { console.error(e); }
+        });
+      });
+    }
+  };
+
+  window.addEventListener('load', facebookChannel.init, false);
+}
+</script>
+<noscript><img height="1" width="1" style="display:none"
+  src="https://www.facebook.com/tr?id=1015164413168482&ev=PageView&noscript=1"
+/></noscript>
+</div>
+<!-- CMC3 script -->
+<!-- CMC3 script -->
+<div id="fbe_search_script" style="display:none;">
+  <script type="text/javascript">
+!function() {
+  try {
+    let event_key = 'Search';
+    let event_data = {
+      content_ids : ['4232','4230','350'],
+      content_type : 'product_group',
+      search_string : 'UCHN0001'
+    };
+    if (typeof facebookChannel !== 'undefined') {
+      facebookChannel.pixelEvent(event_key, function () {
+        fbq('trackSingle', '1015164413168482', event_key, event_data);
+      });
+    }
+  } catch (e) { console.error(e); }
+}();
+</script>
+</div>
+<!-- CMC3 script -->
+
+<!-- yts -->
+<!-- Event snippet for Youtube Shopping Conversion -->
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=GT-MQBS6RM"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'GT-MQBS6RM');
+</script>
+<!-- External Script End -->
+
+<script type="text/javascript" src="//t1.kakaocdn.net/kakao_js_sdk/v1/kakao.min.js" charset="utf-8"></script>
+<script type="text/javascript" src="/ind-script/i18n.php?v=2609231507&lang=ko_KR&domain=front&type=" charset="utf-8"></script>
+
+<script src="/ind-script/optimizer.php?filename=vVlbV-M2EH4nfu3vMHu67ekrSZYtZ6HkELY8y_I4EZE1qi4E76_v2A5sLjaRnLSHQ-LY883o8s1NLgwrYY1mlRqw6A2H9Nmm4tMfKnm2vxSHT73QjK_S5388mGrz9Wvye3IZJA-vDoxi0m5uJBxxJWAY1hsZMcgEeFKoSIBCjqqQgrsI4KfkM_1FGKKnDk2zCtrgglA7u5EzB06UkJZYgnIp8Lvm4km45eOPKXMsKYU6ipYiI1l4pOs-WauNUK7oVYXc14av0ZQTVM6glGD6pGfS2yutx0bki16L3gnZ96ww2Mz2wqIkOVQXDvWFFAouMqZUv-UWyLEsUX0s88oUsV0RsbQBd0xjI-2g1JLWcVuUaZ3eYSYkpA9bqHYEB3PskS4x93TLroUOUV54xetFSUku90TQco9CobgDg0SU9HvL022gZD8qiSwPEC29Y7WN-8yCedld1h6IRlkVQh4hQw4F89LVU7MlM278zoP48JEtRAP6_wNXTi6oLK2PHYYHZoVaDMOW4Fheh4w9psyXqHc25LpZ8G9sxTBd1Z8z8Qry0Js_AE8a_n_voH8PYAqZX4QqJx9coKluhXWBkAcowIDiMPGm_q5mRvCDyYyRmXwHTXeTrL4baMcCM3wZQHrHiqJ6C95H91JLvxAUgV6YFLSFaN729P1GQhfMDlRWU0Xl9lApadDEVTi33iVIDf_RmJdM5TIwMkSopVgmaMfOrJXinjtxISRyRoF-hX3x86e147SckCqVM5N-Tn5LLtOC0p0WfBUFlZ8u1d5wPvCYeeMx9QPKF03qeFMUqOAvWL-t67PdzfoRqPcdCMTS_71UqwjEvW5y75dXZ1gDb343P-coc_TuPMo6I9swVTclW5xJ1VRYqp0qQTXUyQpvSMmc0qCEOUhoSppzDdKQujGzKzjTZlx7lW8S9unKnkobr-hdxeSgKI5WoE6xPxYqPwE-Da9cuuB_t0Fwjyp9oWxTJKSWDIz0vkMFofjm16iglom5YVZPA_vw8iuL4XzrIPNIeWoIA-VnbXtCvsPjIvIGeBUbEn5Co5yEZkRhjaNXLhxB2U1mtHuhte6y7nNCt_He5GBqzqRfJWaUR9ulJ0FHjBi8Km2O3vfA7RpDoReWPIxqmb0DiWAjrZ-2EX2Qgoh2YG96DnlMJr8VK0jHBtdUskwYX0IsNjoUb6E2Y45zJWqvHBMyHfu6NqabJUaS4QFeBKwdk6vN5aSL9ndMUcWwo2INmcRFH2-WrqRizwknwPbJTEylHX6DKsBac1Ywso46xNHCd_RtHRhmK8Xbz0jpEsoMTCSo8VEetHbbsNaTh-J0V1EYhOzh2xEssYMax_jR3gkJHTXnEdQUNFoRa-tJ2GVXzAiA8UDyb-OotIRo0EMDWkFFPWE-CPuI5LSTAeNteBpLGVBQiGEUvWVVtL2vhuWxZLnyDqmmErwBU8hbx3LUSydmqL2OdQpvyTQYcqkXEb-40_YEdL4UWlNPcZXnFCVt7OCrOpe8VzvxtNhRMMB9Glr9KerXHtVgWm7wjyw7AV23kUMn0ObTG1VgLAckEyXLJERb18wtDUoYdZ7nBJi-3TvB74Ho4IDfpr8RpXcR0lXN1izVa5ZwLGkuXXVihw27Tjjbf9dUy37ZHG8fpv_6seVGaBeEqQ-p68I8nWvgzQuhgh3myk7oTlih0v7D104GvYNr8UrP_wU&type=js&k=971ecc56bcd9b9a33fe912b9dfbeaa00318a128b&t=1789949639" ></script><script src="/ind-script/optimizer_user.php?filename=jY5LDsIwDEQPELacI1vuwQnSxErc2nHAMai3JypiU7USu5HmzUcTuASKuXpdsN48hVWs-ykoRj_rV1xmveqeHGYUZqlnLksygl_jwzAu7oXwPuT3u0o4EIZqh7grnWm7EDpkea7_nWCjjlqk3Qu2hjWP2Ac&type=js&k=ae501d3bced658114eb3997775d0acdd15a51328&t=1679033036&user=T" ></script>
+<script type="text/javascript">
+var sIsFrontDesignChangeRequired = 'F';
+var sYtshopping = 'F';
+var sIsYoutubeShops = 'F';
+var sIsValidChRef = 'F';
+var sChRef = '';
+var sIsDropshipping = 'F';
+if (sIsValidChRef === 'T') {
+sessionStorage.setItem('ch_ref', sChRef);
+}
+// ch_ref 존재 여부 체크
+CAFE24.hasChRef = function() {
+if (sIsValidChRef === 'T' && sessionStorage.getItem('ch_ref')) {
+return true;
+}
+return false;
+}
+// ch_ref 데이터 조회
+CAFE24.getChRefData = function() {
+if (sIsValidChRef === 'T') {
+return sessionStorage.getItem('ch_ref');
+}
+}
+// 프론트 디자인 변경이 필요한지 여부 반환
+CAFE24.checkChannelUI = function() {
+// [ECHOSTING-598429] 드롭쉬핑은 항상 전체 UI 노출
+if (sIsDropshipping === 'T') {
+return false;
+}
+if ((sIsFrontDesignChangeRequired === 'T' && sessionStorage.getItem('ch_ref')) || sIsYoutubeShops === 'T') {
+return true;
+} else {
+return false;
+}
+}
+// 파라미터에 ch_ref 추가
+CAFE24.attachChRef = function(sUrl) {
+if (sUrl) {
+var sChRef = CAFE24.getChRefData();
+if (sChRef) {
+var sSeparator = (sUrl.includes('?')) ? '&' : '?';
+sUrl += sSeparator + 'ch_ref=' + sChRef;
+}
+}
+return sUrl;
+}
+var sIsCheckout = 'F';
+var sCheckoutToken = '';
+if (sIsCheckout === 'T') {
+sessionStorage.setItem('checkoutToken', sCheckoutToken);
+} else {
+sessionStorage.removeItem('checkoutToken');
+}
+CAFE24.getCheckoutToken = function() {
+if (sIsCheckout === 'T') {
+return sessionStorage.getItem('checkoutToken');
+}
+}
+CAFE24.attachCheckoutParam = function(sUrl) {
+if (sUrl) {
+var sCheckoutToken = CAFE24.getCheckoutToken();
+if (sCheckoutToken) {
+var sSeparator = (sUrl.includes('?')) ? '&' : '?';
+sUrl += sSeparator + 'checkoutToken=' + sCheckoutToken;
+}
+}
+return sUrl;
+}
+CAFE24.MOBILE_WEB = false; var mobileWeb = CAFE24.MOBILE_WEB;
+try {
+var isUseLoginKeepingSubmit = false;
+// isSeqNoKeyExpiretime
+function isSeqNoKeyExpiretime(iExpiretime)
+{
+var sDate = new Date();
+var iNow = Math.floor(sDate.getTime() / 1000);
+// 유효시간 확인
+if (iExpiretime > iNow) {
+return false;
+}
+return true;
+}
+function isUseLoginKeeping()
+{
+// 디바이스 확인
+if (EC_MOBILE_DEVICE === false) {
+return;
+}
+// 로그인 여부
+var isLogin = document.cookie.match(/(?:^| |;)iscache=F/) ? true : false
+if (isLogin) {
+return;
+}
+var sLoginKeepingInfo = localStorage.getItem('use_login_keeping_info');
+var iSeqnoExpiretime;
+var iSeqNoKey;
+if (sLoginKeepingInfo == null) {
+iSeqnoExpiretime = localStorage.getItem('seq_no_key_expiretime');
+iSeqNoKey = localStorage.getItem('seq_no_key');
+// 유효시간, key 값 확인
+if (iSeqnoExpiretime === null || iSeqNoKey === null) {
+return;
+}
+} else {
+var oLoginKeepingInfo = JSON.parse(sLoginKeepingInfo);
+iSeqNoKey = oLoginKeepingInfo.seq_no_key;
+iSeqnoExpiretime = oLoginKeepingInfo.seq_no_key_expiretime;
+if (isNaN(iSeqNoKey) === true || isNaN(iSeqnoExpiretime) === true) {
+return;
+}
+}
+if (isSeqNoKeyExpiretime(iSeqnoExpiretime) === false) {
+return;
+}
+useLoginKeepingSubmit();
+}
+function findGetParamValue(paramKey)
+{
+var result = null,
+tmp = [];
+location.search.substr(1).split('&').forEach(function (item) {
+tmp = item.split('=');
+if (tmp[0] === paramKey) result = decodeURIComponent(tmp[1]);
+});
+return result;
+}
+function useLoginKeepingSubmit()
+{
+var iSeqnoExpiretime;
+var iSeqNoKey;
+var sUseLoginKeepingIp;
+var sLoginKeepingInfo = localStorage.getItem('use_login_keeping_info');
+if (sLoginKeepingInfo == null) {
+iSeqnoExpiretime = localStorage.getItem('seq_no_key_expiretime');
+iSeqNoKey = localStorage.getItem('seq_no_key');
+} else {
+var oLoginKeepingInfo = JSON.parse(sLoginKeepingInfo);
+iSeqNoKey = oLoginKeepingInfo.seq_no_key;
+iSeqnoExpiretime = oLoginKeepingInfo.seq_no_key_expiretime;
+sUseLoginKeepingIp = oLoginKeepingInfo.use_login_keeping_ip;
+}
+var oForm = document.createElement('form');
+oForm.method = 'post';
+oForm.action = '/exec/front/member/LoginKeeping';
+document.body.appendChild(oForm);
+var oSeqNoObj = document.createElement('input');
+oSeqNoObj.name = 'seq_no_key';
+oSeqNoObj.type = 'hidden';
+oSeqNoObj.value = iSeqNoKey;
+oForm.appendChild(oSeqNoObj);
+oSeqNoObj = document.createElement('input');
+oSeqNoObj.name = 'seq_no_key_expiretime';
+oSeqNoObj.type = 'hidden';
+oSeqNoObj.value = iSeqnoExpiretime;
+oForm.appendChild(oSeqNoObj);
+var returnUrl = findGetParamValue('returnUrl');
+if (returnUrl == '' || returnUrl == null) {
+returnUrl = location.pathname + location.search;
+}
+oSeqNoObj = document.createElement('input');
+oSeqNoObj.name = 'returnUrl';
+oSeqNoObj.type = 'hidden';
+oSeqNoObj.value = returnUrl;
+oForm.appendChild(oSeqNoObj);
+if (sUseLoginKeepingIp != undefined) {
+oSeqNoObj = document.createElement('input');
+oSeqNoObj.name = 'use_login_keeping_ip';
+oSeqNoObj.type = 'hidden';
+oSeqNoObj.value = sUseLoginKeepingIp;
+oForm.appendChild(oSeqNoObj);
+}
+oForm.submit();
+isUseLoginKeepingSubmit = true;
+}
+isUseLoginKeeping();
+} catch(e) {
+}
+var bUseElastic = false;
+var sSearchBannerUseFlag = 'F';
+var EC_BASKET_BENEFIT_INFO = '{"total_benefit_price_raw":null,"aBenefit":{"total_subscriptionpayseqsale_price":null,"total_periodsale_price":null,"total_membersale_price":null,"total_rebuysale_price":null,"total_bulksale_price":null,"total_newproductsale_price":null,"total_membergroupsale_price":null,"total_setproductsale_price":null,"total_shipfeesale_price":null,"total_periodsale_price_presentment":null,"total_membersale_price_presentment":null,"total_rebuysale_price_presentment":null,"total_bulksale_price_presentment":null,"total_newproductsale_price_presentment":null,"total_setproductsale_price_presentment":null,"total_membergroupsale_price_presentment":null,"total_shipfeesale_price_presentment":null}}'
+var EC_SHOP_FRONT_BASKET_DELETED_PRODUCT = [];
+var aBasketProductData = [];
+CAFE24.SHOP_CURRENCY_INFO = {"1":{"aShopCurrencyInfo":{"currency_code":"KRW","currency_no":"410","currency_symbol":"\uffe6","currency_name":"South Korean won","currency_desc":"\uffe6 \uc6d0 (\ud55c\uad6d)","decimal_place":0,"round_method_type":"F"},"aShopSubCurrencyInfo":null,"aBaseCurrencyInfo":{"currency_code":"KRW","currency_no":"410","currency_symbol":"\uffe6","currency_name":"South Korean won","currency_desc":"\uffe6 \uc6d0 (\ud55c\uad6d)","decimal_place":0,"round_method_type":"F"},"fExchangeRate":1,"fExchangeSubRate":null,"aFrontCurrencyFormat":{"head":"","tail":"\uc6d0"},"aFrontSubCurrencyFormat":{"head":"","tail":""},"bPresentmentEnabled":false,"aPresentmentCurrencyInfo":null,"fExchangePresentmentRate":null,"aFrontPresentmentCurrencyFormat":null,"bGlobaleEnabled":false}}; var SHOP_CURRENCY_INFO = CAFE24.SHOP_CURRENCY_INFO;
+if (typeof CAFE24.SHOP_FRONT_NEW_OPTION_COMMON !== "undefined") {CAFE24.SHOP_FRONT_NEW_OPTION_COMMON.initObject();}
+if (typeof CAFE24.SHOP_FRONT_NEW_OPTION_BIND !== "undefined") {CAFE24.SHOP_FRONT_NEW_OPTION_BIND.initChooseBox();}
+if (typeof CAFE24.SHOP_FRONT_NEW_OPTION_DATA !== "undefined") {CAFE24.SHOP_FRONT_NEW_OPTION_DATA.initData();}
+var sBasketDelvType = 'A';
+var bIsNewProduct = true;
+var sUseBasketConfirm = 'F';
+var sUsePaymentMethodPerProduct = 'F';
+var sDiscountApp = "";
+var bCheckedProductCalc = false;
+var bUseElastic = false;
+CAFE24.FRONT_PRODUCT_SEARCH_DATA.setNoDataList();
+CAFE24.FRONT_PRODUCT_SEARCH_DATA.bEmptyElasticData = true;
+CAFE24.FRONT_PRODUCT_SEARCH_DATA.setNoDataList();
+CAFE24.FRONT_PRODUCT_SEARCH_DATA.bEmptyElasticData = true;
+if (typeof CAFE24.SHOP_FRONT_NEW_LIKE_COMMON !== "undefined") {CAFE24.SHOP_FRONT_NEW_LIKE_COMMON.init({"bIsUseLikeProduct":true,"bIsUseLikeCategory":true});}
+if (typeof CAFE24.SHOP_FRONT_REVIEW_TALK_REVIEW_COUNT !== "undefined") {CAFE24.SHOP_FRONT_REVIEW_TALK_REVIEW_COUNT.bIsReviewTalk = 'F';}
+var basket_result = '/product/add_basket.html';
+var basket_option = '/product/basket_option.html';
+var aLogData = {"log_server1":"eclog2-181.cafe24.com","log_server2":"eclog2-181.cafe24.com","mid":"opc4546","stype":"e","domain":"","shop_no":1,"lang":"ko_KR","ver":2,"hash":"","ca":"cfa-js.cafe24.com\/cfa.js","etc":"","mobile_flag":"F"};
+var sMileageName = '적립금';
+var sMileageUnit = '[:PRICE:]원';
+var sDepositName = '예치금';
+var sDepositUnit = '원';
+CAFE24.APPSCRIPT_ASSIGN_DATA = CAFE24.APPSCRIPT_ASSIGN_DATA || [{'src':'https://www.addpulseapi2.com/js/app/app.qboard.min.js?m=opc4546&vs=20240425142107.1&client_id=Hx5Jj4r7AlInnMivuDSiwC'},{'src':'https://calendar-app.cafe24.com/openapi/inject.js?vs=20241108164613.1&client_id=A8RQp67UIt9nBlqvThz2jC'}];
+CAFE24.APPSCRIPT_SDK_DATA = CAFE24.APPSCRIPT_SDK_DATA || ['application','customer','order','personal','product','store','promotion','community','category','collection','shipping','supply','design','notification','privacy'];
+var EC_APPSCRIPT_ASSIGN_DATA = CAFE24.getDeprecatedNamespace('EC_APPSCRIPT_ASSIGN_DATA');
+var EC_APPSCRIPT_SDK_DATA = CAFE24.getDeprecatedNamespace('EC_APPSCRIPT_SDK_DATA');
+</script></body>
+</html>

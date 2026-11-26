@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>네이버 광고 점검·조치 보고 (2026-11-26)</title>
+<style>
+  :root {
+    --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --bg: #f8fafc; --card: #ffffff;
+    --blue: #2563eb; --green: #16a34a; --amber: #d97706; --red: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e5e7eb; color: var(--ink);
+         font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; font-size: 10.5pt; line-height: 1.6; }
+  /* A4 문서: 화면에서도 용지 크기(210×297mm)로 보이고, 인쇄 시 같은 배치로 한 장에 출력 */
+  .page { width: 210mm; min-height: 297mm; margin: 12mm auto; background: var(--card);
+          padding: 16mm 17mm; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.15); }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap;
+           border-bottom: 2px solid var(--ink); padding-bottom: 12px; margin-bottom: 20px; }
+  h1 { font-size: 17pt; margin: 0; letter-spacing: -0.3px; }
+  .meta { color: var(--muted); font-size: 12.5px; text-align: right; }
+  h2 { font-size: 12pt; margin: 16px 0 8px; padding-left: 9px; border-left: 4px solid var(--blue); }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+  .kpi { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .kpi .l { color: var(--muted); font-size: 12px; }
+  .kpi .v { font-size: 15pt; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .kpi .v.warn { color: var(--red); }
+  ul { margin: 6px 0; padding-left: 20px; }
+  li { margin: 2px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 6px 0; }
+  th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 700; white-space: nowrap; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .tag.off { background: #fee2e2; color: var(--red); }
+  .tag.keep { background: #dcfce7; color: var(--green); }
+  .tag.review { background: #fef3c7; color: var(--amber); }
+  .note { color: var(--muted); font-size: 12.5px; }
+  ol { margin: 6px 0; padding-left: 20px; }
+  @page { size: A4 portrait; margin: 0; }
+  @media print {
+    body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page { margin: 0; box-shadow: none; width: 210mm; height: 297mm; overflow: hidden; }
+    h2 { break-after: avoid; } table, .kpis, ul, ol { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>네이버 광고 점검·조치 보고</h1>
+    <div class="meta">2026-11-26 · ads_statistics<br>쇼핑광고 퍼시스_쇼핑_신규 / 파워링크 퍼시스_PC·Mobile</div>
+  </header>
+
+  <h2>1. 점검 결과 (쇼핑광고 1개월: 2026-10-27 ~ 11-25)</h2>
+  <div class="kpis">
+    <div class="kpi"><div class="l">광고비</div><div class="v">146만 원</div></div>
+    <div class="kpi"><div class="l">구매완료</div><div class="v">44건</div></div>
+    <div class="kpi"><div class="l">구매매출</div><div class="v">2,339만 원</div></div>
+    <div class="kpi"><div class="l">구매 0건 그룹 광고비 비중</div><div class="v warn">32.6%</div></div>
+  </div>
+  <ul>
+    <li>구매 기준 ROAS <strong>1,602%</strong>. 매출은 의자·파티션·캐비닛, 10만~30만 원대 상품에 집중</li>
+    <li>구매 0건 그룹 32.6% 중 <strong>일반 상품 그룹 6.6%</strong>는 입찰가 조정 대상,
+      <strong>기업 견적형 그룹(데스크·회의테이블·프리미엄) 26.0%</strong>는 견적(게시판·네이버 메일·견적 사이트)으로 판매되어 구매 지표에 잡히지 않음 → 견적 건수로 별도 판단 필요</li>
+    <li>광고 중인 상품 1,567개 페이지 점검: <strong>품절인데 광고 중 69개</strong>, 단종(페이지 없음) 17개는 이미 노출 중지 상태</li>
+  </ul>
+
+  <h2>2. 오늘 조치</h2>
+  <table>
+    <thead><tr><th>시각</th><th>조치</th><th>대상</th><th>비고</th></tr></thead>
+    <tbody>
+      <tr><td>15:06</td><td><span class="tag off">일시중지</span> 쇼핑 소재 11개</td>
+          <td>포레어 의자 5종, FX-1 이동서랍 2종</td><td>품절 소재 광고비의 88% (월 약 5만 원)</td></tr>
+      <tr><td>15:09</td><td><span class="tag off">일시중지</span> 파워링크 키워드 57개</td>
+          <td>품절·단종 모델명 키워드</td><td>같은 계열 상품이 판매 중인 99개는 유지</td></tr>
+    </tbody>
+  </table>
+  <p class="note">모두 삭제가 아닌 일시중지이며, 변경 기록이 남아 있어 한 번에 되돌릴 수 있습니다.</p>
+
+  <h2>3. 운영 기준 (결정)</h2>
+  <table>
+    <thead><tr><th>구분</th><th>처리</th><th>방법</th></tr></thead>
+    <tbody>
+      <tr><td>품절</td><td><span class="tag keep">광고 유지</span></td>
+          <td>쇼핑몰에서 상품을 '품절'로 표시하면 네이버가 자동으로 노출을 멈추고, 재입고 시 다시 노출</td></tr>
+      <tr><td>단종</td><td><span class="tag review">모아서 확인 후 삭제</span></td>
+          <td><code>Z_단종_검토</code> 광고그룹으로 이동 → 확인 → 삭제</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. 다음 할 일</h2>
+  <ol>
+    <li>단종 키워드 10개를 <code>Z_단종_검토</code> 그룹으로 이동, 단종 쇼핑 소재 17개 확인 후 삭제</li>
+    <li>견적 측정: 견적 완료를 네이버 전환으로 등록(대행사), 카페24 견적 게시판 데이터 연동</li>
+    <li>상품 등록 기준 정리: 품절 표시, 카테고리 지정, 견적 버튼 통일 (작업자가 바뀌어도 유지)</li>
+  </ol>
+  <p class="note">상세 목록: 대시보드 '🛒 네이버 쇼핑 효율' 탭(CSV 내려받기) · 조치 기록: <code>logs/ad_onoff_20261126_*.csv</code></p>
+</div>
+</body>
+</html>

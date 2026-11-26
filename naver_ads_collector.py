@@ -36,9 +36,10 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE_DIR, "_COMMON", "naver_api_config.json")
 
 # 구글 서비스 계정 자격증명 경로 (우선순위 순)
+CREDENTIALS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "credentials", "ghkim")
 CREDENTIALS_PATHS = [
-    r"D:\Antigravity\credentials\ghkim\ghkim_credentials.json",
-    r"D:\Antigravity\credentials\ghkim\ghkim_credentials_crawler-hifus_20260221.json",
+    os.path.join(CREDENTIALS_DIR, "ghkim_credentials.json"),
+    os.path.join(CREDENTIALS_DIR, "ghkim_credentials_crawler-hifus_20260221.json"),
 ]
 
 # 구글 스프레드시트
@@ -106,7 +107,7 @@ def fetch_campaign_stats(config: dict, date_str: str) -> list[dict]:
     # 네이버 광고 API: 복수 ID는 ids 파라미터를 반복해서 전달
     params_list = [("ids", cid) for cid in campaign_ids]
     params_list += [
-        ("fields", '["clkCnt","impCnt","salesAmt"]'),
+        ("fields", '["clkCnt","impCnt","salesAmt","ccnt","convAmt"]'),
         ("timeUnit", "DAY"),
         ("timeRange", json.dumps({"since": date_str, "until": date_str})),
     ]
@@ -152,6 +153,8 @@ def fetch_campaign_stats(config: dict, date_str: str) -> list[dict]:
             "impressions": int(item.get("impCnt", 0)),
             "clicks": int(item.get("clkCnt", 0)),
             "cost": int(item.get("salesAmt", 0)),
+            "conversions": int(item.get("ccnt", 0)),
+            "revenue": int(item.get("convAmt", 0)),
         })
 
     print(f"        → {len(rows)}개 데이터 행 수집 완료")
@@ -213,11 +216,11 @@ def write_header_if_empty(service, spreadsheet_id: str, sheet_name: str):
     """시트가 비어있으면 헤더 행 자동 삽입"""
     result = service.spreadsheets().values().get(
         spreadsheetId=spreadsheet_id,
-        range=f"'{sheet_name}'!A1:F1"
+        range=f"'{sheet_name}'!A1:H1"
     ).execute()
     existing = result.get("values", [])
     if not existing:
-        headers = [["날짜", "캠페인ID", "캠페인명", "노출수", "클릭수", "광고비(원)"]]
+        headers = [["날짜", "캠페인ID", "캠페인명", "노출수", "클릭수", "광고비(원)", "전환수", "전환매출액"]]
         service.spreadsheets().values().update(
             spreadsheetId=spreadsheet_id,
             range=f"'{sheet_name}'!A1",
@@ -231,7 +234,8 @@ def append_rows(service, spreadsheet_id: str, sheet_name: str, rows: list[dict])
     """새 데이터 행을 시트 하단에 누적 추가"""
     values = [
         [r["date"], r["campaign_id"], r["campaign_name"],
-         r["impressions"], r["clicks"], r["cost"]]
+         r["impressions"], r["clicks"], r["cost"],
+         r["conversions"], r["revenue"]]
         for r in rows
     ]
     service.spreadsheets().values().append(
@@ -263,45 +267,44 @@ def main():
         print("❌ _COMMON/naver_api_config.json 에 실제 API 키 값을 입력해 주세요.")
         sys.exit(1)
 
-    # 2) 수집 날짜 (기본: 어제)
+    # 2) 수집 날짜 목록 결정 (기본: 최근 7일치 자동 점검 수집)
     args = sys.argv[1:]
     if args:
-        target_date = args[0]  # 직접 날짜 지정 예: python naver_ads_collector.py 2026-07-27
+        target_dates = [args[0]]  # 직접 날짜 지정 예: python naver_ads_collector.py 2026-07-27
     else:
-        target_date = (datetime.date.today() - datetime.timedelta(days=1)).strftime("%Y-%m-%d")
+        # 최근 7일치 날짜 생성 (어제부터 7일 전까지)
+        today = datetime.date.today()
+        target_dates = [(today - datetime.timedelta(days=i)).strftime("%Y-%m-%d") for i in range(1, 8)]
+        target_dates.reverse() # 과거 날짜부터 순차 수집
 
-    print(f"\n[날짜] 수집 대상 날짜: {target_date}\n")
+    service = get_sheets_service()
+    ensure_sheet_exists(service, SPREADSHEET_ID, SHEET_NAME)
+    write_header_if_empty(service, SPREADSHEET_ID, SHEET_NAME)
+    existing_dates = get_existing_dates(service, SPREADSHEET_ID, SHEET_NAME)
 
-    # 3) 네이버 광고 데이터 수집
-    print("▶ [STEP 1] 네이버 광고 API 데이터 수집")
-    try:
-        rows = fetch_campaign_stats(config, target_date)
-    except Exception as e:
-        print(f"❌ 네이버 API 호출 실패: {e}")
-        sys.exit(1)
+    for target_date in target_dates:
+        print(f"\n[날짜] 수집 대상 날짜: {target_date}")
+        if target_date in existing_dates and not (args and "--force" in args):
+            print(f"  └ [건너뜀] {target_date} 데이터가 이미 존재합니다.")
+            continue
 
-    if not rows:
-        print("[경고] 수집된 데이터가 없습니다. 해당 날짜에 집행된 캠페인이 없거나 API 응답이 비어 있습니다.")
-        sys.exit(0)
+        print("▶ [STEP 1] 네이버 광고 API 데이터 수집")
+        try:
+            rows = fetch_campaign_stats(config, target_date)
+        except Exception as e:
+            print(f"❌ {target_date} API 호출 실패: {e}")
+            continue
 
-    # 4) 구글 시트 업로드
-    print("\n▶ [STEP 2] 구글 스프레드시트 업로드")
-    try:
-        service = get_sheets_service()
-        ensure_sheet_exists(service, SPREADSHEET_ID, SHEET_NAME)
-        write_header_if_empty(service, SPREADSHEET_ID, SHEET_NAME)
+        if not rows:
+            print(f"  └ [안내] {target_date} 집행된 캠페인 데이터가 없습니다.")
+            continue
 
-        # 중복 날짜 확인
-        existing_dates = get_existing_dates(service, SPREADSHEET_ID, SHEET_NAME)
-        if target_date in existing_dates:
-            print(f"[경고] {target_date} 데이터가 이미 시트에 존재합니다. 중복 추가를 건너뜁니다.")
-            print("   (강제 덮어쓰기를 원하면: python naver_ads_collector.py {날짜} --force)")
-        else:
+        print("▶ [STEP 2] 구글 스프레드시트 업로드")
+        try:
             append_rows(service, SPREADSHEET_ID, SHEET_NAME, rows)
-
-    except Exception as e:
-        print(f"❌ 구글 시트 업로드 실패: {e}")
-        sys.exit(1)
+            existing_dates.add(target_date)
+        except Exception as e:
+            print(f"❌ {target_date} 구글 시트 업로드 실패: {e}")
 
     print("\n" + "=" * 60)
     print(f"  [완료] 스프레드시트 확인:")

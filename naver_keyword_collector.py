@@ -17,7 +17,7 @@ from googleapiclient.discovery import build
 # ── 설정 ────────────────────────────────────────────
 BASE_DIR      = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH   = os.path.join(BASE_DIR, "_COMMON", "naver_api_config.json")
-CRED_PATH     = r"D:\Antigravity\credentials\ghkim\ghkim_credentials.json"
+CRED_PATH     = os.path.join(os.path.dirname(BASE_DIR), "credentials", "ghkim", "ghkim_credentials.json")
 SHEET_ID      = "1U0a_qiRe7128fkV-10FtdqvVk42QQiKrglxH-rIkHxg"
 SHEET_NAME    = "naver_keyword_raw_data"
 NAVER_BASE    = "https://api.searchad.naver.com"
@@ -124,9 +124,33 @@ def main():
     with open(CONFIG_PATH, encoding="utf-8") as f:
         config = json.load(f)
 
+    # 수집 날짜 결정
+    #   인자 없음            → 최근 7일 (어제부터 7일 전까지)
+    #   YYYY-MM-DD           → 해당 하루
+    #   YYYY-MM-DD YYYY-MM-DD → 기간 (시작일~종료일)
     args = sys.argv[1:]
-    target_date = args[0] if args else (datetime.date.today() - datetime.timedelta(days=1)).strftime("%Y-%m-%d")
-    print(f"\n[날짜] {target_date}\n")
+    if len(args) >= 2:
+        d0 = datetime.date.fromisoformat(args[0]); d1 = datetime.date.fromisoformat(args[1])
+        target_dates = [(d0 + datetime.timedelta(days=i)).isoformat() for i in range((d1 - d0).days + 1)]
+    elif len(args) == 1:
+        target_dates = [args[0]]
+    else:
+        today = datetime.date.today()
+        target_dates = [(today - datetime.timedelta(days=i)).isoformat() for i in range(7, 0, -1)]
+
+    # 이미 시트에 있는 날짜는 API 호출 전에 제외
+    svc = get_sheets()
+    ensure_sheet(svc, SHEET_NAME)
+    write_header_if_empty(svc)
+    existing_dates = get_existing_dates(svc)
+    skipped = [d for d in target_dates if d in existing_dates]
+    target_dates = [d for d in target_dates if d not in existing_dates]
+    if skipped:
+        print(f"\n[건너뜀] 이미 존재하는 날짜 {len(skipped)}개: {skipped[0]} ~ {skipped[-1]}")
+    if not target_dates:
+        print("\n수집할 새 날짜가 없습니다.")
+        return
+    print(f"\n[날짜] 수집 대상 {len(target_dates)}일: {target_dates[0]} ~ {target_dates[-1]}\n")
 
     # ── 1) 캠페인 → 광고그룹 → 키워드 목록 수집 ──────────
     print("[STEP 1] 캠페인 및 키워드 목록 수집 중...")
@@ -166,44 +190,36 @@ def main():
         print("수집된 키워드가 없습니다.")
         return
 
-    # ── 2) 키워드별 통계 조회 ─────────────────────────────
-    print(f"\n[STEP 2] {target_date} 성과 데이터 조회 중...")
     keyword_ids = list(keyword_meta.keys())
-    stats = fetch_keyword_stats(config, target_date, keyword_ids)
-    print(f"  → 성과 데이터 수신: {len(stats)}건")
+    for target_date in target_dates:
+        # ── 2) 키워드별 통계 조회 ─────────────────────────
+        print(f"\n[STEP 2] {target_date} 성과 데이터 조회 중...")
+        stats = fetch_keyword_stats(config, target_date, keyword_ids)
+        print(f"  → 성과 데이터 수신: {len(stats)}건")
 
-    # ── 3) 구글 시트 업로드 ──────────────────────────────
-    print(f"\n[STEP 3] 구글 시트({SHEET_NAME}) 업로드 중...")
-    svc = get_sheets()
-    ensure_sheet(svc, SHEET_NAME)
-    write_header_if_empty(svc)
+        # ── 3) 구글 시트 업로드 (노출 1회 이상 키워드만 저장) ──
+        rows = []
+        for kid, meta in keyword_meta.items():
+            stat = stats.get(kid, {})
+            imp = int(stat.get("impCnt", 0))
+            if imp <= 0:
+                continue
+            rows.append([
+                target_date,
+                meta["camp_name"],
+                meta["grp_name"],
+                kid,
+                meta["keyword"],
+                imp,
+                int(stat.get("clkCnt", 0)),
+                int(stat.get("salesAmt", 0)),
+            ])
 
-    existing_dates = get_existing_dates(svc)
-    if target_date in existing_dates:
-        print(f"  [경고] {target_date} 데이터가 이미 존재합니다. 건너뜁니다.")
-        print("  (강제 재적재를 원하면 날짜 뒤에 --force 옵션을 추가하세요)")
-        return
-
-    rows = []
-    for kid, meta in keyword_meta.items():
-        stat = stats.get(kid, {})
-        rows.append([
-            target_date,
-            meta["camp_name"],
-            meta["grp_name"],
-            kid,
-            meta["keyword"],
-            int(stat.get("impCnt", 0)),
-            int(stat.get("clkCnt", 0)),
-            int(stat.get("salesAmt", 0)),
-        ])
-
-    # 배치 업로드 (한 번의 API 호출)
-    if rows:
-        batch_append(svc, rows)
-        print(f"  → {len(rows)}개 행 업로드 완료!")
-    else:
-        print("  [경고] 업로드할 행이 없습니다.")
+        if rows:
+            batch_append(svc, rows)  # 날짜당 한 번의 API 호출
+            print(f"  [STEP 3] {target_date}: 노출 키워드 {len(rows)}개 행 업로드 완료!")
+        else:
+            print(f"  [경고] {target_date}: 노출된 키워드가 없어 업로드할 행이 없습니다.")
 
     print("\n" + "=" * 60)
     print("  [완료] 구글 시트 확인:")
