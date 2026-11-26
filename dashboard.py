@@ -916,7 +916,7 @@ else:
 # 선택 기간 텍스트 및 상세 수집 범위 표시
 days_count = (end_date - start_date).days + 1
 if selected_period == "전체 기간":
-    st.sidebar.info(f"📊 **전체 수집 범위**: 2026년 01월 01일 ~ 2026년 09월 28일\n*(2026년 1월~9월 9개월 누적 수집, 총 {days_count}일간)*")
+    st.sidebar.info(f"📊 **전체 수집 범위**: {data_min.strftime('%Y년 %m월 %d일')} ~ {data_max.strftime('%Y년 %m월 %d일')}\n*(총 {days_count}일간)*")
 else:
     st.sidebar.caption(f"📅 **선택 기간**: {start_date.strftime('%Y년 %m월 %d일')} ~ {end_date.strftime('%Y년 %m월 %d일')} *(총 {days_count}일간)*")
 
@@ -1014,6 +1014,18 @@ if not df_keyword.empty and "날짜" in df_keyword.columns:
         (df_keyword["날짜"] >= pd.to_datetime(start_date)) &
         (df_keyword["날짜"] <= pd.to_datetime(end_date))
     ]
+
+# 비교 기간: 선택 기간 바로 앞의 같은 일수 (카페24 애널리틱스 '비교기간은 이전 N일'과 같은 방식)
+import overview_tab
+prev_end = start_date - datetime.timedelta(days=1)
+prev_start = prev_end - datetime.timedelta(days=(end_date - start_date).days)
+has_prev = prev_start >= data_min  # 비교 기간 데이터가 다 갖춰진 경우에만 증감 표시
+df_prev = df_source[
+    (df_source["날짜"] >= pd.to_datetime(prev_start)) &
+    (df_source["날짜"] <= pd.to_datetime(prev_end))
+]
+if selected_campaigns:
+    df_prev = df_prev[df_prev["캠페인명"].isin(selected_campaigns)]
 
 # ─────────────────────────────────────────────
 # 5. [정밀 교정] 상단 고정 헤더 및 우측 플로팅 Tools 패널 주입 (DOM 최외곽 document.body에 강제 고정 배치)
@@ -1203,6 +1215,23 @@ total_revenue = df_filtered["전환매출액"].sum()
 roas = (total_revenue / total_spend) * 100 if total_spend > 0 else 0
 cvr = (total_conversions / total_clicks) * 100 if total_clicks > 0 else 0
 
+# 이전 같은 일수 대비 증감 (비교 기간 데이터가 다 갖춰진 경우만)
+_prev_kpi = overview_tab.summarize(df_prev) if has_prev else None
+
+
+def _kpi_delta(cur, prev, point=False):
+    if prev is None or (not point and prev == 0):
+        return (f'<div style="font-size:13px; color:{metric_label_color}; margin-top:8px;">'
+                f'이전 {days_count}일 비교 데이터 없음</div>')
+    diff = cur - prev if point else (cur - prev) / prev * 100
+    unit = "%p" if point else "%"
+    icon = "trending_up" if diff > 0 else ("trending_down" if diff < 0 else "trending_flat")
+    color = accent_color if diff > 0 else ("#ef4444" if diff < 0 else metric_label_color)
+    return (f'<div style="display:flex; align-items:center; gap:4px; font-size:13px; color:{color}; margin-top:8px;">'
+            f'<span class="material-symbols-outlined" style="font-size:13px;">{icon}</span>'
+            f'<span>{diff:+,.1f}{unit} vs 이전 {days_count}일</span></div>')
+
+
 col1, col2, col3, col4 = st.columns(4)
 with col1:
     st.markdown(f"""
@@ -1215,10 +1244,7 @@ with col1:
             <span class="font-data-lg">{total_spend:,.0f}</span>
             <span style="font-size:16px; color:#8f9095;">원</span>
         </div>
-        <div style="display:flex; align-items:center; gap:4px; font-size:13px; color:#00f4fe; margin-top:8px;">
-            <span class="material-symbols-outlined" style="font-size:13px;">trending_up</span>
-            <span>12.4% vs last week</span>
-        </div>
+        {_kpi_delta(total_spend, _prev_kpi and _prev_kpi["광고비(원)"])}
         <div style="margin-top: 10px; font-size: 13.5px; color: #dae3ee; border-top: 1px solid {card_border}; padding-top: 10px; display: flex; flex-direction: column; gap: 4px;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
                 <span style="color:#a1a8b5;">전환 매출액</span>
@@ -1242,10 +1268,7 @@ with col2:
             <span class="font-data-lg">{total_clicks:,.0f}</span>
             <span style="font-size:16px; color:#8f9095;">회</span>
         </div>
-        <div style="display:flex; align-items:center; gap:4px; font-size:13px; color:#00f4fe; margin-top:8px;">
-            <span class="material-symbols-outlined" style="font-size:13px;">trending_up</span>
-            <span>4.2% vs last week</span>
-        </div>
+        {_kpi_delta(total_clicks, _prev_kpi and _prev_kpi["클릭수"])}
         <div style="margin-top: 10px; font-size: 13.5px; color: #dae3ee; border-top: 1px solid {card_border}; padding-top: 10px; display: flex; flex-direction: column; gap: 4px;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
                 <span style="color:#a1a8b5;">총 전환수</span>
@@ -1269,10 +1292,7 @@ with col3:
             <span class="font-data-lg">{total_impressions:,.0f}</span>
             <span style="font-size:16px; color:#8f9095;">회</span>
         </div>
-        <div style="display:flex; align-items:center; gap:4px; font-size:13px; color:#ffb4ab; margin-top:8px;">
-            <span class="material-symbols-outlined" style="font-size:13px;">trending_down</span>
-            <span>-0.8% vs last week</span>
-        </div>
+        {_kpi_delta(total_impressions, _prev_kpi and _prev_kpi["노출수"])}
     </div>
     """, unsafe_allow_html=True)
 with col4:
@@ -1286,10 +1306,7 @@ with col4:
             <span class="font-data-lg">{ctr:.2f}%</span>
             <span style="font-size:16px; color:#8f9095;">/ {avg_cpc:,.0f}원</span>
         </div>
-        <div style="display:flex; align-items:center; gap:4px; font-size:13px; color:#00f4fe; margin-top:8px;">
-            <span class="material-symbols-outlined" style="font-size:13px;">trending_up</span>
-            <span>Stable performance</span>
-        </div>
+        {_kpi_delta(ctr, _prev_kpi and _prev_kpi["CTR"], point=True)}
     </div>
     """, unsafe_allow_html=True)
 
@@ -1298,7 +1315,8 @@ st.write("")
 # ─────────────────────────────────────────────
 # 9. 메인 탭 인터페이스 구성
 # ─────────────────────────────────────────────
-tab1, tab_shop, tab8, tab6, tab7, tab2, tab3, tab4, tab5 = st.tabs([
+tab_home, tab1, tab_shop, tab8, tab6, tab7, tab2, tab3, tab4, tab5 = st.tabs([
+    "🏠 대시보드",
     "📈 성과 분석 대시보드",
     "🛒 네이버 쇼핑 효율",
     "⚡ 파워링크 입찰가 모니터링 & 대응",
@@ -1309,6 +1327,18 @@ tab1, tab_shop, tab8, tab6, tab7, tab2, tab3, tab4, tab5 = st.tabs([
     "🔍 파워링크 키워드 정제",
     "📊 키워드 트렌드 분석"
 ])
+
+# ─────────────────────────────────────────────
+# Tab 0: 대시보드 (카페24 애널리틱스식 요약, overview_tab.py)
+# ─────────────────────────────────────────────
+with tab_home:
+    overview_tab.render(
+        df_filtered, df_prev,
+        df_keyword_filtered if selected_channel != "구글 광고" else None,
+        start_date, end_date, prev_start, prev_end, has_prev,
+        {"card_bg": card_bg, "card_border": card_border, "text_color": text_color,
+         "plotly_template": plotly_template, "chart_line_color1": chart_line_color1,
+         "chart_line_color2": chart_line_color2, "dark": "라이트" not in theme_mode})
 
 # ─────────────────────────────────────────────
 # Tab 1: 성과 분석 대시보드
