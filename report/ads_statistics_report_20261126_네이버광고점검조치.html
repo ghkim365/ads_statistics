@@ -37,8 +37,23 @@
   .tag.review { background: #fef3c7; color: var(--amber); }
   .note { color: var(--muted); font-size: 12.5px; }
   ol { margin: 6px 0; padding-left: 20px; }
+  /* 화면 전용 도구 (인쇄 시 숨김) */
+  .tools { position: fixed; top: 14px; right: 14px; display: flex; gap: 6px; z-index: 10; }
+  .tools button { font: 700 13px/1 inherit; padding: 9px 14px; border-radius: 8px; cursor: pointer;
+                  border: 1px solid var(--line); background: #fff; color: var(--ink); box-shadow: 0 2px 6px rgba(15,23,42,.12); }
+  .tools button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .tools button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  /* 좁은 창: 용지 틀을 풀어 가로 스크롤 없이 읽기 */
+  @media screen and (max-width: 880px) {
+    body { font-size: 10pt; }
+    .page { width: auto; min-height: 0; margin: 0; padding: 64px 16px 24px; box-shadow: none; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    table { display: block; overflow-x: auto; }
+    .meta { text-align: left; }
+  }
   @page { size: A4 portrait; margin: 0; }
   @media print {
+    .tools { display: none; }
     body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .page { margin: 0; box-shadow: none; width: 210mm; height: 297mm; overflow: hidden; }
     h2 { break-after: avoid; } table, .kpis, ul, ol { break-inside: avoid; }
@@ -46,6 +61,7 @@
 </style>
 </head>
 <body>
+<div class="tools"><button type="button" class="primary" onclick="window.print()" title="A4 한 장으로 인쇄하거나 'PDF로 저장'을 고르세요">🖨️ 인쇄 / PDF 저장</button></div>
 <div class="page">
   <header>
     <h1>네이버 광고 점검·조치 보고</h1>
@@ -61,8 +77,8 @@
   </div>
   <ul>
     <li>구매 기준 ROAS <strong>1,602%</strong>. 매출은 의자·파티션·캐비닛, 10만~30만 원대 상품에 집중</li>
-    <li>구매 0건 그룹 32.6% 중 <strong>일반 상품 그룹 6.6%</strong>는 입찰가 조정 대상,
-      <strong>기업 견적형 그룹(데스크·회의테이블·프리미엄) 26.0%</strong>는 견적(게시판·네이버 메일·견적 사이트)으로 판매되어 구매 지표에 잡히지 않음 → 견적 건수로 별도 판단 필요</li>
+    <li>1개월간 구매가 0건인 광고그룹 <strong>33개</strong>가 광고비의 <strong>32.6%(476,561원)</strong> 사용 → 그룹별 입찰가 조정 검토 대상.
+      단, 견적(게시판·네이버 메일·견적 사이트)으로 판매된 건은 구매 지표에 잡히지 않으므로 견적 건수 측정 후 함께 판단</li>
     <li>광고 중인 상품 1,567개 페이지 점검: <strong>품절인데 광고 중 69개</strong>, 단종(페이지 없음) 17개는 이미 노출 중지 상태</li>
   </ul>
 
@@ -91,7 +107,7 @@
 
   <h2>4. 다음 할 일</h2>
   <ol>
-    <li>단종 키워드 10개를 <code>Z_단종_검토</code> 그룹으로 이동, 단종 쇼핑 소재 17개 확인 후 삭제</li>
+    <li>단종 키워드 10개(<code>Z_단종_검토</code> 그룹으로 이동 완료)와 단종 쇼핑 소재 17개 확인 후 삭제</li>
     <li>견적 측정: 견적 완료를 네이버 전환으로 등록(대행사), 카페24 견적 게시판 데이터 연동</li>
     <li>상품 등록 기준 정리: 품절 표시, 카테고리 지정, 견적 버튼 통일 (작업자가 바뀌어도 유지)</li>
   </ol>

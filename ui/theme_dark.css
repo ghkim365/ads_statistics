@@ -1,0 +1,44 @@
+/* AD MONITOR 다크 테마 (2026-11-27)
+   theme.css 위에 덧씌운다. 현재 테마가 다크일 때만 ui/components.inject_theme()이 넣는다.
+   배치·크기는 그대로, 색만 바꾼다. 막대·곡선 같은 데이터 색은 라이트와 같게 둔다. */
+:root {
+  --am-side: #141A26;
+  --am-rail: #0B1018;
+  --am-side-text: #C9D1DD;
+  --am-side-muted: #7E889A;
+  --am-side-hover: #232C3D;
+  --am-accent: #5B8DEF;
+  --am-bg: #0F141D;
+  --am-card: #171D29;
+  --am-line: #2A3242;
+  --am-line-soft: #222A38;
+  --am-tile: #1E2533;
+  --am-text: #E3E8F0;
+  --am-sub: #9AA4B5;
+  --am-good-bg: rgba(91, 141, 239, .18);
+  --am-good: #8DB3FF;
+  --am-bad-bg: rgba(240, 96, 96, .18);
+  --am-bad: #FF8F8F;
+}
+
+.stApp { background: var(--am-bg); color: var(--am-text); }
+.stApp p, .stApp li, .stApp label, .stApp span { color: inherit; }
+[data-testid="stSidebarNavSeparator"], .am-sources, .am-links { border-color: #263042 !important; }
+.am-links a { border-color: #263042; }
+section[data-testid="stSidebar"] .stButton button:hover { background: #4A7BDC !important; }
+
+/* 라이트 테마에서 흰색·연회색으로 박아 둔 부분 */
+.st-key-am_export button { background: transparent; }
+.am-range, .am-card-head .more, [class*="st-key-card_"] [data-testid="stPageLink"] a {
+  background: var(--am-tile); border-color: var(--am-line);
+}
+.am-kpi .l, .am-kpi .v small, .am-rank .n, .am-legend { color: var(--am-sub); }
+.am-pill.flat { background: #2A3242; }
+.am-banner { background: rgba(91, 141, 239, .12); border-color: rgba(91, 141, 239, .45); color: #C9D6EC; }
+.am-empty { background: #141A25; border-color: #36415A; }
+.am-row { background: var(--am-card); }
+a.am-row:hover { border-color: #4A5670; }
+.am-tbl th { background: #1A2130; }
+
+/* 확인 창·팝오버 안의 글자 */
+[data-testid="stDialog"] p, [data-testid="stPopoverBody"] p { color: var(--am-text); }

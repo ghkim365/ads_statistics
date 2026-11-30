@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AD MONITOR | Analytics UX Redesign</title>
+<style>
+:root{
+ --bg:#f5f7fb;--surface:#fff;--surface-2:#f8fafc;--line:#e5eaf1;--text:#172338;
+ --muted:#68778d;--blue:#2563eb;--blue-2:#eaf1ff;--cyan:#0891b2;--green:#15803d;
+ --green-bg:#eaf8ef;--amber:#b45309;--amber-bg:#fff6e6;--red:#dc2626;--red-bg:#fff0f0;
+ --shadow:0 5px 20px rgba(24,39,75,.045);--radius:14px
+}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:22px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 24px;font-weight:800;font-size:17px;letter-spacing:-.4px}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#2563eb,#06b6d4);display:grid;place-items:center;color:#fff;font-weight:900}
+.side-label{font-size:10px;color:#9aa6b7;font-weight:800;letter-spacing:1px;padding:16px 10px 8px}
+.nav{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#526176;text-align:left;padding:10px 12px;border-radius:9px;margin:2px 0;font-weight:600}
+.nav:hover{background:#f4f7fc}.nav.active{background:var(--blue-2);color:var(--blue)}
+.nav .ico{width:20px;text-align:center;font-size:16px}.side-note{margin:22px 4px 0;background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--muted);font-size:11px}
+main{min-width:0;padding:0 30px 42px}
+.topbar{height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);margin:0 -30px;padding:0 30px;background:rgba(255,255,255,.8)}
+.breadcrumb{font-weight:700}.top-actions{display:flex;align-items:center;gap:12px}.pill{border:1px solid var(--line);border-radius:9px;background:#fff;padding:8px 11px;color:#42516a;font-size:12px}
+.avatar{width:31px;height:31px;border-radius:50%;background:#dbeafe;color:#1d4ed8;display:grid;place-items:center;font-weight:800;font-size:11px}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:27px 0 18px}
+.eyebrow{color:var(--blue);font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}
+h1{font-size:25px;letter-spacing:-.8px;margin:4px 0 5px}h2{font-size:16px;margin:0;letter-spacing:-.3px}h3{font-size:13px;margin:0}
+.sub{color:var(--muted);font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;color:#344258;padding:8px 12px;border-radius:8px;font-weight:650;font-size:12px}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.soft{background:var(--blue-2);border-color:#dbe7ff;color:var(--blue)}
+.filters{display:flex;gap:10px;align-items:end;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:16px;box-shadow:var(--shadow)}
+.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:10px;color:var(--muted);font-weight:800}.field input,.field select{height:34px;border:1px solid var(--line);border-radius:7px;padding:0 10px;background:#fff;color:#344258;min-width:130px;font-size:12px}
+.filter-spacer{flex:1}.updated{font-size:11px;color:var(--muted);align-self:center}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.kpi{padding:15px 16px;min-width:0}.kpi-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;font-weight:700}.kpi-icon{width:25px;height:25px;border-radius:8px;background:#f0f5ff;color:var(--blue);display:grid;place-items:center}
+.kpi-value{font-size:23px;font-weight:800;letter-spacing:-.8px;margin:10px 0 5px;white-space:nowrap}.kpi-foot{font-size:10px;color:var(--muted)}.positive{color:var(--green);font-weight:750}.negative{color:var(--red);font-weight:750}
+.grid-main{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,1fr);gap:14px;margin-bottom:14px}
+.panel{padding:17px 18px}.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}.panel-head p{margin:4px 0 0;color:var(--muted);font-size:11px}
+.legend{display:flex;gap:12px;font-size:10px;color:var(--muted)}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px}
+.chart{width:100%;height:220px;display:block}.chart text{font-size:10px;fill:#8491a4}.chart .gridline{stroke:#edf1f6;stroke-width:1}.chart .axis{stroke:#dfe6ef;stroke-width:1}
+.insight{display:flex;gap:10px;padding:11px;background:#f8fbff;border:1px solid #e5efff;border-radius:10px;margin:8px 0}
+.insight-icon{width:28px;height:28px;flex:none;border-radius:8px;background:#eaf1ff;color:var(--blue);display:grid;place-items:center}
+.insight strong{display:block;font-size:11px;margin-bottom:2px}.insight p{margin:0;color:var(--muted);font-size:10px}
+.donut-wrap{display:flex;align-items:center;justify-content:center;gap:20px;min-height:210px}
+.donut{width:145px;height:145px;border-radius:50%;background:conic-gradient(#2563eb 0 36%,#06b6d4 36% 61%,#8b5cf6 61% 82%,#f59e0b 82% 94%,#e2e8f0 94% 100%);position:relative}
+.donut:after{content:"";position:absolute;inset:29px;background:#fff;border-radius:50%}
+.donut-center{position:absolute;inset:0;z-index:1;display:grid;place-content:center;text-align:center;font-size:10px;color:var(--muted)}.donut-center b{font-size:18px;color:var(--text)}
+.legend-list{display:grid;gap:8px;font-size:10px;color:#536176}.legend-list span{display:flex;align-items:center;gap:7px}
+.alert-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.alert-card{padding:13px 15px;display:flex;align-items:center;justify-content:space-between}.alert-card .big{font-size:20px;font-weight:800}.alert-card small{display:block;color:var(--muted);font-size:10px}.status{font-size:10px;padding:4px 7px;border-radius:20px;font-weight:750}.status.red{background:var(--red-bg);color:var(--red)}.status.amber{background:var(--amber-bg);color:var(--amber)}.status.green{background:var(--green-bg);color:var(--green)}.status.blue{background:var(--blue-2);color:var(--blue)}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px}.section-title p{margin:3px 0 0;color:var(--muted);font-size:11px}
+.tabs{display:flex;gap:5px;border-bottom:1px solid var(--line);margin:18px 0 15px;overflow:auto}
+.tab{white-space:nowrap;border:0;background:transparent;color:#718096;padding:11px 13px;font-size:12px;font-weight:700;border-bottom:2px solid transparent}
+.tab.active{color:var(--blue);border-color:var(--blue)}
+.table-wrap{overflow:auto}.data-table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}.data-table th{text-align:left;background:#f7f9fc;color:#64748b;font-weight:750;padding:11px 12px;border-bottom:1px solid var(--line)}.data-table td{padding:11px 12px;border-bottom:1px solid #eef1f5}.data-table tr:hover td{background:#fafcff}.num{text-align:right;font-variant-numeric:tabular-nums}.tag{display:inline-flex;padding:4px 7px;border-radius:6px;font-size:10px;font-weight:750}.tag.green{background:var(--green-bg);color:var(--green)}.tag.blue{background:var(--blue-2);color:var(--blue)}.tag.red{background:var(--red-bg);color:var(--red)}.tag.amber{background:var(--amber-bg);color:var(--amber)}.tag.gray{background:#f1f5f9;color:#64748b}
+.two-col{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+.price-bars{display:grid;gap:12px;padding:8px 2px}.bar-row{display:grid;grid-template-columns:95px 1fr 42px;gap:9px;align-items:center;font-size:10px;color:var(--muted)}.bar-bg{height:9px;background:#edf2f8;border-radius:20px;overflow:hidden}.bar-fill{height:100%;border-radius:20px;background:var(--blue)}.bar-fill.alt{background:#06b6d4}
+.bid-controls{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.bid-controls label{font-size:10px;color:var(--muted);display:flex;flex-direction:column;gap:5px}.bid-controls input{width:110px;border:1px solid var(--line);border-radius:7px;padding:7px}
+.notice{border:1px solid #f4dfb7;background:#fffbf2;color:#8a5200;border-radius:9px;padding:10px 12px;font-size:11px;margin:12px 0}
+.page{display:none}.page.active{display:block}
+.footer-note{font-size:10px;color:#94a0b1;text-align:right;margin-top:20px}
+@media(max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)}.grid-main{grid-template-columns:1fr}.two-col{grid-template-columns:1fr}}
+@media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto;padding:12px}.brand{padding-bottom:10px}.side-label,.side-note{display:none}.sidebar nav{display:flex;overflow:auto}.nav{width:auto;white-space:nowrap;padding:8px}.nav .ico{display:none}main{padding:0 14px 30px}.topbar{margin:0 -14px;padding:0 14px}.page-head{align-items:flex-start;flex-direction:column}.kpis{grid-template-columns:repeat(2,1fr)}.alert-row{grid-template-columns:1fr}.filters{align-items:stretch}.filter-spacer{display:none}.field{flex:1}.field input,.field select{width:100%}}
+
+/* V2: dense, editorial analytics system */
+:root{--bg:#f3f5f8;--surface:#fff;--surface-2:#f7f8fa;--line:#dfe4eb;--text:#111827;--muted:#647084;--blue:#174ea6;--blue-2:#edf3fc;--cyan:#527da8;--green:#16734a;--green-bg:#eaf4ee;--amber:#986313;--amber-bg:#fbf4e7;--red:#b93838;--red-bg:#f9eded;--shadow:none;--radius:5px}
+body{font-size:13px;background:#f3f5f8;color:#111827;line-height:1.42}
+.sidebar{padding:20px 13px;background:#fafbfc}.brand{font-size:15px;padding-bottom:18px}.brand-mark{border-radius:5px;background:#174ea6}.nav{border-radius:5px;padding:9px 10px;font-size:12px}.nav.active{background:#eaf0f9;color:#174ea6;border-left:3px solid #174ea6;padding-left:7px}
+main{padding:0 26px 34px}.topbar{height:58px;background:#fff}.page-head{margin:20px 0 14px}h1{font-size:23px;letter-spacing:-.7px}h2{font-size:15px}.sub{font-size:11px}
+.filters{border-radius:5px;padding:10px 12px;margin-bottom:12px;box-shadow:none}.field input,.field select{border-radius:4px;height:32px}
+.kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.kpi{padding:14px 16px;border-radius:5px;border-top:2px solid #cbd5e1}.kpi-top{font-size:12px;color:#4b5563}.kpi-value{font-size:32px;letter-spacing:-1.1px;line-height:1.12;margin:12px 0 7px;font-variant-numeric:tabular-nums}.kpi-foot{font-size:11px}.kpi-icon{border-radius:4px;background:#f0f3f7;color:#52657f}
+.card{border-radius:5px;box-shadow:none}.panel{padding:14px 15px}.panel-head{margin-bottom:10px}.panel-head p{font-size:10px}.grid-main,.two-col{gap:10px;margin-bottom:10px}.chart{height:205px}.chart text{font-size:10px}.insight{border-radius:4px;padding:9px;margin:6px 0}.alert-row{gap:8px;margin-bottom:10px}.alert-card{padding:10px 12px;border-radius:5px}.alert-card .big{font-size:23px;font-variant-numeric:tabular-nums}.section-title{margin:17px 0 8px}.table-wrap{border:1px solid var(--line);border-radius:4px}.data-table{font-size:11px}.data-table th{padding:9px 10px;background:#f1f3f6}.data-table td{padding:9px 10px}.tag,.status{border-radius:3px}.donut-wrap{min-height:175px}.donut{width:128px;height:128px}.tabs{margin:12px 0}
+/* Shopping analytics: three strong KPI columns and compact analysis grid */
+#shopping .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}#shopping .kpi-value{font-size:34px}#shopping .notice{margin:9px 0;padding:9px 11px;border-radius:4px}
+#shopping .price-bars{gap:9px;padding:4px 1px}#shopping .bar-bg{height:7px;border-radius:2px}#shopping .bar-fill{border-radius:2px}
+@media(max-width:1200px){.kpis,#shopping .kpis{grid-template-columns:repeat(2,1fr)}.grid-main{grid-template-columns:1fr}}
+@media(max-width:760px){main{padding:0 12px 24px}.kpis,#shopping .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi-value{font-size:25px}#shopping .kpi-value{font-size:25px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="brand-mark">A</div> AD MONITOR</div>
+ <div class="side-label">WORKSPACE</div>
+ <nav>
+  <button class="nav active" data-page="overview"><span class="ico">▦</span>통합 성과 분석</button>
+  <button class="nav" data-page="shopping"><span class="ico">🛒</span>네이버 쇼핑 효율</button>
+  <button class="nav" data-page="campaign"><span class="ico">▤</span>캠페인 분석</button>
+  <button class="nav" data-page="keywords"><span class="ico">⌕</span>키워드 분석</button>
+  <button class="nav" data-page="traffic"><span class="ico">◎</span>유입 및 기여 분석</button>
+  <button class="nav" data-page="optimization"><span class="ico">⚙</span>광고 운영 및 최적화</button>
+ </nav>
+ <div class="side-label">TOOLS</div>
+ <button class="nav"><span class="ico">↧</span>성과 데이터 내보내기</button>
+ <button class="nav"><span class="ico">⚙</span>분석 기준 설정</button>
+ <div class="side-note"><b>데이터 연결 상태</b><br><span style="color:#15803d">●</span> Google Sheets 연결 구조 유지<br><span style="color:#64748b">최근 동기화 정보는 실제 연동 시 표시</span></div>
+</aside>
+<main>
+ <header class="topbar"><div class="breadcrumb">AD MONITOR <span style="color:#a0aabc">/</span> Analytics</div><div class="top-actions"><span class="pill">📅 2026.01.01 – 2026.11.25</span><span class="pill">MARKETING DIRECTOR</span><div class="avatar">AU</div></div></header>
+
+ <section class="page active" id="overview">
+  <div class="page-head"><div><div class="eyebrow">Performance intelligence</div><h1>통합 성과 분석</h1><div class="sub">매체와 캠페인 성과를 한눈에 비교하고, 개선 기회를 빠르게 발견합니다.</div></div><div class="actions"><button class="btn">보고서 내보내기 ↓</button><button class="btn primary">분석 새로고침 ↻</button></div></div>
+  <div class="filters">
+   <div class="field"><label>조회 기간</label><select><option>전체 기간</option><option>최근 7일</option><option>최근 30일</option></select></div>
+   <div class="field"><label>광고 매체</label><select><option>전체 매체</option><option>네이버</option><option>구글</option></select></div>
+   <div class="field"><label>캠페인</label><select><option>전체 캠페인</option><option>퍼시스_쇼핑_신규</option></select></div>
+   <div class="filter-spacer"></div><span class="updated">※ 화면 수치는 디자인 예시 데이터</span>
+  </div>
+  <div class="kpis">
+   <div class="card kpi"><div class="kpi-top">총 광고비 <span class="kpi-icon">₩</span></div><div class="kpi-value">57,952,043원</div><div class="kpi-foot"><span class="negative">↑ 12.4%</span> 전주 대비</div></div>
+   <div class="card kpi"><div class="kpi-top">전환 매출 <span class="kpi-icon">↗</span></div><div class="kpi-value">496,184,763원</div><div class="kpi-foot">선택 기간 합계</div></div>
+   <div class="card kpi"><div class="kpi-top">ROAS <span class="kpi-icon">◎</span></div><div class="kpi-value">856.2%</div><div class="kpi-foot"><span class="positive">↑ 8.6%</span> 전주 대비</div></div>
+   <div class="card kpi"><div class="kpi-top">총 클릭수 <span class="kpi-icon">⌁</span></div><div class="kpi-value">102,856회</div><div class="kpi-foot"><span class="positive">↑ 4.2%</span> 전주 대비</div></div>
+   <div class="card kpi"><div class="kpi-top">전환수 <span class="kpi-icon">✓</span></div><div class="kpi-value">36,411회</div><div class="kpi-foot">전환율 35.40%</div></div>
+   <div class="card kpi"><div class="kpi-top">노출수 <span class="kpi-icon">◉</span></div><div class="kpi-value">3,830,835회</div><div class="kpi-foot"><span class="negative">↓ 0.8%</span> 전주 대비</div></div>
+  </div>
+  <div class="grid-main">
+   <div class="card panel"><div class="panel-head"><div><h2>일별 성과 추이</h2><p>광고비와 클릭수의 흐름을 같은 기간 기준으로 비교합니다.</p></div><div class="legend"><span><i class="dot" style="background:#2563eb"></i>광고비</span><span><i class="dot" style="background:#06b6d4"></i>클릭수</span></div></div>
+    <svg class="chart" viewBox="0 0 700 230" preserveAspectRatio="none"><g><path class="gridline" d="M40 25H685 M40 70H685 M40 115H685 M40 160H685 M40 205H685"/><path class="axis" d="M40 15V205H685"/></g><path d="M40 145 L85 132 L130 151 L175 108 L220 121 L265 83 L310 101 L355 72 L400 95 L445 78 L490 60 L535 91 L580 70 L625 84 L685 58" fill="none" stroke="#2563eb" stroke-width="3"/><path d="M40 175 L85 162 L130 180 L175 143 L220 157 L265 125 L310 144 L355 112 L400 134 L445 119 L490 104 L535 139 L580 119 L625 136 L685 116" fill="none" stroke="#06b6d4" stroke-width="2.5"/><g><text x="8" y="28">상</text><text x="8" y="73">중</text><text x="8" y="118">중</text><text x="8" y="163">하</text><text x="40" y="222">01.01</text><text x="190" y="222">03.01</text><text x="340" y="222">06.01</text><text x="490" y="222">09.01</text><text x="650" y="222">11.25</text></g></svg>
+   </div>
+   <div class="card panel"><div class="panel-head"><div><h2>매체별 광고비 비중</h2><p>선택 기간의 채널별 집행 분포</p></div><span class="status blue">전체 매체</span></div>
+    <div class="donut-wrap"><div class="donut"><div class="donut-center"><span>총 광고비</span><b>5,795만</b></div></div><div class="legend-list"><span><i class="dot" style="background:#2563eb"></i>네이버 쇼핑 36%</span><span><i class="dot" style="background:#06b6d4"></i>네이버 파워링크 25%</span><span><i class="dot" style="background:#8b5cf6"></i>구글 검색 21%</span><span><i class="dot" style="background:#f59e0b"></i>기타 12%</span><span><i class="dot" style="background:#e2e8f0"></i>기타 채널 6%</span></div></div>
+   </div>
+  </div>
+  <div class="section-title"><div><h2>분석 우선순위</h2><p>성과 데이터에서 확인할 항목을 먼저 보여줍니다.</p></div><button class="btn" data-goto="shopping">쇼핑 효율 분석 보기 →</button></div>
+  <div class="alert-row">
+   <div class="card alert-card"><div><small>쇼핑 상품 점검</small><div class="big">품절·단종 광고 확인</div><small>상품 페이지 상태와 광고 집행 여부 대조</small></div><span class="status red">확인 필요</span></div>
+   <div class="card alert-card"><div><small>키워드 분석</small><div class="big">비효율 키워드 검토</div><small>클릭·비용·전환을 함께 비교</small></div><span class="status amber">분석 권장</span></div>
+   <div class="card alert-card"><div><small>캠페인 분석</small><div class="big">예산 배분 점검</div><small>광고비 비중과 매출 기여도 비교</small></div><span class="status blue">기회 탐색</span></div>
+  </div>
+ </section>
+
+ <section class="page" id="shopping">
+  <div class="page-head"><div><div class="eyebrow">Naver shopping intelligence</div><h1>네이버 쇼핑 효율 진단</h1><div class="sub">소재별 구매 성과, 상품 페이지 상태, 광고그룹 효율과 입찰가 조정안을 분석합니다.</div></div><div class="actions"><button class="btn">소재 CSV ↓</button><button class="btn primary">데이터 새로고침 ↻</button></div></div>
+  <div class="filters">
+   <div class="field"><label>데이터 조회기간</label><input value="시트에 기록된 조회기간" readonly></div>
+   <div class="field"><label>광고그룹 판정</label><select id="verdictFilter"><option value="all">전체 판정</option><option>확대 검토</option><option>유지·점검</option><option>축소 검토</option><option>견적 확인 필요</option><option>관찰</option></select></div>
+   <div class="field"><label>상품 유형</label><select><option>전체</option><option>일반</option><option>견적형</option></select></div>
+   <div class="filter-spacer"></div><span class="updated">Google Sheets · naver_shop_category · 예시 화면</span>
+  </div>
+  <div class="kpis">
+   <div class="card kpi"><div class="kpi-top">광고비 <span class="kpi-icon">₩</span></div><div class="kpi-value">—</div><div class="kpi-foot">소재별 광고비 합계</div></div>
+   <div class="card kpi"><div class="kpi-top">구매완료 <span class="kpi-icon">✓</span></div><div class="kpi-value">—</div><div class="kpi-foot">구매완료 기준 집계</div></div>
+   <div class="card kpi"><div class="kpi-top">구매매출 <span class="kpi-icon">↗</span></div><div class="kpi-value">—</div><div class="kpi-foot">구매매출 합계</div></div>
+   <div class="card kpi"><div class="kpi-top">구매 ROAS <span class="kpi-icon">◎</span></div><div class="kpi-value">—</div><div class="kpi-foot">구매매출 ÷ 광고비</div></div>
+   <div class="card kpi"><div class="kpi-top">구매당 광고비 <span class="kpi-icon">₩</span></div><div class="kpi-value">—</div><div class="kpi-foot">구매 0건이면 구매 없음</div></div>
+   <div class="card kpi"><div class="kpi-top">클릭→구매율 <span class="kpi-icon">%</span></div><div class="kpi-value">—</div><div class="kpi-foot">구매완료 ÷ 클릭수</div></div>
+  </div>
+  <div class="notice"><b>판단 기준 안내</b> · 네이버 총 전환수에는 구매가 아닌 행동이 포함될 수 있습니다. 이 화면의 ROAS·구매 효율 판정은 구매완료 및 구매매출 기준으로 계산합니다.</div>
+  <div class="section-title"><div><h2>상품 페이지 점검</h2><p>품절·단종 상품이 광고 중인지 확인합니다. 점검 CSV가 없는 경우 별도 상태 안내가 필요합니다.</p></div><span class="status red">우선 확인</span></div>
+  <div class="alert-row">
+   <div class="card alert-card"><div><small>품절·단종인데 광고 중</small><div class="big">—개</div><small>운영 가능 소재 중 페이지 점검 결과</small></div><span class="status red">위험</span></div>
+   <div class="card alert-card"><div><small>해당 소재 광고비</small><div class="big">—원</div><small>현재 조회기간 기준</small></div><span class="status amber">비용 확인</span></div>
+   <div class="card alert-card"><div><small>옵션 일부 판매중지</small><div class="big">—개</div><small>대표 옵션 및 판매 상태 확인</small></div><span class="status amber">점검</span></div>
+  </div>
+  <div class="card panel"><div class="panel-head"><div><h2>품절·단종 광고 소재</h2><p>광고비가 큰 순으로 우선 점검하도록 정렬합니다.</p></div><button class="btn">광고 끌 소재 CSV ↓</button></div>
+   <div class="table-wrap"><table class="data-table"><thead><tr><th>상품명</th><th>광고그룹</th><th>페이지 판정</th><th class="num">클릭수</th><th class="num">광고비</th><th class="num">구매</th><th>상품 페이지</th></tr></thead><tbody><tr><td colspan="7" style="text-align:center;color:#8a97a9;padding:25px">실제 점검 CSV 연결 시 소재별 결과 표시</td></tr></tbody></table></div>
+  </div>
+  <div class="section-title"><div><h2>광고그룹 효율 분석</h2><p>구매 기준 ROAS와 광고비를 함께 확인합니다.</p></div><span class="sub">기본 판정: 확대 ≥ 1,000% · 축소 검토: 구매 0건 & 광고비 ≥ 20,000원</span></div>
+  <div class="two-col">
+   <div class="card panel"><div class="panel-head"><div><h2>광고그룹별 광고비</h2><p>막대 색상은 판정 상태를 의미합니다.</p></div></div>
+    <div class="price-bars">
+     <div class="bar-row"><span>쇼핑 신규 A</span><div class="bar-bg"><div class="bar-fill" style="width:88%"></div></div><b>상위</b></div>
+     <div class="bar-row"><span>쇼핑 신규 B</span><div class="bar-bg"><div class="bar-fill alt" style="width:70%"></div></div><b>상위</b></div>
+     <div class="bar-row"><span>카테고리 C</span><div class="bar-bg"><div class="bar-fill" style="width:54%"></div></div><b>중간</b></div>
+     <div class="bar-row"><span>상품군 D</span><div class="bar-bg"><div class="bar-fill" style="width:35%;background:#dc2626"></div></div><b>점검</b></div>
+     <div class="bar-row"><span>상품군 E</span><div class="bar-bg"><div class="bar-fill" style="width:20%;background:#d97706"></div></div><b>관찰</b></div>
+    </div>
+    <div class="sub">막대 길이 및 그룹명은 UI 예시이며 실제 값은 시트 집계로 대체</div>
+   </div>
+   <div class="card panel"><div class="panel-head"><div><h2>가격대별 비용·구매 비중</h2><p>광고비 비중과 구매 비중의 차이를 비교합니다.</p></div></div>
+    <div class="price-bars">
+     <div class="bar-row"><span>10만 미만</span><div class="bar-bg"><div class="bar-fill" style="width:34%"></div></div><b>34%</b></div>
+     <div class="bar-row"><span>10~30만</span><div class="bar-bg"><div class="bar-fill alt" style="width:66%"></div></div><b>66%</b></div>
+     <div class="bar-row"><span>30~50만</span><div class="bar-bg"><div class="bar-fill" style="width:48%"></div></div><b>48%</b></div>
+     <div class="bar-row"><span>50~100만</span><div class="bar-bg"><div class="bar-fill alt" style="width:27%"></div></div><b>27%</b></div>
+     <div class="bar-row"><span>100만 이상</span><div class="bar-bg"><div class="bar-fill" style="width:14%"></div></div><b>14%</b></div>
+    </div>
+    <div class="sub">실제 구현에서는 광고비 비중과 구매 비중을 각각 표시</div>
+   </div>
+  </div>
+  <div class="section-title"><div><h2>광고그룹 효율표</h2><p>판정 필터와 유형 필터를 적용하고 상세 지표를 정렬합니다.</p></div><button class="btn">전체 표 CSV ↓</button></div>
+  <div class="card panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>광고그룹</th><th>유형</th><th>판정</th><th class="num">광고비</th><th class="num">클릭</th><th class="num">CTR</th><th class="num">CPC</th><th class="num">구매</th><th class="num">구매매출</th><th class="num">ROAS</th></tr></thead><tbody id="groupRows">
+   <tr data-verdict="확대 검토"><td>쇼핑 그룹 A</td><td>일반</td><td><span class="tag green">확대 검토</span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+   <tr data-verdict="축소 검토"><td>쇼핑 그룹 B</td><td>일반</td><td><span class="tag red">축소 검토</span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+   <tr data-verdict="견적 확인 필요"><td>견적 그룹 C</td><td>견적형</td><td><span class="tag amber">견적 확인 필요</span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+  </tbody></table></div><div class="sub" style="margin-top:10px">표의 행은 필터 동작 확인용 예시입니다. 실제 연결 시 원본 DataFrame의 값을 표시합니다.</div></div>
+  <div class="section-title"><div><h2>입찰가 최적화 제안</h2><p>구매 발생 소재는 유지하고, 구매 없이 클릭 비용이 누적된 소재를 기준에 따라 검토합니다.</p></div><span class="status blue">제안 전용 · 자동 적용 안 함</span></div>
+  <div class="card panel">
+   <div class="bid-controls">
+    <label>강한 하향 기준 클릭수<input type="number" value="20"></label><label>강한 하향률<input type="number" value="30" min="0" max="70">%</label><label>약한 하향 기준 클릭수<input type="number" value="10"></label><label>약한 하향률<input type="number" value="20">%</label><label>최저 입찰가<input type="number" value="50">원</label>
+   </div>
+   <div class="alert-row">
+    <div class="card alert-card"><div><small>입찰가 하향 제안 소재</small><div class="big">—개</div></div><span class="status blue">검토 대상</span></div>
+    <div class="card alert-card"><div><small>대상 소재 광고비</small><div class="big">—원</div></div><span class="status amber">집행 비용</span></div>
+    <div class="card alert-card"><div><small>예상 절감액 상한</small><div class="big">—원</div></div><span class="status green">추정치</span></div>
+   </div>
+   <div class="notice">예상 절감액은 클릭 수가 유지되고 실제 CPC가 제안 입찰가까지 낮아진다는 가정의 상한입니다. 입찰가 하향 후 노출·클릭 감소 가능성이 있으므로 확정 절감액으로 해석하지 않습니다.</div>
+   <div class="table-wrap"><table class="data-table"><thead><tr><th>상품명</th><th>광고그룹</th><th>조정 사유</th><th class="num">클릭</th><th class="num">실제 CPC</th><th class="num">현재 입찰가</th><th class="num">제안 입찰가</th><th class="num">예상 절감</th></tr></thead><tbody><tr><td colspan="8" style="text-align:center;color:#8a97a9;padding:22px">실제 소재별 제안 계산 결과 표시</td></tr></tbody></table></div>
+  </div>
+ </section>
+
+ <section class="page" id="campaign"><div class="page-head"><div><div class="eyebrow">Campaign intelligence</div><h1>캠페인 분석</h1><div class="sub">캠페인별 광고비, 전환 매출, ROAS 및 효율 순위를 비교합니다.</div></div></div><div class="card panel"><h2>캠페인 비교 분석</h2><p class="sub">기존 세부 캠페인 장부의 데이터와 필터를 연결합니다. 캠페인별 상세 데이터는 실제 DataFrame으로 채웁니다.</p></div></section>
+ <section class="page" id="keywords"><div class="page-head"><div><div class="eyebrow">Keyword intelligence</div><h1>키워드 분석</h1><div class="sub">키워드 트렌드와 비효율 후보를 함께 분석합니다.</div></div></div><div class="card panel"><h2>키워드 성과 및 추이</h2><p class="sub">기존 비효율 키워드 제어, 파워링크 키워드 정제, 키워드 트렌드 분석 기능을 유지합니다.</p></div></section>
+ <section class="page" id="traffic"><div class="page-head"><div><div class="eyebrow">Traffic attribution</div><h1>유입 및 기여 분석</h1><div class="sub">AI 유입, UTM 분석, 골든타임 히트맵 및 기여 모델을 연결합니다.</div></div></div><div class="card panel"><h2>유입 경로 및 기여 모델</h2><p class="sub">모델별 실측 데이터 출처와 산출 방법을 화면에 명시합니다. 예시 데이터는 실적과 구분합니다.</p></div></section>
+ <section class="page" id="optimization"><div class="page-head"><div><div class="eyebrow">Optimization workspace</div><h1>광고 운영 및 최적화</h1><div class="sub">파워링크 입찰가 모니터링과 키워드 조치 후보를 관리합니다.</div></div></div><div class="card panel"><h2>조치 전 검토 및 운영 기록</h2><p class="sub">분석상 제안과 실제 광고 계정에 적용된 작업을 명확히 분리합니다.</p></div></section>
+ <div class="footer-note">AD MONITOR · UI/UX redesign prototype · sample values are illustrative, not live account data</div>
+</main>
+</div>
+<script>
+const pages=[...document.querySelectorAll('.page')],navs=[...document.querySelectorAll('.nav[data-page]')];
+function showPage(id){pages.forEach(p=>p.classList.toggle('active',p.id===id));navs.forEach(n=>n.classList.toggle('active',n.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
+navs.forEach(n=>n.addEventListener('click',()=>showPage(n.dataset.page)));
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.goto)));
+const vf=document.getElementById('verdictFilter');if(vf)vf.addEventListener('change',()=>{document.querySelectorAll('#groupRows tr').forEach(r=>r.style.display=(vf.value==='all'||r.dataset.verdict===vf.value)?'':'none')});
+</script>
+</body></html>

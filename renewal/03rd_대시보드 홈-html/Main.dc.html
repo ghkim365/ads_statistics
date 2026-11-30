@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>AD MONITOR 대시보드 홈</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F4F6}
+a{color:#2F6FE4}a:hover{color:#1F55C0}
+.shell{display:flex;flex-wrap:wrap;align-items:stretch;min-height:100%}
+.side{flex:0 0 236px;display:flex;box-sizing:border-box}
+.content{flex:999 1 560px;min-width:0;box-sizing:border-box}
+.tiles4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.donutgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:center}
+.funnelgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.rail a{display:flex;align-items:center;justify-content:center;width:44px;height:40px;color:#8F99AB}
+.rail a:hover{color:#FFFFFF}
+.menu a{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:36px;padding:0 12px;border-radius:4px;color:#D3D8E1;text-decoration:none;font-size:13px}
+.menu a:hover{background:#38425A;color:#FFFFFF}
+.morebtn{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:1px solid #D3D7DE;border-radius:4px;background:#FFFFFF;color:#1F2633;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
+.morebtn:hover{background:#F3F4F6;color:#1F2633}
+.toprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 16px;background:#FFFFFF;border:1px solid #E3E6EB;border-radius:6px;text-decoration:none;color:#1F2633}
+.toprow:hover{border-color:#B8C2D2;color:#1F2633}
+.metric{font-size:12px;font-weight:700;color:#1F2633;white-space:nowrap}
+.metric span{font-weight:400;color:#5F6878}
+.num{font-variant-numeric:tabular-nums}
+@media (max-width:1100px){.two,.funnelgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){.side{flex-basis:100%}.rail{display:none}.menu .grp{display:none}.menuitems{display:flex;flex-wrap:wrap;gap:2px}.tiles4{grid-template-columns:repeat(2,minmax(0,1fr))}.donutgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</helmet>
+<div class="shell" style="font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #1F2633; background: #F3F4F6; font-size: 13px; line-height: 1.5">
+
+  <!-- ───────── Sidebar: icon rail + sub menu ───────── -->
+  <nav class="side" aria-label="AD MONITOR 메뉴" style="background: #283143">
+    <div class="rail" style="width: 44px; flex: 0 0 44px; background: #222A3A; display: flex; flex-direction: column; align-items: center; padding-top: 104px; gap: 2px">
+      <a href="#" aria-label="홈"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></a>
+      <a href="#" aria-label="광고 애널리틱스" style="color: #FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg></a>
+      <a href="#" aria-label="키워드"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></a>
+      <a href="#" aria-label="쇼핑"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14l-1.5 13h-11z"></path><path d="M9 7a3 3 0 0 1 6 0"></path></svg></a>
+      <a href="#" aria-label="입찰"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></svg></a>
+      <a href="#" aria-label="캠페인 장부"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg></a>
+      <a href="#" aria-label="설정"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></a>
+    </div>
+    <div class="menu" style="flex: 1; min-width: 0; padding: 14px 10px 24px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 2px 4px">
+        <span style="font-size: 17px; font-weight: 700; color: #FFFFFF; letter-spacing: 0.3px">AD MONITOR</span>
+        <span aria-hidden="true" style="color: #8F99AB; font-size: 14px">«</span>
+      </div>
+      <button type="button" style="min-height: 38px; border: 0; border-radius: 6px; background: {{accent}}; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">데이터 새로고침</button>
+      <div class="menuitems" style="display: flex; flex-direction: column; gap: 1px">
+        <div class="grp" style="display: flex; align-items: center; gap: 6px; padding: 6px 8px 8px; font-size: 13px; font-weight: 700; color: #FFFFFF"><span aria-hidden="true">‹</span>광고 애널리틱스</div>
+        <a href="#" aria-current="page" style="background: {{accent}}; color: #FFFFFF; font-weight: 700">대시보드</a>
+        <a href="#">성과 분석<span aria-hidden="true" style="color: #8F99AB">⌄</span></a>
+        <a href="#">쇼핑 효율<span style="font-size: 10px; font-weight: 700; color: #FFFFFF; background: #E5484D; border-radius: 8px; padding: 0 6px">346</span></a>
+        <a href="#">파워링크 입찰 모니터링</a>
+        <a href="#">파워링크 키워드 정제</a>
+        <a href="#">키워드 트렌드</a>
+        <a href="#">AI 유입 &amp; UTM<span aria-hidden="true" style="color: #8F99AB">⌄</span></a>
+        <a href="#">골든타임 · 기여 모델</a>
+        <a href="#">비효율 키워드 제어<span style="font-size: 10px; font-weight: 700; color: #FFFFFF; background: #E5484D; border-radius: 8px; padding: 0 6px">57</span></a>
+        <a href="#">세부 캠페인 장부</a>
+        <div class="grp" style="border-top: 1px solid #3A4458; margin: 10px 4px"></div>
+        <a href="#">설정<span aria-hidden="true" style="color: #8F99AB">⌄</span></a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ───────── Content ───────── -->
+  <div class="content" style="display: flex; flex-direction: column">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 24px; background: #FFFFFF; border-bottom: 1px solid #E3E6EB">
+      <label style="display: flex; align-items: center; gap: 6px; font-size: 13px">
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">매체 선택</span>
+        <select onChange="{{pickChannel}}" style="min-height: 34px; min-width: 150px; padding: 0 10px; border: 1px solid #D3D7DE; border-radius: 4px; background: #FFFFFF; font: inherit; font-size: 13px; color: #1F2633">
+          <option value="all">전체 매체</option>
+          <option value="naver">네이버</option>
+          <option value="google">구글</option>
+        </select>
+      </label>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <label style="display: flex; align-items: center; gap: 6px; min-height: 34px; width: 220px; padding: 0 10px; border: 1px solid #D3D7DE; border-radius: 4px; color: #6B7380">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+          <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">통합검색</span>
+          <input type="search" placeholder="키워드·캠페인 통합검색" style="border: 0; flex: 1; min-width: 0; font: inherit; font-size: 12px; color: #1F2633; background: transparent">
+        </label>
+        <button type="button" style="min-height: 34px; padding: 0 14px; border: 1px solid {{accent}}; border-radius: 17px; background: #FFFFFF; color: {{accent}}; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer">보고서 내보내기</button>
+      </div>
+    </header>
+
+    <main style="padding: 20px 24px 48px">
+      <div style="max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+          <h1 style="margin: 0; font-size: 22px; font-weight: 700">대시보드</h1>
+          <a href="#" style="display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid #D3D7DE; border-radius: 3px; background: #FFFFFF; font-size: 11px; color: #4A5361; text-decoration: none">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"></path></svg>가이드
+          </a>
+          <span style="margin-left: auto; font-size: 11px; color: #5F6878">수치는 예시 데이터 · 작업 건수는 11/26 분석 결과</span>
+        </div>
+
+        <!-- 1. 광고 성과 요약 -->
+        <section aria-labelledby="s1" style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px">
+              <h2 id="s1" style="margin: 0; font-size: 16px; font-weight: 700">광고 성과 요약</h2>
+              <span style="font-size: 12px; color: #5F6878">{{periodNote}}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A93A3" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+            </div>
+            <a class="morebtn" href="#">성과 분석</a>
+          </div>
+          <div class="tiles4">
+            <sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
+              <div style="background: #F5F6F8; border-radius: 6px; padding: 14px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center">
+                <span style="font-size: 12px; color: #4A5361">{{k.label}}</span>
+                <span class="num" style="font-size: 20px; font-weight: 700">{{k.value}}<span style="font-size: 12px; font-weight: 400; color: #4A5361; margin-left: 2px">{{k.unit}}</span></span>
+                <sc-if value="{{showDelta}}" hint-placeholder-val="{{ true }}">
+                  <span class="num" style="font-size: 11px; color: #1F62D6; background: #E4EFFD; border-radius: 3px; padding: 0 8px">{{k.delta}}</span>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+
+          <svg viewBox="0 0 1000 290" width="100%" role="img" aria-label="최근 7일 일별 전환 매출 막대와 전환수 곡선 차트" style="display: block; font-family: inherit">
+            <text x="62" y="20" text-anchor="end" font-size="11" fill="#6B7380">단위(원)</text>
+            <text x="938" y="20" font-size="11" fill="#6B7380">단위(건)</text>
+            <sc-for list="{{c1.grid}}" as="g" hint-placeholder-count="5">
+              <line x1="70" x2="930" y1="{{g.y}}" y2="{{g.y}}" stroke="#E1E4E9" stroke-dasharray="4 4"></line>
+              <text x="62" y="{{g.ty}}" text-anchor="end" font-size="11" fill="#6B7380">{{g.l}}</text>
+              <text x="938" y="{{g.ty}}" font-size="11" fill="#6B7380">{{g.r}}</text>
+            </sc-for>
+            <sc-for list="{{c1.bars}}" as="b" hint-placeholder-count="7">
+              <rect x="{{b.x}}" y="{{b.y}}" width="{{b.w}}" height="{{b.h}}" fill="#8EC3F7"><title>{{b.tip}}</title></rect>
+              <text x="{{b.cx}}" y="248" text-anchor="end" font-size="11" fill="#6B7380" transform="{{b.rot}}">{{b.label}}</text>
+            </sc-for>
+            <path d="{{c1.path}}" fill="none" stroke="#2F7BE6" stroke-width="2"></path>
+          </svg>
+          <div style="display: flex; justify-content: center; gap: 18px; font-size: 12px; color: #4A5361; margin-top: -6px">
+            <span style="display: flex; align-items: center; gap: 5px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #8EC3F7"></span>전환 매출</span>
+            <span style="display: flex; align-items: center; gap: 5px"><svg width="18" height="8" viewBox="0 0 18 8" aria-hidden="true"><line x1="0" y1="4" x2="18" y2="4" stroke="#2F7BE6" stroke-width="2"></line><circle cx="9" cy="4" r="3" fill="#FFFFFF" stroke="#2F7BE6" stroke-width="1.5"></circle></svg>전환수</span>
+          </div>
+        </section>
+
+        <!-- 2. 매체 요약 + 키워드 요약 -->
+        <div class="two">
+          <section aria-labelledby="s2" style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px">
+                <h2 id="s2" style="margin: 0; font-size: 16px; font-weight: 700">매체 요약</h2>
+                <span style="font-size: 12px; color: #5F6878">{{periodShort}}, 비교기간은 이전 7일</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A93A3" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+              </div>
+              <a class="morebtn" href="#">UTM 분석</a>
+            </div>
+            <div class="donutgrid">
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 10px">
+                <div style="display: flex; align-items: center; gap: 8px; width: 100%">
+                  <svg viewBox="0 0 300 230" style="flex: 1; min-width: 0; max-width: 300px" role="img" aria-label="매체별 광고비 비중 도넛 차트">
+                    <sc-for list="{{media}}" as="m" hint-placeholder-count="3">
+                      <circle cx="150" cy="115" r="76" fill="none" stroke="{{m.color}}" stroke-width="3" stroke-dasharray="{{m.dashO}}" stroke-dashoffset="{{m.offO}}" transform="rotate(-90 150 115)" opacity="{{m.opO}}"></circle>
+                      <circle cx="150" cy="115" r="60" fill="none" stroke="{{m.color}}" stroke-width="16" stroke-dasharray="{{m.dash}}" stroke-dashoffset="{{m.off}}" transform="rotate(-90 150 115)" opacity="{{m.op}}"></circle>
+                    </sc-for>
+                    <polyline points="{{callout.pts}}" fill="none" stroke="#9AA3B2" stroke-width="1"></polyline>
+                    <text x="{{callout.tx}}" y="{{callout.ty}}" text-anchor="{{callout.anchor}}" font-size="11" fill="#4A5361">{{callout.name}}</text>
+                    <text x="{{callout.tx}}" y="{{callout.ty2}}" text-anchor="{{callout.anchor}}" font-size="11" font-weight="700" fill="#1F2633">{{callout.pct}}</text>
+                    <text x="150" y="110" text-anchor="middle" font-size="12" fill="#1F2633">{{topMedia.name}}</text>
+                    <text x="150" y="130" text-anchor="middle" font-size="17" fill="#1F2633">{{topMedia.share}}%</text>
+                  </svg>
+                  <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 12px; white-space: nowrap">
+                    <sc-for list="{{media}}" as="m" hint-placeholder-count="3">
+                      <li style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: {{m.color}}"></span>{{m.name}}</li>
+                    </sc-for>
+                  </ul>
+                </div>
+                <span style="font-size: 12px; color: #4A5361">광고비 상위 3개 매체의 비중만 표시합니다.</span>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <sc-for list="{{bests}}" as="b" hint-placeholder-count="3">
+                  <div style="background: #F5F6F8; border-radius: 6px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center">
+                    <span style="font-size: 11px; color: #4A5361">{{b.label}}</span>
+                    <span style="font-size: 15px; font-weight: 700">{{b.name}}</span>
+                    <span class="num" style="font-size: 11px; color: #1F62D6; background: #E4EFFD; border-radius: 3px; padding: 0 8px">{{b.value}}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </section>
+
+          <section aria-labelledby="s3" style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px">
+                <h2 id="s3" style="margin: 0; font-size: 16px; font-weight: 700">키워드 요약</h2>
+                <span style="font-size: 12px; color: #5F6878">{{periodShort}}</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A93A3" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+              </div>
+              <a class="morebtn" href="#">키워드 분석</a>
+            </div>
+            <sc-for list="{{kwLists}}" as="l" hint-placeholder-count="2">
+              <div>
+                <div style="background: #F5F6F8; padding: 6px; text-align: center; font-size: 12px; color: #1F2633">{{l.title}}</div>
+                <ol style="list-style: none; margin: 0; padding: 2px 0 6px">
+                  <sc-for list="{{l.rows}}" as="r" hint-placeholder-count="3">
+                    <li style="display: flex; align-items: center; gap: 12px; padding: 9px 10px; font-size: 13px">
+                      <span class="num" style="width: 12px; color: #4A5361">{{r.rank}}</span>
+                      <span style="flex: 1; min-width: 0">{{r.kw}}</span>
+                      <span class="num">{{r.value}}</span>
+                    </li>
+                  </sc-for>
+                </ol>
+              </div>
+            </sc-for>
+          </section>
+        </div>
+
+        <!-- 3. 광고 퍼널 요약 -->
+        <section aria-labelledby="s4" style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px">
+              <h2 id="s4" style="margin: 0; font-size: 16px; font-weight: 700">광고 퍼널 요약</h2>
+              <span style="font-size: 12px; color: #5F6878">{{periodNote}}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A93A3" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+            </div>
+            <a class="morebtn" href="#">퍼널 분석</a>
+          </div>
+          <div class="funnelgrid">
+            <div>
+              <svg viewBox="0 0 700 270" width="100%" role="img" aria-label="{{c2.aria}}" style="display: block; font-family: inherit">
+                <text x="52" y="16" text-anchor="end" font-size="11" fill="#6B7380">단위 / %</text>
+                <sc-for list="{{c2.grid}}" as="g" hint-placeholder-count="5">
+                  <line x1="60" x2="680" y1="{{g.y}}" y2="{{g.y}}" stroke="#E1E4E9" stroke-dasharray="4 4"></line>
+                  <text x="52" y="{{g.ty}}" text-anchor="end" font-size="11" fill="#6B7380">{{g.l}}</text>
+                </sc-for>
+                <sc-for list="{{c2.bars}}" as="b" hint-placeholder-count="5">
+                  <rect x="{{b.x}}" y="{{b.y}}" width="{{b.w}}" height="{{b.h}}" fill="#8EC3F7"><title>{{b.tip}}</title></rect>
+                  <text x="{{b.cx}}" y="{{b.vy}}" text-anchor="middle" font-size="11" fill="#1F2633">{{b.pct}}</text>
+                  <text x="{{b.cx}}" y="238" text-anchor="end" font-size="11" fill="#6B7380" transform="{{b.rot}}">{{b.label}}</text>
+                </sc-for>
+              </svg>
+              <div style="display: flex; justify-content: center; font-size: 12px; color: #4A5361"><span style="display: flex; align-items: center; gap: 5px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #8EC3F7"></span>노출 대비 도달률</span></div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+              <sc-for list="{{funnelTiles}}" as="t" hint-placeholder-count="2">
+                <div style="background: #F5F6F8; border-radius: 6px; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center">
+                  <span style="font-size: 11px; color: #4A5361">{{t.label}}</span>
+                  <span class="num" style="font-size: 17px; font-weight: 700">{{t.value}}<span style="font-size: 11px; font-weight: 400; margin-left: 2px">{{t.unit}}</span></span>
+                  <span class="num" style="font-size: 11px; color: #1F62D6; background: #E4EFFD; border-radius: 3px; padding: 0 8px">{{t.delta}}</span>
+                </div>
+              </sc-for>
+              <div style="grid-column: 1 / -1; background: #F5F6F8; border-radius: 6px; padding: 16px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center">
+                <span style="font-size: 11px; color: #4A5361">최대 이탈 구간</span>
+                <span style="font-size: 18px; font-weight: 700">노출 → 클릭</span>
+                <span class="num" style="font-size: 11px; color: #C62F35; background: #FDE7E8; border-radius: 3px; padding: 0 8px">이탈률 % {{dropRate}}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. 매출 높은 매체 TOP3 -->
+        <section aria-labelledby="s5" style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px">
+              <h2 id="s5" style="margin: 0; font-size: 16px; font-weight: 700">매출 높은 매체 TOP3</h2>
+              <span style="font-size: 12px; color: #5F6878">{{periodNote}}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A93A3" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+            </div>
+            <a class="morebtn" href="#">세부 캠페인 장부</a>
+          </div>
+          <div style="background: #F5F6F8; border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+            <sc-for list="{{mediaByRev}}" as="m" hint-placeholder-count="3">
+              <div class="toprow" style="{{m.rowStyle}}">
+                <span class="num" style="width: 14px; font-size: 12px">{{m.rank}}</span>
+                <span style="display: flex; align-items: center; gap: 6px; flex: 1 1 160px; font-size: 13px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 3px; background: {{m.color}}; color: #FFFFFF; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{m.initial}}</span>{{m.name}}</span>
+                <span style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 20px">
+                  <span class="metric num">전환 수 <span>/ {{m.convTxt}}</span></span>
+                  <span class="metric num">전환 매출 <span>/ {{m.revTxt}}</span></span>
+                  <span class="metric num">ROAS <span>/ {{m.roasTxt}}</span></span>
+                  <span class="metric num">전체 매출 대비 비중 <span>/ {{m.revShare}}%</span></span>
+                </span>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+
+        <!-- 5. 오늘 처리할 작업 -->
+        <section aria-labelledby="s6" style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px">
+              <h2 id="s6" style="margin: 0; font-size: 16px; font-weight: 700">오늘 처리할 작업</h2>
+              <span style="font-size: 12px; color: #5F6878">2026/11/26 분석 기준</span>
+            </div>
+            <a class="morebtn" href="#">비효율 키워드 제어</a>
+          </div>
+          <div style="background: #F5F6F8; border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+            <sc-for list="{{todos}}" as="t" hint-placeholder-count="4">
+              <a class="toprow" href="#">
+                <span class="num" style="width: 14px; font-size: 12px">{{t.rank}}</span>
+                <span style="flex: 1 1 220px; font-size: 13px; font-weight: 700">{{t.title}} <span style="font-weight: 400; color: #5F6878; font-size: 12px">· {{t.desc}}</span></span>
+                <span class="metric num">대상 <span>/ {{t.count}}</span></span>
+                <span style="font-size: 12px; font-weight: 700; color: {{accent}}; white-space: nowrap">{{t.where}} ›</span>
+              </a>
+            </sc-for>
+          </div>
+        </section>
+
+        <!-- 6. 자주 묻는 질문 -->
+        <section aria-labelledby="s7" style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 8px; padding: 20px; display: flex; flex-direction: column">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid #E3E6EB">
+            <h2 id="s7" style="margin: 0; font-size: 16px; font-weight: 700">자주 묻는 질문</h2>
+            <a href="#" style="font-size: 12px; font-weight: 700; text-decoration: none">FAQ 더보기 ↗</a>
+          </div>
+          <sc-for list="{{faqs}}" as="q" hint-placeholder-count="3">
+            <div style="border-bottom: 1px solid #F0F1F4">
+              <button type="button" aria-expanded="{{q.expanded}}" onClick="{{q.toggle}}" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 46px; padding: 0 4px; background: transparent; border: 0; font: inherit; font-size: 13px; color: #1F2633; text-align: left; cursor: pointer">
+                <span>Q. {{q.q}}</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B7380" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="{{q.chev}}"><path d="M6 9l6 6 6-6"></path></svg>
+              </button>
+              <sc-if value="{{q.open}}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0 4px 12px; padding: 10px 12px; background: #F5F6F8; border-radius: 4px; font-size: 12px; color: #3A4250">{{q.a}}</p>
+              </sc-if>
+            </div>
+          </sc-for>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#3A6FE2","options":["#3A6FE2","#0F766E","#1F2633","#6D3FC0"]},"showDelta":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":2480}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { channel: 'all', faq: -1 };
+  }
+  fmt(n) { return Math.round(n).toLocaleString('ko-KR'); }
+  smooth(pts) {
+    let d = `M${pts[0][0]},${pts[0][1]}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+      const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+      d += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+    }
+    return d;
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#3A6FE2';
+    const showDelta = this.props.showDelta ?? true;
+    const { channel, faq } = this.state;
+
+    // ── 예시 데이터: 최근 7일 (2026/11/19 – 11/25) ──
+    const dates = ['11-19', '11-20', '11-21', '11-22', '11-23', '11-24', '11-25'];
+    const rev = [17214300, 16408900, 15127600, 11806200, 10932500, 16893700, 17516800];
+    const conv = [1290, 1236, 1140, 905, 832, 1270, 1323];
+    const totalRev = rev.reduce((a, b) => a + b, 0);
+    const totalConv = conv.reduce((a, b) => a + b, 0);
+    const totalCost = 12371495, imp = 893860, clk = 24000;
+
+    const kpis = [
+      { label: '총 광고비', value: this.fmt(totalCost), unit: '원', delta: '↑ 12.4%' },
+      { label: '전환 매출', value: this.fmt(totalRev), unit: '원', delta: '↑ 9.1%' },
+      { label: 'ROAS', value: (totalRev / totalCost * 100).toFixed(1), unit: '%', delta: '↑ 8.6%' },
+      { label: '전환수', value: this.fmt(totalConv), unit: '건', delta: '↑ 3.2%' }
+    ];
+
+    // Chart 1: bars + smooth line, dual axis
+    const X0 = 70, X1 = 930, Y0 = 40, Y1 = 220, H = Y1 - Y0;
+    const lMax = 20000000, rMax = 1400;
+    const slot = (X1 - X0) / 7;
+    const grid1 = [0, 1, 2, 3, 4].map((i) => {
+      const y = Y1 - H * i / 4;
+      return { y, ty: y + 4, l: this.fmt(lMax * i / 4), r: this.fmt(rMax * i / 4) };
+    });
+    const bars1 = rev.map((v, i) => {
+      const cx = X0 + slot * (i + 0.5);
+      const h = v / lMax * H;
+      return { x: (cx - 18).toFixed(1), y: (Y1 - h).toFixed(1), w: 36, h: h.toFixed(1), cx: cx.toFixed(1),
+        rot: `rotate(-45 ${cx.toFixed(1)} 248)`, label: dates[i],
+        tip: `${dates[i]} 전환 매출 ${this.fmt(v)}원 · 전환 ${this.fmt(conv[i])}건` };
+    });
+    const linePts = conv.map((v, i) => [X0 + slot * (i + 0.5), Y1 - v / rMax * H]);
+    const c1 = { grid: grid1, bars: bars1, path: this.smooth(linePts) };
+
+    // Media
+    const mediaRaw = [
+      { id: 'naver', name: '네이버 파워링크', initial: 'N', frac: 0.540, revFrac: 0.541, convFrac: 0.52, color: '#4BA3F2' },
+      { id: 'naver', name: '네이버 쇼핑검색', initial: 'N', frac: 0.338, revFrac: 0.382, convFrac: 0.39, color: '#F26D6D' },
+      { id: 'google', name: '구글 Ads', initial: 'G', frac: 0.122, revFrac: 0.077, convFrac: 0.09, color: '#8C7AE6' }
+    ];
+    const r1 = 60, r2 = 76, C1 = 2 * Math.PI * r1, C2 = 2 * Math.PI * r2;
+    let acc = 0;
+    const media = mediaRaw.map((m) => {
+      const dim = channel !== 'all' && channel !== m.id;
+      const cost = totalCost * m.frac, mrev = totalRev * m.revFrac;
+      const out = {
+        ...m,
+        dash: `${(m.frac * C1 - 2).toFixed(2)} ${C1.toFixed(2)}`, off: (-acc * C1).toFixed(2),
+        dashO: `${(m.frac * C2 - 2).toFixed(2)} ${C2.toFixed(2)}`, offO: (-acc * C2).toFixed(2),
+        op: dim ? 0.2 : 1, opO: dim ? 0.1 : 0.5,
+        share: (m.frac * 100).toFixed(1), revShare: (m.revFrac * 100).toFixed(1),
+        cost, mrev, roas: mrev / cost * 100,
+        costTxt: this.fmt(cost) + '원', revTxt: this.fmt(mrev), roasTxt: (mrev / cost * 100).toFixed(0) + '%',
+        convTxt: this.fmt(totalConv * m.convFrac) + '건',
+        rowStyle: dim ? 'opacity: 0.4' : '',
+        mid: acc + m.frac / 2
+      };
+      acc += m.frac;
+      return out;
+    });
+    const topMedia = media[0];
+    // callout for the largest segment
+    const a = -Math.PI / 2 + topMedia.mid * 2 * Math.PI;
+    const cx = 150, cy = 115;
+    const p1 = [cx + (r2 + 4) * Math.cos(a), cy + (r2 + 4) * Math.sin(a)];
+    const p2 = [cx + (r2 + 18) * Math.cos(a), cy + (r2 + 18) * Math.sin(a)];
+    const right = Math.cos(a) >= 0;
+    const p3 = [p2[0] + (right ? 14 : -14), p2[1]];
+    const callout = {
+      pts: [p1, p2, p3].map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '),
+      tx: (p3[0] + (right ? 4 : -4)).toFixed(1), ty: (p3[1] - 2).toFixed(1), ty2: (p3[1] + 12).toFixed(1),
+      anchor: right ? 'start' : 'end', name: topMedia.name, pct: topMedia.share + '%'
+    };
+    const byRev = media.slice().sort((x, y) => y.mrev - x.mrev);
+    const byRoas = media.slice().sort((x, y) => y.roas - x.roas);
+    const bests = [
+      { label: '광고비 가장 많은 매체', name: media[0].name, value: `광고비 ${media[0].costTxt}` },
+      { label: '전환 매출 가장 높은 매체', name: byRev[0].name, value: `매출액 ${byRev[0].revTxt}` },
+      { label: 'ROAS 가장 높은 매체', name: byRoas[0].name, value: `ROAS ${byRoas[0].roasTxt}` }
+    ];
+    const mediaByRev = byRev.map((m, i) => ({ ...m, rank: i + 1 }));
+
+    const kwLists = [
+      { title: '클릭 많은 키워드 TOP3', rows: [
+        { rank: 1, kw: '퍼시스의자', value: '1,124회' },
+        { rank: 2, kw: '퍼시스', value: '913회' },
+        { rank: 3, kw: '퍼시스책상', value: '502회' } ] },
+      { title: '광고비 많은 키워드 TOP3', rows: [
+        { rank: 1, kw: '퍼시스회의용의자', value: '558,200' },
+        { rank: 2, kw: '퍼시스의자', value: '478,900' },
+        { rank: 3, kw: '퍼시스스토어', value: '272,800' } ] }
+    ];
+
+    // Chart 2: funnel % bars
+    const steps = [
+      { label: '노출', v: imp }, { label: '클릭', v: clk }, { label: '전환', v: totalConv }
+    ];
+    const FX0 = 60, FX1 = 680, FY0 = 30, FY1 = 210, FH = FY1 - FY0;
+    const fslot = (FX1 - FX0) / steps.length;
+    const grid2 = [0, 1, 2, 3, 4].map((i) => {
+      const y = FY1 - FH * i / 4;
+      return { y, ty: y + 4, l: `${25 * i}%` };
+    });
+    const bars2 = steps.map((s, i) => {
+      const pct = s.v / imp * 100;
+      const h = Math.max(pct / 100 * FH, 1.5);
+      const cxx = FX0 + fslot * (i + 0.5);
+      return { x: (cxx - 30).toFixed(1), y: (FY1 - h).toFixed(1), w: 60, h: h.toFixed(1), cx: cxx.toFixed(1),
+        vy: (FY1 - h - 6).toFixed(1), pct: pct >= 10 ? pct.toFixed(0) + '%' : pct.toFixed(2) + '%',
+        rot: `rotate(-30 ${cxx.toFixed(1)} 238)`, label: s.label,
+        tip: `${s.label} ${this.fmt(s.v)} (노출 대비 ${pct.toFixed(2)}%)` };
+    });
+    const c2 = { grid: grid2, bars: bars2,
+      aria: `노출 대비 단계별 도달률: 노출 100%, 클릭 ${(clk / imp * 100).toFixed(2)}%, 전환 ${(totalConv / imp * 100).toFixed(2)}%` };
+    const funnelTiles = [
+      { label: '클릭률 (CTR)', value: (clk / imp * 100).toFixed(2), unit: '%', delta: '↑ 0.1%' },
+      { label: '전환율 (CVR)', value: (totalConv / clk * 100).toFixed(2), unit: '%', delta: '↑ 0.8%' }
+    ];
+    const dropRate = ((1 - clk / imp) * 100).toFixed(1);
+
+    const todos = [
+      { count: '57건', title: '품절·단종 상품 키워드 제외', desc: '같은 계열 판매 중 99건은 보류', where: '비효율 키워드 제어' },
+      { count: '346건', title: '쇼핑 소재 입찰가 조정', desc: '예상 절감 최대 298,190원', where: '쇼핑 효율' },
+      { count: '144건', title: '상품 페이지 점검', desc: '광고 중 품절 127건, 단종·삭제 17건', where: '쇼핑 효율' },
+      { count: '[N]건', title: '파워링크 순위 이탈 키워드', desc: '목표 순위 이탈 핵심 키워드', where: '입찰 모니터링' }
+    ].map((x, i) => ({ ...x, rank: i + 1 }));
+
+    const faqs = [
+      { q: '데이터는 실시간으로 반영되나요?', a: '네이버 검색광고·카페24 애널리틱스는 매일 오전 6시, 구글 Ads 스크립트는 오전 5시 30분에 수집됩니다. 당일 데이터는 다음 날 반영됩니다.' },
+      { q: '전환 매출과 카페24 매출이 다른 이유는 무엇인가요?', a: '광고 매체의 전환 매출은 광고 클릭 후 기여 기간 내 발생한 구매만 집계합니다. 카페24 매출은 광고 외 유입을 포함한 전체 주문 기준입니다.' }
+    ].map((x, i) => ({ ...x, open: faq === i, expanded: String(faq === i),
+      chev: faq === i ? 'transform: rotate(180deg)' : '',
+      toggle: () => this.setState({ faq: faq === i ? -1 : i }) }));
+
+    return {
+      accent, showDelta, kpis, c1, c2, media, topMedia, callout, bests, mediaByRev, kwLists,
+      funnelTiles, dropRate, todos, faqs,
+      pickChannel: (e) => this.setState({ channel: e.target.value }),
+      periodNote: '2026/11/19 - 2026/11/25 (7일간), 비교기간은 이전 7일',
+      periodShort: '2026/11/19 - 2026/11/25 (7일간)'
+    };
+  }
+}
+</script>
+</body>
+</html>

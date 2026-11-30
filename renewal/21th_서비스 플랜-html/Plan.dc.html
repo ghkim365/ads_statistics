@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>AD MONITOR 서비스 플랜</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F4F6}
+a{color:#2F6FE4}a:hover{color:#1F55C0}
+.shell{display:flex;flex-wrap:wrap;align-items:stretch;min-height:100%}
+.side{flex:0 0 236px;display:flex;box-sizing:border-box}
+.content{flex:999 1 560px;min-width:0;box-sizing:border-box}
+.t4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.detail{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+.rail a{display:flex;align-items:center;justify-content:center;width:44px;height:40px;color:#8F99AB}
+.rail a:hover{color:#FFFFFF}
+.menu a{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:36px;padding:0 12px;border-radius:4px;color:#D3D8E1;text-decoration:none;font-size:13px}
+.menu a:hover{background:#38425A;color:#FFFFFF}
+.menu a.sub{padding-left:22px}
+.morebtn{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:1px solid #D3D7DE;border-radius:4px;background:#FFFFFF;color:#1F2633;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
+.seg{border:0;min-height:32px;padding:0 10px;border-radius:3px;font:inherit;font-size:12px;cursor:pointer;background:transparent;color:#1F2633;white-space:nowrap}
+.tile{background:#F5F6F8;border-radius:6px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 16px;background:#FFFFFF;border:1px solid #E3E6EB;border-radius:6px}
+.metric{font-size:12px;font-weight:700;white-space:nowrap}
+.metric span{font-weight:400;color:#5F6878}
+.chip{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:4px;color:#FFFFFF;font-size:10px;font-weight:700}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;min-width:440px}.tbl th{background:#F5F6F8;font-weight:500;padding:9px 10px;border-bottom:1px solid #E3E6EB;text-align:right;white-space:nowrap}.tbl td{padding:10px;border-bottom:1px solid #EEF0F3;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.tbl th.l,.tbl td.l{text-align:left}
+.num{font-variant-numeric:tabular-nums}
+@media (max-width:1100px){.detail,.two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){.side{flex-basis:100%}.rail{display:none}.menu .grp{display:none}.menuitems{display:flex;flex-wrap:wrap;gap:2px}.t4{grid-template-columns:repeat(2,minmax(0,1fr))}.t3{grid-template-columns:minmax(0,1fr)}}
+</style>
+</helmet>
+<div class="shell" style="font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #1F2633; background: #F3F4F6; font-size: 13px; line-height: 1.5">
+
+  <!-- ───────── Sidebar ───────── -->
+  <nav class="side" aria-label="AD MONITOR 메뉴" style="background: #283143">
+    <div class="rail" style="width: 44px; flex: 0 0 44px; background: #222A3A; display: flex; flex-direction: column; align-items: center; padding-top: 104px; gap: 2px">
+      <a href="#" aria-label="홈"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></a>
+      <a href="#" aria-label="광고 애널리틱스" style="color: #FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg></a>
+      <a href="#" aria-label="키워드"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></a>
+      <a href="#" aria-label="쇼핑"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14l-1.5 13h-11z"></path><path d="M9 7a3 3 0 0 1 6 0"></path></svg></a>
+      <a href="#" aria-label="입찰"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></svg></a>
+      <a href="#" aria-label="캠페인 장부"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg></a>
+      <a href="Plan.dc.html" aria-label="설정"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></a>
+    </div>
+    <div class="menu" style="flex: 1; min-width: 0; padding: 14px 10px 24px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 2px 4px">
+        <span style="font-size: 17px; font-weight: 700; color: #FFFFFF; letter-spacing: 0.3px">AD MONITOR</span>
+        <span aria-hidden="true" style="color: #8F99AB; font-size: 14px">«</span>
+      </div>
+      <button type="button" style="min-height: 38px; border: 0; border-radius: 6px; background: {{accent}}; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">데이터 새로고침</button>
+      <div class="menuitems" style="display: flex; flex-direction: column; gap: 1px">
+        <div class="grp" style="display: flex; align-items: center; gap: 6px; padding: 6px 8px 8px; font-size: 13px; font-weight: 700; color: #FFFFFF"><span aria-hidden="true">‹</span>광고 애널리틱스</div>
+        <a href="Main.dc.html">대시보드</a>
+        <a href="Realtime.dc.html">리포트<span aria-hidden="true" style="color: #8F99AB">⌄</span></a>
+        <a href="Custom.dc.html">맞춤 분석<span style="font-size: 9px; font-weight: 700; color: #FFFFFF; background: #E5484D; border-radius: 8px; padding: 0 6px">NEW</span></a>
+        <a href="Path.dc.html">광고 채널 분석<span aria-hidden="true" style="color: #8F99AB">⌃</span></a>
+        <a class="sub" href="Path.dc.html">채널 경로 분석</a>
+        <a class="sub" href="Attribution.dc.html">기여 모델 분석</a>
+        <a class="sub" href="Utm.dc.html">UTM 분석</a>
+        <a href="Funnel.dc.html">구매 퍼널 분석</a>
+        <a href="Sales.dc.html">매출 분석</a>
+        <a href="Traffic.dc.html">유입 분석</a>
+        <a href="Visitors.dc.html">고객 분석</a>
+        <a href="Products.dc.html">상품 분석</a>
+        <a href="Flow.dc.html">사이트 분석</a>
+        <a href="#" style="color: #FFFFFF; font-weight: 700">설정<span aria-hidden="true" style="color: #8F99AB">⌃</span></a>
+        <a class="sub" href="#" aria-current="page" style="background: {{accent}}; color: #FFFFFF; font-weight: 700">서비스 플랜</a>
+        <a class="sub" href="Utm.dc.html">UTM 매니저</a>
+        <a class="sub" href="#">제외 IP 관리</a>
+        <a href="#">성과 분석<span aria-hidden="true" style="color: #8F99AB">⌄</span></a>
+        <a href="#">쇼핑 효율<span style="font-size: 10px; font-weight: 700; color: #FFFFFF; background: #E5484D; border-radius: 8px; padding: 0 6px">346</span></a>
+        <a href="#">파워링크 입찰 모니터링</a>
+        <a href="#">파워링크 키워드 정제</a>
+        <a href="#">키워드 트렌드</a>
+        <a href="#">골든타임 · 기여 모델</a>
+        <a href="#">비효율 키워드 제어<span style="font-size: 10px; font-weight: 700; color: #FFFFFF; background: #E5484D; border-radius: 8px; padding: 0 6px">57</span></a>
+        <a href="#">세부 캠페인 장부</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ───────── Content ───────── -->
+  <div class="content" style="display: flex; flex-direction: column">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 24px; background: #FFFFFF; border-bottom: 1px solid #E3E6EB">
+      <label style="display: flex; align-items: center; font-size: 13px">
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">계정 선택</span>
+        <select style="min-height: 34px; min-width: 150px; padding: 0 10px; border: 1px solid #D3D7DE; border-radius: 4px; background: #FFFFFF; font: inherit; font-size: 13px; color: #1F2633">
+          <option>퍼시스 광고 계정</option>
+        </select>
+      </label>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <label style="display: flex; align-items: center; gap: 6px; min-height: 34px; width: 220px; padding: 0 10px; border: 1px solid #D3D7DE; border-radius: 4px; color: #6B7380">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+          <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">통합검색</span>
+          <input type="search" placeholder="키워드·캠페인 통합검색" style="border: 0; flex: 1; min-width: 0; font: inherit; font-size: 12px; color: #1F2633; background: transparent">
+        </label>
+        <button type="button" style="min-height: 34px; padding: 0 14px; border: 1px solid {{accent}}; border-radius: 17px; background: #FFFFFF; color: {{accent}}; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer">보고서 내보내기</button>
+      </div>
+    </header>
+
+    <main style="padding: 20px 24px 48px">
+      <div style="max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+          <h1 style="margin: 0; font-size: 22px; font-weight: 700">서비스 플랜</h1>
+          <span style="margin-left: auto; font-size: 11px; color: #5F6878">플랜 구성·기능 단계는 예시(제안안)입니다</span>
+        </div>
+
+        <section style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 10px; overflow: hidden">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; padding: 18px 16px; border-bottom: 1px solid #EEF0F3; background: #F7F9FC">
+            <span aria-hidden="true" style="font-size: 20px">💸</span>
+            <span style="font-size: 15px">광고비를 아끼는 현명한 선택, AD MONITOR</span>
+            <a href="Main.dc.html" style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 4px; background: {{accent}}; color: #FFFFFF; font-weight: 700; text-decoration: none">대시보드 바로가기 →</a>
+          </div>
+
+          <div style="display: grid; grid-template-columns: minmax(180px, 2fr) repeat(3, minmax(90px, 1fr)); align-items: end; gap: 8px; padding: 20px 32px 12px; border-bottom: 1px solid #EEF0F3">
+            <span style="font-size: 12px; color: #6B7380">기능</span>
+            <sc-for list="{{plans}}" as="p" hint-placeholder-count="3">
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border-radius: 8px; {{p.box}}">
+                <span style="font-size: 15px; font-weight: 700">{{p.name}}</span>
+                <span style="font-size: 11px; color: #6B7380">{{p.desc}}</span>
+                <span style="font-size: 11px; font-weight: 700; color: {{p.tagColor}}">{{p.tag}}</span>
+              </div>
+            </sc-for>
+          </div>
+
+          <div style="padding: 4px 32px 20px">
+            <sc-for list="{{groups}}" as="g" hint-placeholder-count="6">
+              <div style="border-bottom: 1px solid #EEF0F3">
+                <button type="button" onClick="{{g.toggle}}" aria-expanded="{{g.expanded}}" style="width: 100%; min-height: 64px; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer">
+                  <span style="font-size: 19px; font-weight: 700; color: #1F2633">{{g.name}}</span>
+                  <sc-if value="{{g.soon}}" hint-placeholder-val="{{ false }}">
+                    <span style="padding: 1px 6px; border: 1px solid #D3D7DE; border-radius: 4px; font-size: 11px; color: #4A5361">출시 예정</span>
+                  </sc-if>
+                  <span aria-hidden="true" style="margin-left: auto; color: #6B7380; font-size: 14px">{{g.chev}}</span>
+                </button>
+                <sc-if value="{{g.open}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-direction: column; padding-bottom: 12px">
+                    <sc-for list="{{g.rows}}" as="r" hint-placeholder-count="3">
+                      <div style="display: grid; grid-template-columns: minmax(180px, 2fr) repeat(3, minmax(90px, 1fr)); align-items: center; gap: 8px; min-height: 52px">
+                        <span style="font-size: 14px"><a href="{{r.href}}" style="color: #1F2633; text-decoration: none">{{r.name}}</a> <span style="font-size: 11px; color: #6B7380">{{r.note}}</span></span>
+                        <sc-for list="{{r.marks}}" as="m" hint-placeholder-count="3">
+                          <span style="display: flex; justify-content: center">
+                            <svg width="24" height="24" viewBox="0 0 24 24" role="img" aria-label="{{m.label}}"><circle cx="12" cy="12" r="10" fill="none" stroke="{{m.color}}" stroke-width="1.6"></circle><path d="M7.5 12.2l3 3 6-6.2" fill="none" stroke="{{m.color}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                          </span>
+                        </sc-for>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 10px">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; border-bottom: 1px solid #EEF0F3">
+            <h2 style="margin: 0; font-size: 18px; font-weight: 700">자주 묻는 질문</h2>
+            <a href="#" style="color: {{accent}}; font-weight: 700; font-size: 14px; text-decoration: none">FAQ 더보기 ↗</a>
+          </div>
+          <sc-for list="{{faqs}}" as="f" hint-placeholder-count="4">
+            <div style="border-bottom: 1px solid #EEF0F3">
+              <button type="button" onClick="{{f.toggle}}" aria-expanded="{{f.expanded}}" style="width: 100%; min-height: 56px; display: flex; align-items: center; gap: 8px; padding: 0 24px; border: 0; background: transparent; font: inherit; font-size: 14px; text-align: left; cursor: pointer">
+                <span>Q. {{f.q}}</span>
+                <span aria-hidden="true" style="margin-left: auto; color: #6B7380">{{f.chev}}</span>
+              </button>
+              <sc-if value="{{f.open}}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0; padding: 0 24px 16px 44px; font-size: 13px; line-height: 1.6; color: #4A5361">{{f.a}}</p>
+              </sc-if>
+            </div>
+          </sc-for>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#3A6FE2","options":["#3A6FE2","#0F766E","#1F2633","#6D3FC0"]},"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { openGroups: [1], openFaq: -1 };
+  }
+  fmt(n) { return Math.round(n).toLocaleString('ko-KR'); }
+  man(n) { return n >= 10000 ? this.fmt(n / 10000) + '만' : this.fmt(n); }
+  combo(labels, bars, line, bMax, lMax, barName, lineName, unitL, unitR) {
+    const X0 = 56, X1 = 470, Y0 = 14, Y1 = 180, slot = (X1 - X0) / labels.length, bw = Math.min(34, slot * 0.5);
+    const grid = [];
+    [0, 1, 2, 3].forEach((i) => { const y = Y1 - (Y1 - Y0) * i / 3;
+      grid.push({ x1: X0, x2: X1, y1: y, y2: y, tx: X0 - 6, ty: y + 4, anchor: 'end', l: this.man(bMax * i / 3) });
+      grid.push({ x1: X1, x2: X1, y1: y, y2: y, tx: X1 + 6, ty: y + 4, anchor: 'start', l: unitR === '%' ? (lMax * i / 3).toFixed(1) : this.man(lMax * i / 3) }); });
+    const rects = bars.map((v, i) => { const cx = X0 + slot * (i + 0.5), h = v / bMax * (Y1 - Y0);
+      return { x: (cx - bw / 2).toFixed(1), y: (Y1 - h).toFixed(1), w: bw.toFixed(1), h: h.toFixed(1), color: '#8EC3F7', tip: `${labels[i]} ${barName} ${this.fmt(v)}${unitL}` }; });
+    const lbl = labels.map((l, i) => { const cx = X0 + slot * (i + 0.5); return { x: cx.toFixed(1), y: 200, anchor: 'end', rot: `rotate(-35 ${cx.toFixed(1)} 200)`, l }; });
+    const pts = line.map((v, i) => `${(X0 + slot * (i + 0.5)).toFixed(1)},${(Y1 - v / lMax * (Y1 - Y0)).toFixed(1)}`).join(' ');
+    return { grid, rects, labels: lbl, line: pts, arcs: [], hasCenter: false, legend: [{ name: barName, color: '#8EC3F7' }, { name: lineName, color: '#E07ACF' }] };
+  }
+  hbar(items, max, unit, color) {
+    const X0 = 110, X1 = 490, n = items.length, rowH = Math.min(36, 190 / n);
+    const grid = [0, 0.5, 1].map((f) => { const x = X0 + (X1 - X0) * f; return { x1: x, x2: x, y1: 6, y2: 196, tx: x, ty: 214, anchor: 'middle', l: this.man(max * f) }; });
+    const rects = items.map((it, i) => ({ x: X0, y: (10 + i * rowH).toFixed(1), w: (it[1] / max * (X1 - X0)).toFixed(1), h: (rowH * 0.5).toFixed(1), color, tip: `${it[0]} ${this.fmt(it[1])}${unit}` }));
+    const labels = items.map((it, i) => ({ x: X0 - 8, y: (10 + i * rowH + rowH * 0.38).toFixed(1), anchor: 'end', rot: '', l: it[0] }));
+    return { grid, rects, labels, line: '', arcs: [], hasCenter: false, legend: [] };
+  }
+  vbar(items, max, unit) {
+    const X0 = 56, X1 = 500, Y0 = 14, Y1 = 186, slot = (X1 - X0) / items.length;
+    const grid = [0, 1, 2, 3].map((i) => { const y = Y1 - (Y1 - Y0) * i / 3; return { x1: X0, x2: X1, y1: y, y2: y, tx: X0 - 6, ty: y + 4, anchor: 'end', l: this.man(max * i / 3) }; });
+    const rects = items.map((it, i) => { const cx = X0 + slot * (i + 0.5), h = it[1] / max * (Y1 - Y0);
+      return { x: (cx - 16).toFixed(1), y: (Y1 - h).toFixed(1), w: 32, h: h.toFixed(1), color: '#5AA2F5', tip: `${it[0]} ${this.fmt(it[1])}${unit}` }; });
+    const labels = items.map((it, i) => ({ x: (X0 + slot * (i + 0.5)).toFixed(1), y: 204, anchor: 'middle', rot: '', l: it[0] }));
+    return { grid, rects, labels, line: '', arcs: [], hasCenter: false, legend: [] };
+  }
+  donut(items, center) {
+    const C = 2 * Math.PI * 78, tot = items.reduce((a, b) => a + b[1], 0);
+    let acc = 0;
+    const colors = ['#4BA3F2', '#E07ACF', '#7C6FE6', '#F08A4B'];
+    const arcs = items.map((it, i) => { const f = it[1] / tot, o = { color: colors[i], dash: `${Math.max(f * C - 2, 0.5).toFixed(2)} ${C.toFixed(2)}`, off: (-acc * C).toFixed(2) }; acc += f; return o; });
+    return { grid: [], rects: [], labels: [], line: '', arcs, hasCenter: true, center,
+      legend: items.map((it, i) => ({ name: `${it[0]} ${(it[1] / tot * 100).toFixed(1)}%`, color: colors[i] })) };
+  }
+  smooth(pts) {
+    if (pts.length < 2) return '';
+    let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+    }
+    return d;
+  }
+  combo2(labels, bars, lines, bMax, lMax, barName, unitL, unitR) {
+    // 막대 + 곡선 최대 2개, 이중 축 (카페24 방문자 분석 차트 형태)
+    const X0 = 56, X1 = 470, Y0 = 14, Y1 = 180, slot = (X1 - X0) / labels.length, bw = Math.min(26, slot * 0.38);
+    const grid = [];
+    [0, 1, 2, 3, 4].forEach((i) => { const y = Y1 - (Y1 - Y0) * i / 4;
+      grid.push({ x1: X0, x2: X1, y1: y, y2: y, tx: X0 - 6, ty: y + 4, anchor: 'end', l: this.fmt(bMax * i / 4) });
+      grid.push({ x1: X1, x2: X1, y1: y, y2: y, tx: X1 + 6, ty: y + 4, anchor: 'start', l: this.fmt(lMax * i / 4) }); });
+    const rects = bars.map((v, i) => { const cx = X0 + slot * (i + 0.5), h = v / bMax * (Y1 - Y0);
+      return { x: (cx - bw / 2).toFixed(1), y: (Y1 - h).toFixed(1), w: bw.toFixed(1), h: h.toFixed(1), color: '#4F9BF7', tip: `${labels[i]} ${barName} ${this.fmt(v)}${unitL}` }; });
+    const lbl = labels.map((l, i) => { const cx = X0 + slot * (i + 0.5); return { x: cx.toFixed(1), y: 200, anchor: 'end', rot: `rotate(-35 ${cx.toFixed(1)} 200)`, l }; });
+    const path = (vals) => this.smooth(vals.map((v, i) => [X0 + slot * (i + 0.5), Y1 - v / lMax * (Y1 - Y0)]));
+    const colors = ['#E05BC8', '#7A5AF0'];
+    return { grid, rects, labels: lbl, line: lines[0] ? path(lines[0][1]) : '', line2: lines[1] ? path(lines[1][1]) : '', arcs: [], hasCenter: false,
+      legend: [{ name: barName, color: '#4F9BF7' }].concat(lines.map((l, i) => ({ name: l[0], color: colors[i] }))) };
+  }
+  renderVals() {
+    const accent = this.props.accent ?? '#3A6FE2';
+    const { openGroups, openFaq } = this.state;
+    const plans = [
+      { name: '기본', desc: '조회·리포트', tag: '현재 이용 중', tagColor: accent, box: 'background: #EAF1FD; border: 1px solid ' + accent },
+      { name: '자동화', desc: '+ 입찰·키워드 제어', tag: '다음 단계', tagColor: '#4A5361', box: 'border: 1px solid #E3E6EB' },
+      { name: 'AI', desc: '+ AI 분석·추천', tag: '검토 중', tagColor: '#4A5361', box: 'border: 1px solid #E3E6EB' }
+    ];
+    // [그룹, 출시예정, [[기능, 링크, 메모, [기본, 자동화, AI]]]]
+    const G = [
+      ['대시보드 · 리포트', false, [['대시보드 홈', 'Main.dc.html', '', [1, 1, 1]], ['실시간 리포트', 'Realtime.dc.html', '', [1, 1, 1]], ['데일리 리포트', 'Daily.dc.html', '', [1, 1, 1]], ['AI 리포트', 'AiReport.dc.html', 'BETA', [0, 0, 1]], ['맞춤 분석', 'Custom.dc.html', '', [0, 1, 1]]]],
+      ['광고 채널 분석', false, [['채널 경로 분석', 'Path.dc.html', '', [1, 1, 1]], ['기여 모델 분석', 'Attribution.dc.html', '', [1, 1, 1]], ['UTM 분석', 'Utm.dc.html', '', [1, 1, 1]]]],
+      ['구매 퍼널 · 매출 · 유입', false, [['구매 퍼널 분석', 'Funnel.dc.html', '', [1, 1, 1]], ['매출 분석', 'Sales.dc.html', '', [1, 1, 1]], ['유입 분석', 'Traffic.dc.html', '', [1, 1, 1]]]],
+      ['고객 · 상품 · 사이트 분석', false, [['방문자 분석', 'Visitors.dc.html', '', [1, 1, 1]], ['구매자 분석', 'Buyers.dc.html', '', [0, 1, 1]], ['상품 분석', 'Products.dc.html', '', [1, 1, 1]], ['상품분류 분석', 'Categories.dc.html', '', [0, 1, 1]], ['이동 경로 분석', 'Flow.dc.html', '', [0, 1, 1]], ['체류 분석', 'Dwell.dc.html', '', [0, 1, 1]]]],
+      ['광고 자동화', false, [['품절 키워드 제외', '#', '제외 권장 57개', [0, 1, 1]], ['쇼핑 입찰 모니터링', '#', '346개 상품', [0, 1, 1]], ['비효율 키워드 제어', '#', '', [0, 1, 1]], ['파워링크 입찰 자동 조정', '#', '', [0, 0, 1]]]],
+      ['AI 어시스턴트', false, [['광고 성과 요약·질의응답', '#', '', [0, 0, 1]], ['예산 재배분 추천', '#', '', [0, 0, 1]]]],
+      ['커스텀 리포트', true, []]
+    ];
+    const markLabels = ['기본', '자동화', 'AI'];
+    const groups = G.map((g, i) => {
+      const open = openGroups.includes(i) && g[2].length > 0;
+      return { name: g[0], soon: g[1], open, expanded: String(open), chev: g[2].length ? (open ? '⌃' : '⌄') : '',
+        toggle: () => this.setState({ openGroups: openGroups.includes(i) ? openGroups.filter((x) => x !== i) : openGroups.concat(i) }),
+        rows: g[2].map((r) => ({ name: r[0], href: r[1], note: r[2],
+          marks: r[3].map((v, j) => ({ color: v ? accent : '#C9CED6', label: markLabels[j] + (v ? ' 포함' : ' 미포함') })) })) };
+    });
+    const F = [
+      ['AD MONITOR의 데이터는 언제 갱신되나요?', '네이버·구글 광고 데이터는 매일 새벽에 전일 실적까지 수집하고, 실시간 리포트는 광고 API 기준 15분 간격으로 갱신합니다. (예시 정책)'],
+      ['예시 데이터와 실데이터는 어떻게 구분하나요?', '각 페이지 제목 오른쪽에 어떤 수치가 실측값이고 어떤 수치가 예시인지 표시했습니다. 실데이터 연결 후에는 이 표시가 사라집니다.'],
+      ['품절 키워드 제외는 자동으로 적용되나요?', '현재는 제외 권장 키워드 목록(57개)만 보여 주고, 실제 제외는 담당자가 확인 후 적용합니다. 자동화 단계에서 승인 후 일괄 적용을 지원할 예정입니다.'],
+      ['UTM 매니저와 제외 IP 관리는 어디에 있나요?', '설정 메뉴 아래에 있습니다. 사내 IP를 제외하면 광고 클릭·전환 수치가 더 정확해집니다.']
+    ];
+    const faqs = F.map((f, i) => ({ q: f[0], a: f[1], open: openFaq === i, expanded: String(openFaq === i), chev: openFaq === i ? '⌃' : '⌄',
+      toggle: () => this.setState({ openFaq: openFaq === i ? -1 : i }) }));
+    return { accent, plans, groups, faqs };
+  }
+}
+</script>
+</body>
+</html>

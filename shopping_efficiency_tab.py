@@ -31,10 +31,10 @@ PRICE_BANDS = [(0, 100_000, "10만 미만"), (100_000, 300_000, "10만~30만"), 
 VERDICT_COLORS = {"확대 검토": "#16a34a", "유지·점검": "#2563eb", "견적 확인 필요": "#d97706",
                   "축소 검토": "#dc2626", "관찰": "#94a3b8", "노출·클릭 없음": "#cbd5e1"}
 
-# 견적형: 기업 고객이 견적서 요청 게시판·네이버 메일로 진행하는 상품. 네이버 '구매완료'에 잡히지 않으므로
-# 구매 0건만 보고 줄이지 않는다. 그룹 이름에 아래 말이 들어가면 기본으로 견적형 (화면에서 바꿀 수 있음).
-QUOTE_GROUP_KEYWORDS = ["데스크", "회의테이블", "프리미엄", "프리미어"]
-QUOTE_PRICE_DEFAULT = 1_000_000  # 이 가격 이상 상품도 견적형으로 본다
+# 견적형(수동 지정): 견적 판매 여부를 확인할 객관적 데이터(견적 게시판·메일 건수)가 아직 없으므로
+# 그룹 이름이나 가격으로 자동 분류하지 않는다. 기본값은 '지정 없음'이며, 사용자가 화면에서 직접 고른 그룹만
+# 구매 0건이어도 입찰가 하향을 보류한다.
+QUOTE_PRICE_DEFAULT = 0  # 0 = 가격 기준 사용 안 함
 
 
 def _num(x):
@@ -220,18 +220,19 @@ def render(get_sheets_service, theme):
             st.caption("점검을 새로 하려면 `python product_page_audit.py` (약 30분). "
                        "품절은 쇼핑몰 페이지에서 선택 가능한 옵션이 하나도 없는 상품입니다.")
 
-    # ── 견적형 설정 ──
+    # ── 견적형 설정 (선택, 기본 지정 없음) ──
     all_groups = sorted(df["광고그룹"].unique())
-    default_quote = [x for x in all_groups if any(kw in x for kw in QUOTE_GROUP_KEYWORDS)]
-    with st.container(border=True):
-        st.markdown("**견적형 상품 설정** · 기업 고객은 견적서 요청 게시판·네이버 메일로 진행해 네이버 '구매완료'에 잡히지 않습니다. "
-                    "견적형은 구매 0건이어도 줄이지 않고 '견적 확인 필요'로 표시합니다.")
+    with st.expander("견적형 그룹 직접 지정 (선택) · 기본값: 지정 없음"):
+        st.caption("견적(게시판·네이버 메일·견적 사이트)으로 판매되는 건은 네이버 '구매완료'에 잡히지 않지만, "
+                   "현재는 견적 건수 데이터가 없어 어떤 그룹이 견적형인지 객관적으로 나눌 수 없습니다. "
+                   "견적 실적이 확인된 그룹만 직접 고르면, 구매 0건이어도 입찰가 하향을 보류하고 '견적 확인 필요'로 표시합니다.")
         q1, q2 = st.columns([4, 1])
-        quote_groups = q1.multiselect("견적형 광고그룹", all_groups, default=default_quote, key="shop_quote_groups",
-                                      help="기본값: 그룹 이름에 " + ", ".join(QUOTE_GROUP_KEYWORDS) + "이(가) 들어간 그룹")
-        quote_price = q2.number_input("이 가격 이상 상품도 견적형(원)", 100_000, 50_000_000, QUOTE_PRICE_DEFAULT, 100_000,
-                                      key="shop_quote_price")
-    df["유형"] = ((df["광고그룹"].isin(quote_groups)) | (df["상품가격"] >= quote_price)).map({True: "견적형", False: "일반"})
+        quote_groups = q1.multiselect("견적형 광고그룹", all_groups, default=[], key="shop_quote_groups",
+                                      placeholder="지정 없음")
+        quote_price = q2.number_input("이 가격 이상 상품도 견적형(원, 0=사용 안 함)", 0, 50_000_000, QUOTE_PRICE_DEFAULT,
+                                      100_000, key="shop_quote_price")
+    by_price = (df["상품가격"] >= quote_price) if quote_price > 0 else pd.Series(False, index=df.index)
+    df["유형"] = (df["광고그룹"].isin(quote_groups) | by_price).map({True: "견적형", False: "일반"})
 
     # ── 광고그룹 집계 ──
     g = df.groupby("광고그룹", as_index=False)[["노출수", "클릭수", "광고비", "구매완료수", "구매매출"]].sum()
@@ -244,13 +245,14 @@ def render(get_sheets_service, theme):
     g = g.sort_values("광고비", ascending=False)
 
     zero = g[(g["구매완료수"] == 0) & (g["광고비"] > 0)]
-    zg, zq = zero[zero["유형"] == "일반"], zero[zero["유형"] == "견적형"]
-    st.markdown(
-        f"**구매 0건 광고그룹 {len(zero)}개가 광고비의 {zero['광고비'].sum() / max(cost, 1):.1%}"
-        f"({zero['광고비'].sum():,.0f}원)를 썼습니다.** 그중 일반 그룹 {len(zg)}개가 "
-        f"{zg['광고비'].sum() / max(cost, 1):.1%}({zg['광고비'].sum():,.0f}원), 견적형 그룹 {len(zq)}개가 "
-        f"{zq['광고비'].sum() / max(cost, 1):.1%}({zq['광고비'].sum():,.0f}원)입니다. "
-        f"견적형은 견적 게시판·메일 문의 건수로 따로 판단해야 합니다.")
+    msg = (f"**구매 0건 광고그룹 {len(zero)}개가 광고비의 {zero['광고비'].sum() / max(cost, 1):.1%}"
+           f"({zero['광고비'].sum():,.0f}원)를 썼습니다.** 견적으로 판매된 건은 구매 지표에 잡히지 않으므로, "
+           "그룹별로 입찰가 조정 전에 견적 문의 여부를 함께 확인하세요.")
+    zq = zero[zero["유형"] == "견적형"]
+    if len(zq):
+        msg += (f" (직접 지정한 견적형 그룹 {len(zq)}개: {zq['광고비'].sum() / max(cost, 1):.1%}, "
+                f"{zq['광고비'].sum():,.0f}원)")
+    st.markdown(msg)
 
     c1, c2 = st.columns([3, 2])
     with c1:
@@ -303,7 +305,7 @@ def render(get_sheets_service, theme):
 
     # ── 광고그룹 표 ──
     _card("광고그룹 효율표", f"광고비 큰 순 · 확대 검토 = 구매 있고 ROAS {ROAS_EXPAND:,}% 이상, "
-          f"축소 검토 = 일반 그룹이 구매 0건이고 광고비 {COST_REVIEW:,}원 이상, 견적 확인 필요 = 견적형 그룹이 구매 0건",
+          f"축소 검토 = 구매 0건이고 광고비 {COST_REVIEW:,}원 이상, 견적 확인 필요 = 직접 지정한 견적형 그룹이 구매 0건",
           card_bg, card_border)
     fv1, fv2 = st.columns([3, 1])
     verdict_pick = fv1.multiselect("판정 필터", list(VERDICT_COLORS), default=[], key="shop_verdict_filter",
@@ -326,8 +328,8 @@ def render(get_sheets_service, theme):
 
     # ── 입찰가 조정안 ──
     st.write("")
-    _card("입찰가 조정안 (제안, 미적용)", "구매가 나는 소재는 유지하고, 일반 상품 중 구매 없이 클릭 비용만 쓰는 소재의 입찰가를 낮춥니다. "
-          "견적형 소재는 하향하지 않고 보류합니다. 아래 기준을 바꾸면 바로 다시 계산됩니다.", card_bg, card_border)
+    _card("입찰가 조정안 (제안, 미적용)", "구매가 나는 소재는 유지하고, 구매 없이 클릭 비용만 쓰는 소재의 입찰가를 낮춥니다. "
+          "직접 지정한 견적형 소재는 하향을 보류합니다. 아래 기준을 바꾸면 바로 다시 계산됩니다.", card_bg, card_border)
     p = st.columns(5)
     clk_high = p[0].number_input("강한 하향 기준 클릭수", 5, 200, 20, 1, key="shop_clk_high")
     cut_high = p[1].slider("강한 하향률", 0.0, 0.7, 0.30, 0.05, key="shop_cut_high", format="%.2f")
@@ -384,8 +386,8 @@ def render(get_sheets_service, theme):
 - **광고그룹 판정**: 구매가 있고 ROAS {ROAS_EXPAND:,}% 이상이면 '확대 검토', 구매가 있으나 그보다 낮으면 '유지·점검',
   구매 0건이고 광고비 {COST_REVIEW:,}원 이상이면 '축소 검토', 그보다 적으면 '관찰'.
 - **제안 입찰가**: max(최저 입찰가, min(현재 입찰가, 실제 CPC) × (1 − 하향률)), 10원 단위. 입찰가를 올리는 제안은 하지 않습니다.
-- **견적형**: 기업 고객이 견적서 요청 게시판(board_no=1002)·네이버 메일로 진행하는 상품. 네이버 '구매완료'에 잡히지 않아
-  구매 0건만으로 판단하지 않습니다. '견적형 상품 설정'에서 고른 광고그룹과 기준 가격 이상 상품이 해당합니다.
+- **견적형(직접 지정)**: 견적서 요청 게시판(board_no=1002)·네이버 메일 등 견적으로 판매되는 건은 네이버 '구매완료'에 잡히지 않습니다.
+  견적 건수 데이터가 아직 없어 자동으로 나누지 않으며, '견적형 그룹 직접 지정'에서 고른 그룹(및 기준 가격 이상 상품)만 해당합니다.
 - **조정 순서**: 중지·연동 오류 소재는 제외 → 구매가 난 소재는 유지 → 견적형이고 구매 0건이면 하향 보류
   → 클릭 수 기준에 따라 강한/약한 하향 → 나머지는 클릭이 적어 판단 보류(유지).
 - **표본 주의**: 구매 건수가 적으면 소재 하나하나보다 광고그룹·가격대 단위로 판단하는 것이 안전합니다.

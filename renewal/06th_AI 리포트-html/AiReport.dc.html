@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>AD MONITOR AI 리포트</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F4F6}
+a{color:#2F6FE4}a:hover{color:#1F55C0}
+.shell{display:flex;flex-wrap:wrap;align-items:stretch;min-height:100%}
+.side{flex:0 0 236px;display:flex;box-sizing:border-box}
+.content{flex:999 1 560px;min-width:0;box-sizing:border-box}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0.92fr)}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rail a{display:flex;align-items:center;justify-content:center;width:44px;height:40px;color:#8F99AB}
+.rail a:hover{color:#FFFFFF}
+.menu a{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:36px;padding:0 12px;border-radius:4px;color:#D3D8E1;text-decoration:none;font-size:13px}
+.menu a:hover{background:#38425A;color:#FFFFFF}
+.menu a.sub{padding-left:22px}
+.tab{display:inline-flex;align-items:center;min-height:48px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:transparent;font:inherit;font-size:17px;font-weight:700;color:#4A5361;cursor:pointer}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px solid transparent;border-radius:6px;font:inherit;font-size:14px;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+@media (max-width:1100px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){.side{flex-basis:100%}.rail{display:none}.menu .grp{display:none}.menuitems{display:flex;flex-wrap:wrap;gap:2px}.types{grid-template-columns:minmax(0,1fr)}}
+</style>
+</helmet>
+<div class="shell" style="font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #1F2633; background: #F3F4F6; font-size: 13px; line-height: 1.5">
+
+  <!-- ───────── Sidebar ───────── -->
+  <nav class="side" aria-label="AD MONITOR 메뉴" style="background: #283143">
+    <div class="rail" style="width: 44px; flex: 0 0 44px; background: #222A3A; display: flex; flex-direction: column; align-items: center; padding-top: 104px; gap: 2px">
+      <a href="#" aria-label="홈"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></a>
+      <a href="#" aria-label="광고 애널리틱스" style="color: #FFFFFF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg></a>
+      <a href="#" aria-label="키워드"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></a>
+      <a href="#" aria-label="쇼핑"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14l-1.5 13h-11z"></path><path d="M9 7a3 3 0 0 1 6 0"></path></svg></a>
+      <a href="#" aria-label="입찰"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></svg></a>
+      <a href="#" aria-label="캠페인 장부"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg></a>
+      <a href="#" aria-label="설정"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></a>
+    </div>
+    <div class="menu" style="flex: 1; min-width: 0; padding: 14px 10px 24px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 2px 4px">
+        <span style="font-size: 17px; font-weight: 700; color: #FFFFFF; letter-spacing: 0.3px">AD MONITOR</span>
+        <span aria-hidden="true" style="color: #8F99AB; font-size: 14px">«</span>
+      </div>
+      <button type="button" style="min-height: 38px; border: 0; border-radius: 6px; background: {{accent}}; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">데이터 새로고침</button>
+      <div class="menuitems" style="display: flex; flex-direction: column; gap: 1px">
+        <div class="grp" style="display: flex; align-items: center; gap: 6px; padding: 6px 8px 8px; font-size: 13px; font-weight: 700; color: #FFFFFF"><span aria-hidden="true">‹</span>광고 애널리틱스</div>
+        <a href="Main.dc.html">대시보드</a>
+        <a href="#" style="color: #FFFFFF; font-weight: 700">리포트<span aria-hidden="true" style="color: #8F99AB">⌃</span></a>
+        <a class="sub" href="Realtime.dc.html">실시간 리포트</a>
+        <a class="sub" href="Daily.dc.html">데일리 리포트</a>
+        <a class="sub" href="#" aria-current="page" style="background: {{accent}}; color: #FFFFFF; font-weight: 700">AI 리포트<span style="font-size: 9px; font-weight: 700; color: #FFFFFF; background: #1F2633; border-radius: 8px; padding: 0 6px">BETA</span></a>
+        <a href="#">성과 분석<span aria-hidden="true" style="color: #8F99AB">⌄</span></a>
+        <a href="#">쇼핑 효율<span style="font-size: 10px; font-weight: 700; color: #FFFFFF; background: #E5484D; border-radius: 8px; padding: 0 6px">346</span></a>
+        <a href="#">파워링크 입찰 모니터링</a>
+        <a href="#">파워링크 키워드 정제</a>
+        <a href="#">키워드 트렌드</a>
+        <a href="#">AI 유입 &amp; UTM<span aria-hidden="true" style="color: #8F99AB">⌄</span></a>
+        <a href="#">골든타임 · 기여 모델</a>
+        <a href="#">비효율 키워드 제어<span style="font-size: 10px; font-weight: 700; color: #FFFFFF; background: #E5484D; border-radius: 8px; padding: 0 6px">57</span></a>
+        <a href="#">세부 캠페인 장부</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ───────── Content ───────── -->
+  <div class="content" style="display: flex; flex-direction: column">
+    <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 24px; background: #FFFFFF; border-bottom: 1px solid #E3E6EB">
+      <label style="display: flex; align-items: center; font-size: 13px">
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">계정 선택</span>
+        <select style="min-height: 34px; min-width: 150px; padding: 0 10px; border: 1px solid #D3D7DE; border-radius: 4px; background: #FFFFFF; font: inherit; font-size: 13px; color: #1F2633">
+          <option>퍼시스 광고 계정</option>
+        </select>
+      </label>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <label style="display: flex; align-items: center; gap: 6px; min-height: 34px; width: 220px; padding: 0 10px; border: 1px solid #D3D7DE; border-radius: 4px; color: #6B7380">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+          <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">통합검색</span>
+          <input type="search" placeholder="키워드·캠페인 통합검색" style="border: 0; flex: 1; min-width: 0; font: inherit; font-size: 12px; color: #1F2633; background: transparent">
+        </label>
+        <button type="button" style="min-height: 34px; padding: 0 14px; border: 1px solid {{accent}}; border-radius: 17px; background: #FFFFFF; color: {{accent}}; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer">보고서 내보내기</button>
+      </div>
+    </header>
+
+    <main style="padding: 24px 24px 48px">
+      <div style="max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px">
+
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+          <h1 style="margin: 0; font-size: 24px; font-weight: 700">AI 리포트</h1>
+          <a href="#" style="display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid #D3D7DE; border-radius: 3px; background: #FFFFFF; font-size: 11px; color: #4A5361; text-decoration: none">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"></path></svg>가이드
+          </a>
+        </div>
+
+        <div role="tablist" aria-label="리포트 종류" style="display: flex; gap: 8px; border-bottom: 1px solid #E3E6EB">
+          <sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+            <button type="button" role="tab" class="tab" aria-selected="{{t.selected}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+          </sc-for>
+        </div>
+
+        <section aria-labelledby="ai-h" style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 12px; overflow: hidden">
+          <div style="display: flex; gap: 16px; align-items: flex-start; padding: 24px 32px; border-bottom: 1px solid #EEF0F3">
+            <div aria-hidden="true" style="width: 44px; height: 44px; border-radius: 10px; background: #EAF1FD; color: {{accent}}; display: flex; align-items: center; justify-content: center; flex: 0 0 auto">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6M8 13h8M8 17h5"></path></svg>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <h2 id="ai-h" style="margin: 0; font-size: 19px; font-weight: 700">기간별 광고 성과를 한눈에</h2>
+              <p style="margin: 0; font-size: 14px; color: #4A5361">하루·한 주·한 달의 광고 성과와 변화 원인을 AI가 리포트로 정리해 드려요.</p>
+            </div>
+          </div>
+
+          <div class="cols">
+            <!-- Left: form -->
+            <div style="padding: 32px; display: flex; flex-direction: column; gap: 22px">
+              <div style="display: flex; flex-direction: column; gap: 14px">
+                <h3 style="margin: 0; font-size: 17px; font-weight: 700">어떤 리포트를 만들까요?</h3>
+                <div class="types" role="radiogroup" aria-label="리포트 주기">
+                  <sc-for list="{{types}}" as="t" hint-placeholder-count="3">
+                    <button type="button" role="radio" aria-checked="{{t.checked}}" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 12px; padding-bottom: 22px; border-bottom: 1px solid #EEF0F3; font-size: 15px">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A93A3" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+                <span style="color: #6B7380">기간</span>
+                <span style="font-weight: 500">{{period.tag}}</span>
+                <span class="num" style="color: #4A5361">{{period.range}}</span>
+                <a href="#" style="margin-left: auto; font-size: 13px; text-decoration: none">날짜 변경</a>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 14px; padding-bottom: 22px; border-bottom: 1px solid #EEF0F3">
+                <h3 style="margin: 0; font-size: 17px; font-weight: 700">어떤 관점으로 살펴볼까요?</h3>
+                <div role="radiogroup" aria-label="리포트 관점" style="display: flex; flex-wrap: wrap; gap: 8px">
+                  <sc-for list="{{views}}" as="v" hint-placeholder-count="5">
+                    <button type="button" role="radio" class="chip" aria-checked="{{v.checked}}" onClick="{{v.pick}}" style="{{v.style}}">
+                      <sc-if value="{{v.on}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></sc-if>
+                      {{v.label}}
+                    </button>
+                  </sc-for>
+                </div>
+                <p style="margin: 0; font-size: 14px; color: #4A5361">{{viewDesc}}</p>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px">
+                  <span style="font-size: 15px; font-weight: 700">리포트 1개 생성에 약 1~2분이 걸려요.</span>
+                  <span class="num" style="font-size: 13px; color: #4A5361">이번 달 남은 생성 <strong style="color: #1F2633">{{remaining}}</strong>회</span>
+                </div>
+                <span style="font-size: 14px; color: #4A5361">생성이 끝나지 않으면 횟수가 차감되지 않아요. 완성된 리포트는 ‘내 리포트’에 저장돼요.</span>
+              </div>
+
+              <sc-if value="{{showStatus}}" hint-placeholder-val="{{ false }}">
+                <div role="status" style="{{statusStyle}}">{{statusText}}</div>
+              </sc-if>
+
+              <div style="display: flex; gap: 12px">
+                <button type="button" onClick="{{generate}}" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border: 0; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 500; cursor: pointer">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"></path><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"></path></svg>
+                  {{generateLabel}}
+                </button>
+                <button type="button" disabled="" style="display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 16px; border: 1px solid #E3E6EB; border-radius: 10px; background: #FFFFFF; color: #6B7380; font: inherit; font-size: 15px">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+                  예약하기 <span style="font-size: 11px; background: #F0F1F4; border-radius: 4px; padding: 1px 6px">준비 중</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: sample -->
+            <div style="background: #F7F8FA; border-left: 1px solid #EEF0F3; padding: 32px; display: flex; flex-direction: column; gap: 14px">
+              <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: {{accent}}">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6"></path></svg>리포트 샘플
+              </span>
+              <h3 style="margin: 0; font-size: 19px; font-weight: 700">이런 리포트를 받아볼 수 있어요</h3>
+              <p style="margin: 0; font-size: 14px; color: #4A5361">성과와 변화의 이유부터 입찰·예산 조정 제안까지 살펴보세요.</p>
+
+              <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 10px; padding: 28px 32px; box-shadow: 0 1px 3px rgba(20,24,33,0.06); display: flex; flex-direction: column; gap: 10px">
+                <div style="background: #EEF3FD; border-radius: 4px; padding: 5px 8px; font-size: 9px; color: #4A5361">샘플 리포트 · 모든 수치와 키워드는 이해를 돕기 위한 예시입니다.</div>
+                <span style="font-size: 9px; color: {{accent}}; font-weight: 700">AD MONITOR · AI 리포트</span>
+                <span style="font-size: 20px; font-weight: 700">{{sample.title}}</span>
+                <span class="num" style="font-size: 9px; color: #6B7380; padding-bottom: 10px; border-bottom: 1px solid #E3E6EB">{{sample.period}}</span>
+                <span style="font-size: 14px; font-weight: 700; padding-top: 6px">성과 요약</span>
+                <p style="margin: 0; font-size: 10px; font-weight: 700; line-height: 1.7">광고비는 늘었지만 전환 매출이 더 크게 늘어 ROAS가 개선됐어요. 다만 클릭 증가분의 절반이 전환 없는 일반 키워드에서 나와, 다음 기간에는 키워드 정리가 우선이에요.</p>
+                <ul style="margin: 0; padding-left: 14px; display: flex; flex-direction: column; gap: 4px; font-size: 9px; color: #4A5361; line-height: 1.7">
+                  <li>광고비 <strong style="color: #1F2633">12,371,495원</strong>(+12.4%), 전환 매출 <strong style="color: #1F2633">105,900,000원</strong>(+9.1%), ROAS 856%.</li>
+                  <li>네이버 쇼핑검색이 전환의 38%를 만들며 가장 효율이 높았고, 구글 GDN은 ROAS 210%로 가장 낮았어요.</li>
+                  <li>‘사무용의자’ 등 일반 키워드 12개가 광고비 102만원을 쓰고 전환 0건 — 입찰가 30% 감액을 제안해요.</li>
+                  <li>품절 상품에 연결된 키워드 57개가 아직 노출 중이에요. 비효율 키워드 제어에서 제외하세요.</li>
+                </ul>
+              </div>
+              <button type="button" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1px solid #E3E6EB; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 15px; color: #1F2633; cursor: pointer">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>리포트 샘플 보기
+              </button>
+              <span style="font-size: 13px; color: #6B7380">예시 데이터로 만든 샘플이에요. 실제 리포트는 선택한 기간의 광고 데이터로 만들어요.</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#3A6FE2","options":["#3A6FE2","#0F766E","#1F2633","#6D3FC0"]},"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 0, type: 'daily', view: 'all', status: 'idle', remaining: 18 };
+  }
+  componentWillUnmount() { clearTimeout(this.timer); }
+  renderVals() {
+    const accent = this.props.accent ?? '#3A6FE2';
+    const { tab, type, view, status, remaining } = this.state;
+
+    const tabs = ['기간 리포트', '맞춤 리포트', '내 리포트'].map((l, i) => ({
+      label: l, selected: String(tab === i),
+      style: tab === i ? `color: ${accent}; border-bottom-color: ${accent}` : '',
+      pick: () => this.setState({ tab: i })
+    }));
+
+    const typeDefs = [
+      { id: 'daily', label: '일간 리포트', tag: '어제', range: '2026-11-26', title: '일간 광고 리포트', period: '기간 · 2026-11-26 (전일 2026-11-25 대비)' },
+      { id: 'weekly', label: '주간 리포트', tag: '지난주', range: '2026-11-17 ~ 2026-11-23', title: '주간 광고 리포트', period: '기간 · 2026-11-17 ~ 2026-11-23 (전주 대비)' },
+      { id: 'monthly', label: '월간 리포트', tag: '지난달', range: '2026-10-01 ~ 2026-10-31', title: '월간 광고 리포트', period: '기간 · 2026-10-01 ~ 2026-10-31 (전월 대비)' }
+    ];
+    const cur = typeDefs.find((t) => t.id === type);
+    const types = typeDefs.map((t) => ({
+      label: t.label, checked: String(t.id === type),
+      style: 'min-height: 64px; border-radius: 10px; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; ' +
+        (t.id === type ? `border: 1px solid ${accent}; background: #EEF3FD; color: ${accent}` : 'border: 1px solid #E3E6EB; background: #FFFFFF; color: #1F2633'),
+      pick: () => this.setState({ type: t.id, status: 'idle' })
+    }));
+
+    const viewDefs = [
+      { id: 'all', label: '종합', desc: '주요 지표의 변화와 그 이유를 골고루 살펴봐요.' },
+      { id: 'ops', label: '광고 운영자', desc: '입찰가·순위·키워드처럼 오늘 바로 손댈 수 있는 조치를 중심으로 정리해요.' },
+      { id: 'data', label: '데이터 분석가', desc: '매체·캠페인별 지표와 기여 경로를 표와 수치 중심으로 자세히 보여줘요.' },
+      { id: 'prod', label: '상품 기획자', desc: '광고로 많이 찾고 사는 상품, 품절·단종 상품의 광고 낭비를 짚어줘요.' },
+      { id: 'exec', label: '경영자', desc: '광고비 대비 매출과 핵심 변화만 한 장으로 요약해요.' }
+    ];
+    const views = viewDefs.map((v) => ({
+      label: v.label, on: v.id === view, checked: String(v.id === view),
+      style: v.id === view ? `border-color: ${accent}; background: #EEF3FD; color: ${accent}` : 'background: #F3F4F6; color: #3A4250',
+      pick: () => this.setState({ view: v.id })
+    }));
+    const viewDesc = viewDefs.find((v) => v.id === view).desc;
+
+    const generate = () => {
+      if (status === 'running') return;
+      this.setState({ status: 'running' });
+      clearTimeout(this.timer);
+      this.timer = setTimeout(() => this.setState({ status: 'done', remaining: Math.max(this.state.remaining - 1, 0) }), 2200);
+    };
+    const viewLabel = viewDefs.find((v) => v.id === view).label;
+
+    return {
+      accent, tabs, types, views, viewDesc, remaining, generate,
+      period: { tag: cur.tag, range: cur.range },
+      sample: { title: cur.title, period: cur.period },
+      showStatus: status !== 'idle',
+      statusText: status === 'running'
+        ? `${cur.label}(${viewLabel} 관점)를 만들고 있어요. 페이지를 떠나도 계속 만들어져요.`
+        : `${cur.label}가 완성됐어요. ‘내 리포트’ 탭에서 확인하세요.`,
+      statusStyle: 'padding: 12px 14px; border-radius: 8px; font-size: 14px; ' +
+        (status === 'running' ? 'background: #EEF3FD; color: #1F4FB8' : 'background: #E7F6EE; color: #146C3B'),
+      generateLabel: status === 'running' ? '리포트 만드는 중…' : '리포트 생성하기'
+    };
+  }
+}
+</script>
+</body>
+</html>

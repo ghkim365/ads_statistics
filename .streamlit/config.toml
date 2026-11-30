@@ -1,0 +1,20 @@
+# AD MONITOR 리뉴얼 설정
+# 테마 (2026-11-27 다크 테마 추가)
+# - 라이트·다크 두 벌을 정의하면 화면 오른쪽 위 ⋮ 메뉴에서 System / Light / Dark 를 고를 수 있다.
+# - 앱의 카드·차트 색은 ui/theme.css, ui/theme_dark.css, ui/charts.py 가 현재 테마(st.context.theme)를 보고 맞춘다.
+[theme.light]
+primaryColor = "#3A6FE2"
+backgroundColor = "#F4F6F9"
+secondaryBackgroundColor = "#F0F2F6"
+textColor = "#1F2633"
+
+[theme.dark]
+primaryColor = "#5B8DEF"
+backgroundColor = "#0F141D"
+secondaryBackgroundColor = "#1E2533"
+textColor = "#E3E8F0"
+
+[server]
+# 이 PC에서만 접속 (2026-11-27). 다른 PC·외부에서 열리지 않게 한다.
+# 키워드 정제처럼 구글 시트를 고치는 화면이 있어서 막아 둔다. 다른 PC에서 봐야 하면 이 줄을 지운다.
+address = "localhost"

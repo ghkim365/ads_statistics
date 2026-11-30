@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>AD MONITOR 대시보드 홈</title>
+<script src="./vendor/react.js"></script>
+<script src="./vendor/react-dom.js"></script>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F5F7}
+a{color:#2B59D9}a:hover{color:#1C3F9E}
+.shell{display:flex;flex-wrap:wrap;align-items:flex-start;min-height:100%}
+.nav{flex:1 1 232px;max-width:260px;box-sizing:border-box}
+.content{flex:999 1 560px;min-width:0;box-sizing:border-box}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px}
+.row2{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px}
+.row2b{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.navlink{display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:0 12px;border-radius:8px;color:#3A4250;text-decoration:none;font-size:14px;font-weight:500}
+.navlink:hover{background:#ECEEF2;color:#161A21}
+.seg{border:0;background:transparent;min-height:36px;padding:0 14px;border-radius:7px;font:inherit;font-size:13px;font-weight:600;color:#4A5361;cursor:pointer}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+.tbl th{font-size:12px;font-weight:600;color:#5B6472;text-align:right;padding:10px 12px;border-bottom:1px solid #E3E6EB;white-space:nowrap}
+.tbl td{padding:14px 12px;border-bottom:1px solid #EEF0F3;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.num{font-variant-numeric:tabular-nums}
+@media (max-width:1100px){.row2,.row2b{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){.nav{max-width:none;flex-basis:100%}.navgroups{display:flex;flex-wrap:wrap;gap:4px 8px}.navgroups .grp-label{display:none}.navfoot{display:none}}
+</style>
+</helmet>
+<div class="shell" style="font-family: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: #161A21; background: #F4F5F7; font-size: 14px; line-height: 1.5">
+
+  <!-- ───────── Left navigation ───────── -->
+  <nav class="nav" aria-label="대시보드 메뉴" style="background: #FFFFFF; border-right: 1px solid #E3E6EB; padding: 20px 14px 24px; align-self: stretch; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; align-items: center; gap: 10px; padding: 0 6px">
+      <div aria-hidden="true" style="width: 32px; height: 32px; border-radius: 8px; background: #161A21; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; letter-spacing: 0.5px">AM</div>
+      <div style="display: flex; flex-direction: column">
+        <span style="font-weight: 700; font-size: 15px; letter-spacing: 0.4px">AD MONITOR</span>
+        <span style="font-size: 12px; color: #5B6472">퍼시스 광고 통계</span>
+      </div>
+    </div>
+
+    <div class="navgroups" style="display: flex; flex-direction: column; gap: 2px">
+      <div class="grp-label" style="font-size: 12px; font-weight: 600; color: #5B6472; padding: 4px 12px">요약</div>
+      <a class="navlink" href="#" aria-current="page" style="background: #EAF0FD; color: {{accent}}; font-weight: 600">대시보드</a>
+      <a class="navlink" href="#">성과 분석</a>
+
+      <div class="grp-label" style="font-size: 12px; font-weight: 600; color: #5B6472; padding: 16px 12px 4px">네이버 운영</div>
+      <a class="navlink" href="#">쇼핑 효율<span style="font-size: 12px; font-weight: 600; color: #8A3A0B; background: #FDEBDD; border-radius: 10px; padding: 1px 8px">346</span></a>
+      <a class="navlink" href="#">파워링크 입찰 모니터링</a>
+      <a class="navlink" href="#">파워링크 키워드 정제</a>
+      <a class="navlink" href="#">키워드 트렌드</a>
+
+      <div class="grp-label" style="font-size: 12px; font-weight: 600; color: #5B6472; padding: 16px 12px 4px">유입 · 기여</div>
+      <a class="navlink" href="#">AI 유입 &amp; UTM</a>
+      <a class="navlink" href="#">골든타임 · 기여 모델</a>
+
+      <div class="grp-label" style="font-size: 12px; font-weight: 600; color: #5B6472; padding: 16px 12px 4px">관리</div>
+      <a class="navlink" href="#">비효율 키워드 제어<span style="font-size: 12px; font-weight: 600; color: #8A3A0B; background: #FDEBDD; border-radius: 10px; padding: 1px 8px">57</span></a>
+      <a class="navlink" href="#">세부 캠페인 장부</a>
+    </div>
+
+    <div class="navfoot" style="margin-top: auto; border: 1px solid #E3E6EB; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; color: #4A5361">
+      <div style="font-weight: 600; color: #161A21">데이터 연결</div>
+      <sc-for list="{{sources}}" as="s" hint-placeholder-count="3">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+          <span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 50%; background: #1E7A43"></span>{{s.name}}</span>
+          <span style="color: #5B6472">{{s.at}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <!-- ───────── Main content ───────── -->
+  <main class="content" style="padding: 0 32px 48px">
+    <div style="max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px">
+
+      <!-- Top filter bar -->
+      <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 0 16px; border-bottom: 1px solid #E3E6EB">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+          <button type="button" style="display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; background: #FFFFFF; border: 1px solid #D5D9E0; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 500; color: #161A21; cursor: pointer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>
+            최근 30일 · 2026.10.27 – 11.25
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+          </button>
+          <div role="group" aria-label="매체 선택" style="display: flex; gap: 2px; padding: 2px; background: #E9EBEF; border-radius: 9px">
+            <sc-for list="{{channels}}" as="c" hint-placeholder-count="3">
+              <button type="button" class="seg" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button>
+            </sc-for>
+          </div>
+          <button type="button" style="display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; background: #FFFFFF; border: 1px solid #D5D9E0; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 500; color: #161A21; cursor: pointer">
+            캠페인 전체 (12)
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+          </button>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px">
+          <button type="button" style="min-height: 40px; padding: 0 14px; background: #FFFFFF; border: 1px solid #D5D9E0; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 500; color: #161A21; cursor: pointer">새로고침</button>
+          <button type="button" style="min-height: 40px; padding: 0 16px; background: {{accent}}; border: 1px solid {{accent}}; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; color: #FFFFFF; cursor: pointer">보고서 내보내기</button>
+        </div>
+      </header>
+
+      <!-- Page title -->
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.5px">대시보드</h1>
+          <p style="margin: 0; font-size: 14px; color: #4A5361">선택 기간의 광고 성과와 오늘 처리할 운영 작업을 한 화면에서 봅니다. 비교 기준은 직전 30일입니다.</p>
+        </div>
+        <span style="font-size: 12px; font-weight: 600; color: #4A5361; background: #E9EBEF; border-radius: 6px; padding: 4px 10px">KPI·차트 수치는 예시 데이터</span>
+      </div>
+
+      <!-- KPI row -->
+      <section aria-label="핵심 지표" class="kpis">
+        <sc-for list="{{kpis}}" as="k" hint-placeholder-count="6">
+          <div style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 13px; font-weight: 500; color: #4A5361">{{k.label}}</span>
+            <span class="num" style="font-size: 24px; font-weight: 700; letter-spacing: -0.5px">{{k.value}}<span style="font-size: 14px; font-weight: 500; color: #4A5361; margin-left: 2px">{{k.unit}}</span></span>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px">
+              <sc-if value="{{k.hasDelta}}" hint-placeholder-val="{{ true }}">
+                <span class="num" style="{{k.deltaStyle}}">{{k.delta}}</span>
+              </sc-if>
+              <span style="color: #5B6472">{{k.sub}}</span>
+            </div>
+          </div>
+        </sc-for>
+      </section>
+
+      <!-- Trend + Action queue -->
+      <div class="row2">
+        <section aria-labelledby="trend-h" style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px">
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <h2 id="trend-h" style="margin: 0; font-size: 16px; font-weight: 700">일별 성과 추이</h2>
+              <span style="font-size: 13px; color: #4A5361">{{trendCaption}}</span>
+            </div>
+            <div role="group" aria-label="차트 지표" style="display: flex; gap: 2px; padding: 2px; background: #E9EBEF; border-radius: 9px">
+              <sc-for list="{{metrics}}" as="m" hint-placeholder-count="2">
+                <button type="button" class="seg" aria-pressed="{{m.pressed}}" onClick="{{m.pick}}" style="{{m.style}}">{{m.label}}</button>
+              </sc-for>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 16px; font-size: 12px; color: #3A4250">
+            <span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 2px; background: {{accent}}; opacity: 0.85"></span>{{barLabel}}</span>
+            <span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 14px; height: 2px; background: #D0731F"></span>{{lineLabel}}</span>
+          </div>
+
+          <div role="img" aria-label="{{chartAria}}" style="position: relative; height: 240px; display: flex; flex-direction: column">
+            <div style="position: relative; flex: 1; border-bottom: 1px solid #D5D9E0">
+              <div aria-hidden="true" style="position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between">
+                <div style="border-top: 1px dashed #E3E6EB"></div>
+                <div style="border-top: 1px dashed #E3E6EB"></div>
+                <div style="border-top: 1px dashed #E3E6EB"></div>
+                <div></div>
+              </div>
+              <div style="position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 3px">
+                <sc-for list="{{days}}" as="d" hint-placeholder-count="30">
+                  <div title="{{d.tip}}" style="flex: 1; height: {{d.h}}%; background: {{accent}}; opacity: {{d.op}}; border-radius: 3px 3px 0 0"></div>
+                </sc-for>
+              </div>
+              <svg aria-hidden="true" viewBox="0 0 1000 200" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible">
+                <polyline points="{{linePoints}}" fill="none" stroke="#D0731F" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"></polyline>
+              </svg>
+            </div>
+            <div aria-hidden="true" style="display: flex; gap: 3px; padding-top: 6px; font-size: 11px; color: #5B6472">
+              <sc-for list="{{days}}" as="d" hint-placeholder-count="30">
+                <span style="flex: 1; text-align: center; white-space: nowrap; overflow: visible">{{d.axis}}</span>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 13px; color: #3A4250; border-top: 1px solid #EEF0F3; padding-top: 12px">
+            <sc-for list="{{trendStats}}" as="t" hint-placeholder-count="3">
+              <span>{{t.label}} <strong class="num" style="font-weight: 600; color: #161A21">{{t.value}}</strong></span>
+            </sc-for>
+          </div>
+        </section>
+
+        <section aria-labelledby="todo-h" style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+            <h2 id="todo-h" style="margin: 0; font-size: 16px; font-weight: 700">오늘 처리할 작업</h2>
+            <span style="font-size: 12px; color: #5B6472">11.26 분석 기준</span>
+          </div>
+          <sc-for list="{{todos}}" as="t" hint-placeholder-count="4">
+            <a href="#" style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border: 1px solid #E3E6EB; border-radius: 10px; text-decoration: none; color: #161A21">
+              <span class="num" style="{{t.badgeStyle}}">{{t.count}}</span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                <span style="font-size: 14px; font-weight: 600">{{t.title}}</span>
+                <span style="font-size: 13px; color: #4A5361">{{t.desc}}</span>
+                <span style="font-size: 12px; font-weight: 600; color: {{accent}}; margin-top: 4px">{{t.where}} →</span>
+              </span>
+            </a>
+          </sc-for>
+        </section>
+      </div>
+
+      <!-- Channel table + Funnel -->
+      <div class="row2b">
+        <section aria-labelledby="ch-h" style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <h2 id="ch-h" style="margin: 0; font-size: 16px; font-weight: 700">매체별 성과</h2>
+            <span style="font-size: 13px; color: #4A5361">광고비 비중과 ROAS를 같이 보고 예산 배분을 판단합니다.</span>
+          </div>
+          <div aria-hidden="true" style="display: flex; height: 12px; border-radius: 6px; overflow: hidden; gap: 2px">
+            <sc-for list="{{media}}" as="m" hint-placeholder-count="3">
+              <div style="width: {{m.share}}%; background: {{m.color}}"></div>
+            </sc-for>
+          </div>
+          <div style="overflow-x: auto">
+            <table class="tbl">
+              <thead>
+                <tr><th scope="col">매체</th><th scope="col">광고비</th><th scope="col">비중</th><th scope="col">전환 매출</th><th scope="col">ROAS</th><th scope="col">CPC</th></tr>
+              </thead>
+              <tbody>
+                <sc-for list="{{media}}" as="m" hint-placeholder-count="3">
+                  <tr style="{{m.rowStyle}}">
+                    <td><span style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: {{m.color}}"></span>{{m.name}}</span></td>
+                    <td>{{m.costTxt}}</td>
+                    <td>{{m.share}}%</td>
+                    <td>{{m.revTxt}}</td>
+                    <td><span style="{{m.roasStyle}}">{{m.roasTxt}}</span></td>
+                    <td>{{m.cpcTxt}}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="fn-h" style="background: #FFFFFF; border: 1px solid #E3E6EB; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <h2 id="fn-h" style="margin: 0; font-size: 16px; font-weight: 700">전환 퍼널</h2>
+            <span style="font-size: 13px; color: #4A5361">노출에서 전환까지 단계별 이탈을 확인합니다.</span>
+          </div>
+          <sc-for list="{{funnel}}" as="f" hint-placeholder-count="3">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+                <span style="font-size: 13px; font-weight: 600">{{f.label}}</span>
+                <span class="num" style="font-size: 15px; font-weight: 700">{{f.value}}</span>
+              </div>
+              <div style="height: 28px; background: #F0F2F5; border-radius: 6px; overflow: hidden">
+                <div style="height: 100%; width: {{f.w}}%; background: {{accent}}; opacity: {{f.op}}; border-radius: 6px"></div>
+              </div>
+              <sc-if value="{{f.hasRate}}" hint-placeholder-val="{{ true }}">
+                <span style="font-size: 12px; color: #4A5361">{{f.rate}}</span>
+              </sc-if>
+            </div>
+          </sc-for>
+          <div style="margin-top: auto; background: #F4F5F7; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #3A4250">
+            클릭 대비 전환율이 높고 CTR이 낮은 구조입니다. 노출 품질(소재·키워드 정제)을 먼저 개선하면 퍼널 전체가 커집니다.
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2B59D9","options":["#2B59D9","#0F766E","#161A21","#6D3FC0"]},"showDelta":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { channel: 'all', metric: 'rev' };
+  }
+  fmt(n) { return Math.round(n).toLocaleString('ko-KR'); }
+  renderVals() {
+    const accent = this.props.accent ?? '#2B59D9';
+    const showDelta = this.props.showDelta ?? true;
+    const { channel, metric } = this.state;
+    const segOn = 'background: #FFFFFF; color: #161A21; box-shadow: 0 1px 2px rgba(20,24,33,0.12)';
+    const segOff = '';
+
+    const channels = [
+      { id: 'all', label: '전체 매체' }, { id: 'naver', label: '네이버' }, { id: 'google', label: '구글' }
+    ].map((c) => ({ ...c, pressed: String(channel === c.id), style: channel === c.id ? segOn : segOff,
+      pick: () => this.setState({ channel: c.id }) }));
+
+    const metrics = [
+      { id: 'rev', label: '매출 · 광고비' }, { id: 'clk', label: '클릭 · CPC' }
+    ].map((m) => ({ ...m, pressed: String(metric === m.id), style: metric === m.id ? segOn : segOff,
+      pick: () => this.setState({ metric: m.id }) }));
+
+    const up = 'font-weight: 600; color: #1E7A43; background: #E3F3EA; border-radius: 4px; padding: 1px 6px';
+    const down = 'font-weight: 600; color: #A8321F; background: #FBE7E3; border-radius: 4px; padding: 1px 6px';
+    const neutralUp = 'font-weight: 600; color: #3A4250; background: #E9EBEF; border-radius: 4px; padding: 1px 6px';
+    const kpis = [
+      { label: '총 광고비', value: '57,952,043', unit: '원', delta: '▲ 12.4%', deltaStyle: neutralUp, sub: 'CPC 563원' },
+      { label: '전환 매출', value: '496,184,763', unit: '원', delta: '▲ 9.1%', deltaStyle: up, sub: '직전 30일 대비' },
+      { label: 'ROAS', value: '856', unit: '%', delta: '▲ 8.6%p', deltaStyle: up, sub: '목표 800%' },
+      { label: '전환수', value: '36,411', unit: '건', delta: '', deltaStyle: '', sub: '전환율 35.40%' },
+      { label: '클릭수', value: '102,856', unit: '회', delta: '▲ 4.2%', deltaStyle: up, sub: 'CTR 2.69%' },
+      { label: '노출수', value: '3,830,835', unit: '회', delta: '▼ 0.8%', deltaStyle: down, sub: '직전 30일 대비' }
+    ].map((k) => ({ ...k, hasDelta: showDelta && !!k.delta }));
+
+    // 예시 일별 데이터 (2026-10-27 ~ 11-25)
+    const raw = [];
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(2026, 9, 27 + i);
+      const wk = d.getDay();
+      const wkend = wk === 0 || wk === 6;
+      const base = 1 + 0.16 * Math.sin(i / 4.2) + (wkend ? -0.24 : 0.07);
+      const rev = 16.5e6 * base * (1 + 0.05 * Math.cos(i * 1.7));
+      const cost = 1.93e6 * (1 + 0.1 * Math.sin(i / 5 + 1)) * (wkend ? 0.84 : 1.04);
+      const clk = 3430 * base * (1 + 0.05 * Math.sin(i * 2.3));
+      raw.push({ i, m: d.getMonth() + 1, dd: d.getDate(), wkend, rev, cost, clk, cpc: cost / clk });
+    }
+    const barKey = metric === 'rev' ? 'rev' : 'clk';
+    const lineKey = metric === 'rev' ? 'cost' : 'cpc';
+    const barMax = Math.max(...raw.map((r) => r[barKey])) * 1.08;
+    const lineMax = Math.max(...raw.map((r) => r[lineKey])) * 1.15;
+    const lineMin = metric === 'rev' ? 0 : Math.min(...raw.map((r) => r.cpc)) * 0.8;
+    const days = raw.map((r) => ({
+      h: (r[barKey] / barMax * 100).toFixed(1),
+      op: r.wkend ? 0.45 : 0.85,
+      axis: (r.i % 5 === 0) ? `${r.m}/${r.dd}` : '',
+      tip: metric === 'rev'
+        ? `${r.m}/${r.dd} · 전환 매출 ${this.fmt(r.rev)}원 · 광고비 ${this.fmt(r.cost)}원`
+        : `${r.m}/${r.dd} · 클릭 ${this.fmt(r.clk)}회 · CPC ${this.fmt(r.cpc)}원`
+    }));
+    const linePoints = raw.map((r) => {
+      const x = ((r.i + 0.5) / 30 * 1000).toFixed(1);
+      const y = (200 - (r[lineKey] - lineMin) / (lineMax - lineMin) * 200).toFixed(1);
+      return `${x},${y}`;
+    }).join(' ');
+    const sum = (k) => raw.reduce((a, r) => a + r[k], 0);
+    const best = raw.reduce((a, r) => (r[barKey] > a[barKey] ? r : a), raw[0]);
+    const trendStats = metric === 'rev'
+      ? [
+          { label: '일평균 매출', value: `${this.fmt(sum('rev') / 30)}원` },
+          { label: '일평균 광고비', value: `${this.fmt(sum('cost') / 30)}원` },
+          { label: '최고 매출일', value: `${best.m}/${best.dd}` }
+        ]
+      : [
+          { label: '일평균 클릭', value: `${this.fmt(sum('clk') / 30)}회` },
+          { label: '평균 CPC', value: `${this.fmt(sum('cost') / sum('clk'))}원` },
+          { label: '최다 클릭일', value: `${best.m}/${best.dd}` }
+        ];
+
+    const todos = [
+      { count: '57', tone: 'hot', title: '품절·단종 상품 키워드 제외', desc: '판매 불가 상품으로 연결된 파워링크 키워드. 같은 계열 판매 중인 99건은 보류.', where: '비효율 키워드 제어' },
+      { count: '346', tone: 'hot', title: '쇼핑 소재 입찰가 조정', desc: '클릭 대비 구매 없는 소재 감액 제안. 예상 절감 최대 298,190원.', where: '네이버 쇼핑 효율' },
+      { count: '144', tone: 'warn', title: '상품 페이지 점검', desc: '광고 중 품절 127건, 단종·삭제(404) 17건. 소재 중지 또는 URL 교체 필요.', where: '네이버 쇼핑 효율' },
+      { count: '[N]', tone: 'calm', title: '파워링크 순위 이탈 키워드', desc: '목표 순위에서 밀려난 핵심 키워드 확인 후 계단식 방어 입찰.', where: '파워링크 입찰 모니터링' }
+    ].map((t) => ({ ...t, badgeStyle:
+      'flex: 0 0 auto; min-width: 48px; height: 32px; padding: 0 8px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 14px; font-weight: 700; ' +
+      (t.tone === 'hot' ? 'background: #FDEBDD; color: #8A3A0B' : t.tone === 'warn' ? 'background: #FFF4D6; color: #6E5000' : 'background: #E9EBEF; color: #3A4250') }));
+
+    const mediaRaw = [
+      { id: 'naver', name: '네이버 파워링크', cost: 31284510, rev: 268410220, clk: 52310, color: accent },
+      { id: 'naver', name: '네이버 쇼핑검색', cost: 19602377, rev: 189334905, clk: 38044, color: '#7E9BE8' },
+      { id: 'google', name: '구글 Ads', cost: 7065156, rev: 38439638, clk: 12502, color: '#D0731F' }
+    ];
+    const totalCost = mediaRaw.reduce((a, m) => a + m.cost, 0);
+    const media = mediaRaw.map((m) => {
+      const roas = m.rev / m.cost * 100;
+      const dim = channel !== 'all' && channel !== m.id;
+      return {
+        ...m,
+        share: (m.cost / totalCost * 100).toFixed(1),
+        costTxt: `${this.fmt(m.cost)}원`,
+        revTxt: `${this.fmt(m.rev)}원`,
+        roasTxt: `${this.fmt(roas)}%`,
+        cpcTxt: `${this.fmt(m.cost / m.clk)}원`,
+        roasStyle: roas >= 800 ? 'font-weight: 600; color: #1E7A43' : 'font-weight: 600; color: #A8321F',
+        rowStyle: dim ? 'opacity: 0.4' : ''
+      };
+    });
+
+    const funnel = [
+      { label: '노출', value: '3,830,835', w: 100, op: 0.25, hasRate: false, rate: '' },
+      { label: '클릭', value: '102,856', w: 46, op: 0.55, hasRate: true, rate: '노출 → 클릭 CTR 2.69%' },
+      { label: '전환', value: '36,411', w: 26, op: 0.9, hasRate: true, rate: '클릭 → 전환 CVR 35.40%' }
+    ];
+
+    const sources = [
+      { name: '네이버 검색광고', at: '11.27 06:00' },
+      { name: '카페24 애널리틱스', at: '11.27 06:10' },
+      { name: '구글 Ads 스크립트', at: '11.27 05:30' }
+    ];
+
+    return {
+      accent, channels, metrics, kpis, days, linePoints, trendStats, todos, media, funnel, sources,
+      barLabel: metric === 'rev' ? '전환 매출 (막대, 주말 연하게)' : '클릭수 (막대, 주말 연하게)',
+      lineLabel: metric === 'rev' ? '광고비 (선)' : 'CPC (선)',
+      trendCaption: metric === 'rev' ? '전환 매출과 광고비의 흐름을 같은 기간으로 비교합니다.' : '클릭량과 클릭당 비용의 흐름을 비교합니다.',
+      chartAria: metric === 'rev' ? '최근 30일 일별 전환 매출 막대와 광고비 선 차트' : '최근 30일 일별 클릭수 막대와 CPC 선 차트'
+    };
+  }
+}
+</script>
+</body>
+</html>
