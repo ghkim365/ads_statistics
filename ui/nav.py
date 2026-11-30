@@ -6,10 +6,24 @@ import streamlit as st
 from core.data import AdData, collect_stamp, load_ad_data
 
 PAGES = {}
+ALLOWED = None          # 접속자에게 허용된 페이지 key 집합 (app.py가 채움, None이면 전체)
+USER = {"kind": "local", "email": "", "name": ""}
+SECTION_NAMES = []      # 전체 카테고리 이름 (권한 관리 화면용)
+ADMIN_SECTION = "관리자"
 
 
 def page(key):
+    """허용된 페이지면 st.Page, 권한 밖이면 None (링크를 숨기는 데 쓴다)."""
+    if ALLOWED is not None and key not in ALLOWED:
+        return None
     return PAGES[key]
+
+
+def link(container, key, **kw):
+    """권한이 있는 페이지일 때만 page_link를 그린다."""
+    pg = page(key)
+    if pg is not None:
+        container.page_link(pg, **kw)
 
 
 @st.cache_data(ttl=600, show_spinner="구글 시트 데이터를 불러오는 중...")

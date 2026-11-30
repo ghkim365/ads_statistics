@@ -64,7 +64,8 @@ def search_header():
         if q:
             from ui import nav
             st.session_state["search_q"] = q
-            st.switch_page(nav.page("search"))
+            if nav.page("search") is not None:
+                st.switch_page(nav.page("search"))
 
 
 def theme_watcher():
@@ -271,7 +272,7 @@ def page_title(title, note=""):
 def card(key, title, desc="", more=None):
     """흰 카드. more=(라벨, st.Page) 를 주면 우측 상단에 이동 버튼."""
     with st.container(key=f"card_{key}"):
-        if more:
+        if more and more[1] is not None:
             h1, h2 = st.columns([4, 1.25], vertical_alignment="center")
             with h1:
                 _card_head(title, desc)

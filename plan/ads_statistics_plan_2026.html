@@ -203,7 +203,7 @@
 
     <div class="session-box">
       <div class="session-head">
-        <div class="session-title">📅 2026-11-30 — 집·회사 PC 화면 폭 차이 점검, 본문 폭을 카페24처럼 화면 폭에 맞춤, 프로젝트 용량 정리(1GB→56MB), 배포 방식 검토 → Cloudflare Tunnel 외부 접속(fursys-ads.ramines.com), AD MONITOR 운영 메뉴 최상단, 좌측 상단 로고</div>
+        <div class="session-title">📅 2026-11-30 — 집·회사 PC 화면 폭 차이 점검, 본문 폭을 카페24처럼 화면 폭에 맞춤, 프로젝트 용량 정리(1GB→56MB), 배포 방식 검토 → Cloudflare Tunnel 외부 접속(fursys-ads.ramines.com), AD MONITOR 운영 메뉴 최상단, 좌측 상단 로고, 접속자별 권한 페이지</div>
         <div style="display:flex; gap:6px;">
           <a href="ads_statistics_chat_history_20261130.html" class="log-badge primary">💬 채팅 기록 (HTML)</a>
           <a href="ads_statistics_chat_history_20261130.md" class="log-badge success">📄 채팅 기록 (MD)</a>
@@ -264,10 +264,17 @@
           • 확인: AppTest 실행 오류 없음, 8508·fursys-ads.ramines.com 새로고침하면 반영 · 로고 글자는 SVG라 맑은 고딕으로 보일 수 있음<br>
           • 백업 <code>archive/app_before_logo_20261130.py</code>, <code>archive/theme_before_stlogo_20261130.css</code>
         </div>
+        <div class="mini-card mc-blue">
+          <div class="t">🔐 접속자별 권한 페이지 (Claude)</div>
+          • 사이드바 <strong>관리자 &gt; 접속자 권한 관리</strong>(localhost에서만 보임): 이메일별 허용 카테고리 체크, 미인증 방문자 기본 메뉴(현재 전체), 관리자 이메일·인증 도메인<br>
+          • 외부 접속자는 Cloudflare Access 로그인 이메일을 Cloudflare에 확인해 구분 — Access 켜기 전엔 모두 '미인증 방문자' · 권한 밖 링크 숨김<br>
+          • <strong>미리보기(데모 모드)</strong>: 저장 없이 사람을 골라 그 사람 메뉴로 보기 → 사이드바 [미리보기 끝내기]<br>
+          • 파일 <code>core/access.py</code>, <code>views/access_admin.py</code> · 설정 <code>data/access_control.json</code>(Git 제외) · 수정 후 서버 재시작 필요했음(ADMIN_SECTION 오류)
+        </div>
       </div>
       <div class="next-box">
         <strong>⏭️ 다음 할 일 (11/30 저녁 또는 12/1)</strong><br>
-        ① 접속자별 카테고리 권한 페이지 제작(사용자별 허용 메뉴 지정) + Cloudflare Access 이메일 로그인 연계 → ② Cloudflare DNS에서 예전 <code>dashboard</code> 레코드 삭제, 재부팅 시 대시보드·터널 자동 시작 결정 → ③ 리뉴얼 작업물 GitHub 커밋·푸시 → ④ 집 PC <code>ui/theme.css</code> 복사, 11/27 남은 작업(카페24 재인증, 구글 전환값, 키워드 정제 테스트, UTM 오류 63건, 입찰 기록, Gemini 키)
+        ① Cloudflare Access 이메일 로그인 켜고 권한 관리 화면에 인증 도메인·사용자 입력(권한 페이지는 완료) → ② Cloudflare DNS에서 예전 <code>dashboard</code> 레코드 삭제, 재부팅 시 대시보드·터널 자동 시작 결정 → ③ 리뉴얼 작업물 GitHub 커밋·푸시 → ④ 집 PC <code>ui/theme.css</code> 복사, 11/27 남은 작업(카페24 재인증, 구글 전환값, 키워드 정제 테스트, UTM 오류 63건, 입찰 기록, Gemini 키)
       </div>
     </div>
 
@@ -696,6 +703,12 @@
       <span class="task-text"><a href="file:///E:/Antigravity/ads_statistics/app.py" target="_blank">좌측 상단 로고 적용 (st.logo + 탭 아이콘)</a></span>
       <input type="date" class="task-date-input" id="task-renewal-logo-date" value="2026-11-30">
       <input type="text" class="task-memo-input" id="task-renewal-logo-memo" value="완료 (ui/brand SVG 사용, 사이드바 접으면 심볼만) · 새로고침하면 반영" placeholder="비고/메모 입력">
+    </li>
+  <li class="task-item completed">
+      <input type="checkbox" id="task-renewal-access" checked>
+      <span class="task-text"><a href="file:///E:/Antigravity/ads_statistics/views/access_admin.py" target="_blank">접속자별 카테고리 권한 페이지 + 미리보기(데모 모드)</a></span>
+      <input type="date" class="task-date-input" id="task-renewal-access-date" value="2026-11-30">
+      <input type="text" class="task-memo-input" id="task-renewal-access-memo" value="완료 · Cloudflare Access 켠 뒤 인증 도메인 입력·실제 이메일 시험 필요" placeholder="비고/메모 입력">
     </li>
   <li class="task-item">
       <input type="checkbox" id="task-renewal-legacy-cleanup">

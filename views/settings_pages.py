@@ -125,7 +125,7 @@ def utm_manager():
             st.markdown('<div class="am-foot">utm_campaign이 비어 있으면 캠페인별 분석에 잡히지 않습니다.</div>',
                         unsafe_allow_html=True)
     with card("um_status", "네이버 소재 UTM 적용 현황", "자세한 내용은 UTM 분석 메뉴"):
-        st.page_link(nav.page("utm"), label="UTM 분석에서 적용 현황 보기 ›")
+        nav.link(st, "utm", label="UTM 분석에서 적용 현황 보기 ›")
 
 
 # ─────────────────────────────────────────────

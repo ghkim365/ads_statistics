@@ -17,7 +17,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ui import nav  # noqa: E402
 from ui.components import (inject_theme, keep_filter_state, sidebar_brand, sidebar_sources,  # noqa: E402
                            search_header, theme_watcher)
-from views import (attribution, bid_monitor, cafe24_pages, channel_path, custom, funnel, home,  # noqa: E402
+from core import access  # noqa: E402
+from views import (access_admin, attribution, bid_monitor, cafe24_pages, channel_path, custom, funnel, home,  # noqa: E402
                    keyword_refine, keyword_trend, reports, sales, search, settings_pages, shopping, utm,
                    waste_keywords)
 
@@ -90,9 +91,40 @@ sections = {
     ],
 }
 
+# ── 접속자별 메뉴 권한 (core/access.py · 설정은 관리자 > 접속자 권한 관리) ──
+_acfg = access.load_config()
+_real_user = access.current_user(_acfg)
+nav.SECTION_NAMES = list(sections)
+# 미리보기(데모 모드): 관리자가 권한 관리 화면에서 고른 사람 기준으로 메뉴를 보여 준다 (설정 파일은 안 바뀜)
+_preview = st.session_state.get("am_preview") if access.is_admin(_real_user, _acfg) else None
+if _preview:
+    nav.USER = {"kind": "preview", "email": "", "name": _preview["name"]}
+    _allowed = [k for k in sections if _preview["sections"] is None or k in _preview["sections"]]
+else:
+    nav.USER = _real_user
+    _allowed = access.allowed_sections(nav.USER, _acfg, list(sections))
+sections = {k: v for k, v in sections.items() if k in _allowed}
+if not _preview and access.is_admin(nav.USER, _acfg):
+    sections[nav.ADMIN_SECTION] = [C("access_admin", "접속자 권한 관리", access_admin.render)]
+_visible = {id(p) for pages in sections.values() for p in pages}
+nav.ALLOWED = {k for k, p in nav.PAGES.items() if id(p) in _visible}
+if not sections:
+    def _no_access():
+        st.title("접근 권한 없음")
+        st.info(f"{nav.USER['name']} 계정에 열람이 허용된 메뉴가 없습니다. 관리자에게 권한을 요청해 주세요.")
+    sections = {"": [st.Page(_no_access, title="접근 권한 없음", url_path="no_access", default=True)]}
+# 기본 화면(대시보드)이 권한 밖이면 Streamlit이 첫 허용 메뉴를 기본 화면으로 쓴다
+
 pg = st.navigation(sections, position="sidebar", expanded=True)
 
-if pg.url_path != "legacy":  # 기존 화면은 자체 테마(다크/라이트)를 그대로 쓴다
+if _preview:
+    with st.sidebar:
+        st.warning(f"👀 미리보기 중: {_preview['name']}")
+        if st.button("미리보기 끝내기", key="am_preview_exit"):
+            del st.session_state["am_preview"]
+            st.rerun()  # 관리자 메뉴가 다시 생긴다 (관리자 > 접속자 권한 관리)
+
+if pg.url_path not in ("legacy", "no_access"):  # 기존 화면은 자체 테마(다크/라이트)를 그대로 쓴다
     inject_theme()
     sidebar_brand()
     sidebar_sources(nav.data())

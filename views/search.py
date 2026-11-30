@@ -36,13 +36,13 @@ def _has(series: pd.Series, q: str) -> pd.Series:
 
 def _menus(q: str):
     ql = q.lower()
-    keys = [k for k, pg in nav.PAGES.items() if ql in str(pg.title).lower()]
+    keys = [k for k, pg in nav.PAGES.items() if ql in str(pg.title).lower() and nav.page(k) is not None]
     for word, ks in ALIASES.items():
         if word in ql or ql in word:
             keys += ks
     seen, out = set(), []
     for k in keys:
-        if k in nav.PAGES and k not in seen:
+        if k in nav.PAGES and nav.page(k) is not None and k not in seen:
             seen.add(k)
             out.append(k)
     return out
@@ -107,7 +107,7 @@ def render():
         with card("sr_menu", "메뉴", "누르면 해당 화면으로 이동합니다"):
             cols = st.columns(4)
             for i, key in enumerate(menus):
-                cols[i % 4].page_link(nav.page(key), label=f"{nav.page(key).title} ›")
+                nav.link(cols[i % 4], key, label=f"{nav.PAGES[key].title} ›")
 
     if len(camp):
         with card("sr_camp", "캠페인", f"{f.period_txt} · 매체 {f.channel}"):
@@ -117,7 +117,7 @@ def render():
                              "클릭수": NUM(format="localized"), "CTR": NUM("CTR(%)", format="%.2f"),
                              "CPC": NUM("CPC(원)", format="localized"), "전환수": NUM(format="localized"),
                              "전환매출액": NUM("전환 매출(원)", format="localized"), "ROAS": NUM("ROAS(%)", format="%.0f")})
-            st.page_link(nav.page("custom"), label="맞춤 분석에서 자세히 보기 ›")
+            nav.link(st, "custom", label="맞춤 분석에서 자세히 보기 ›")
 
     if len(kws):
         with card("sr_kw", "키워드", f"네이버 파워링크 · {f.period_txt} · 클릭 많은 순 {min(len(kws), LIMIT)}개"):
@@ -126,7 +126,7 @@ def render():
             bc = st.columns(4)
             for i, row in enumerate(top.itertuples(index=False)):
                 # 버튼+st.switch_page는 페이지 이동 직후 첫 클릭이 무시되는 경우가 있어, 링크(page_link)로 키워드를 넘긴다
-                bc[i % 4].page_link(nav.page("keyword_trend"), label=f"{row.키워드} · {row.클릭수:,.0f}회 ›",
+                nav.link(bc[i % 4], "keyword_trend", label=f"{row.키워드} · {row.클릭수:,.0f}회 ›",
                                     query_params={"kw": row.키워드}, width="stretch")
             st.dataframe(kws.head(LIMIT), hide_index=True, width="stretch", height=min(380, 38 * (min(len(kws), LIMIT) + 1) + 4),
                          column_config={"노출수": NUM(format="localized"), "클릭수": NUM(format="localized"),
@@ -138,15 +138,15 @@ def render():
                          column_config={"광고비": NUM("광고비(원)", format="localized"), "클릭수": NUM(format="localized"),
                                         "구매": NUM(format="%d건"), "구매매출": NUM("구매매출(원)", format="localized")})
             c1, c2 = st.columns(2)
-            c1.page_link(nav.page("products"), label="상품 분석 ›")
-            c2.page_link(nav.page("shopping"), label="쇼핑 효율 ›")
+            nav.link(c1, "products", label="상품 분석 ›")
+            nav.link(c2, "shopping", label="쇼핑 효율 ›")
 
     if len(refine):
         cols = [c for c in ["키워드", "광고그룹", "구분", "네이버 월간검색수(합계)", "추천의견", "상세이유", "키워드 ID"] if c in refine.columns]
         with card("sr_refine", "키워드 정제 목록", "analysis/powerlink_refine_result.xlsx '전체분석결과' 탭"):
             st.dataframe(refine[cols].head(LIMIT), hide_index=True, width="stretch",
                          height=min(380, 38 * (min(len(refine), LIMIT) + 1) + 4))
-            st.page_link(nav.page("keyword_refine"), label="파워링크 키워드 정제에서 열기 ›")
+            nav.link(st, "keyword_refine", label="파워링크 키워드 정제에서 열기 ›")
 
     st.markdown(f'<div class="am-foot">표는 각 최대 {LIMIT}개까지 표시합니다. 검색은 대소문자를 구분하지 않고, 이름에 검색어가 들어간 항목을 찾습니다.</div>',
                 unsafe_allow_html=True)
