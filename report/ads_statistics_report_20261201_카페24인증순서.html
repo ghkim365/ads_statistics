@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>카페24 API 재인증(토큰 다시 받기) 순서 (2026-12-01)</title>
+<style>
+  :root {
+    --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --card: #ffffff;
+    --blue: #2563eb; --green: #16a34a; --amber: #d97706; --red: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e5e7eb; color: var(--ink);
+         font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; font-size: 10.5pt; line-height: 1.65; }
+  .page { width: 210mm; min-height: 297mm; margin: 12mm auto; background: var(--card);
+          padding: 16mm 17mm; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.15); }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap;
+           border-bottom: 2px solid var(--ink); padding-bottom: 12px; margin-bottom: 18px; }
+  h1 { font-size: 17pt; margin: 0; letter-spacing: -0.3px; }
+  .meta { color: var(--muted); font-size: 12.5px; text-align: right; }
+  h2 { font-size: 12pt; margin: 20px 0 8px; padding-left: 9px; border-left: 4px solid var(--blue); }
+  h3 { font-size: 10.5pt; margin: 12px 0 4px; }
+  ol, ul { margin: 6px 0; padding-left: 22px; }
+  li { margin: 3px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 6px 0; }
+  th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 700; white-space: nowrap; }
+  code { background: #f1f5f9; border-radius: 4px; padding: 1px 5px; font-size: 9.5pt; word-break: break-all; }
+  pre { background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 10px 14px; font-size: 9pt; white-space: pre-wrap; word-break: break-all; margin: 6px 0; }
+  .box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 8px 0; }
+  .box.warn { border-color: #fcd34d; background: #fffbeb; }
+  .box.ok { border-color: #86efac; background: #f0fdf4; }
+  .box.bad { border-color: #fca5a5; background: #fef2f2; }
+  .note { color: var(--muted); font-size: 12.5px; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .tag.you { background: #dbeafe; color: var(--blue); }
+  .tag.dash { background: #dcfce7; color: var(--green); }
+  .tag.time { background: #fee2e2; color: var(--red); }
+  .tools { position: fixed; top: 14px; right: 14px; display: flex; gap: 6px; z-index: 10; }
+  .tools button { font: 700 13px/1 inherit; padding: 9px 14px; border-radius: 8px; cursor: pointer;
+                  border: 1px solid var(--ink); background: var(--ink); color: #fff; box-shadow: 0 2px 6px rgba(15,23,42,.12); }
+  @media screen and (max-width: 880px) {
+    body { font-size: 10pt; }
+    .page { width: auto; min-height: 0; margin: 0; padding: 64px 16px 24px; box-shadow: none; }
+    table { display: block; overflow-x: auto; }
+    .meta { text-align: left; }
+  }
+  @page { size: A4 portrait; margin: 12mm 0; }
+  @media print {
+    .tools { display: none; }
+    body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page { margin: 0; box-shadow: none; width: 210mm; min-height: 0; padding-top: 4mm; }
+    h2 { break-after: avoid; } table, .box, li, pre { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="tools"><button onclick="window.print()">인쇄 / PDF</button></div>
+<div class="page">
+<header>
+  <h1>카페24 API 재인증(토큰 다시 받기) 순서<br><span style="font-size:12pt;font-weight:600;color:var(--muted)">카페24 개발자센터 · 쇼핑몰 opc4546 (퍼시스 스토어)</span></h1>
+  <div class="meta">작성일 2026-12-01<br>대상: AD MONITOR 대시보드의 카페24 데이터</div>
+</header>
+
+<h2>1. 왜 필요한가 · 언제 하나</h2>
+<ul>
+  <li>대시보드는 카페24 <b>주문 API</b>와 <b>애널리틱스 API</b>로 유입·방문자·구매자·상품·이동 경로·쇼핑몰 실제 매출을 가져옵니다. 이때 카페24가 발급한 <b>토큰</b>이 필요합니다.</li>
+  <li>토큰은 두 가지입니다: <b>접근 토큰</b>(2시간) · <b>갱신 토큰</b>(2주). 대시보드는 접근 토큰이 만료되면 갱신 토큰으로 자동으로 새로 받습니다.</li>
+  <li>아래 경우에는 자동 갱신이 안 되어 <b>이 문서대로 재인증</b>해야 합니다.
+    <ul>
+      <li>대시보드·수집기를 <b>2주 넘게</b> 쓰지 않아 갱신 토큰까지 만료된 경우 (오류: <code>invalid_grant: Invalid refresh_token</code>)</li>
+      <li>앱 <b>권한을 새로 추가</b>한 경우 (새 권한은 재인증해야 토큰에 들어감)</li>
+      <li>대시보드 화면에 "카페24 토큰이 만료됐고 갱신에도 실패했습니다. 재인증이 필요합니다."가 보이는 경우</li>
+    </ul>
+  </li>
+</ul>
+<div class="box ok"><b>완료 후 상태 (2026-12-01 기준):</b> 권한 4개(주문·접속통계·매출통계·회원 읽기)로 인증 완료. 유입 분석·방문자 분석·구매자 분석·상품 분석·이동 경로 분석·매출 분석 화면이 위쪽 기간 필터에 맞춰 카페24 실제 값을 보여 줍니다.</div>
+
+<table>
+  <tr><th>단계</th><th>어디서</th><th>누가</th></tr>
+  <tr><td>2. 개발자센터 로그인 · 앱 찾기</td><td>카페24 개발자센터</td><td><span class="tag you">직접</span></td></tr>
+  <tr><td>3. 권한(쇼핑몰 운영자 권한) 확인 · 저장</td><td>앱 › 개발정보</td><td><span class="tag you">직접</span></td></tr>
+  <tr><td>4. 테스트 실행 (쇼핑몰에 권한 반영)</td><td>앱 › 개발정보</td><td><span class="tag you">직접</span></td></tr>
+  <tr><td>5. 인증 코드 받기</td><td>브라우저 (인증 페이지 버튼)</td><td><span class="tag you">직접</span></td></tr>
+  <tr><td>6. 토큰 교환 <span class="tag time">1분 안에</span></td><td>이 PC 명령 창</td><td><span class="tag you">직접</span></td></tr>
+  <tr><td>7. 연결 확인</td><td>명령 창 · 대시보드</td><td><span class="tag dash">대시보드</span></td></tr>
+</table>
+<table>
+  <tr><th>바로가기</th><th>주소</th></tr>
+  <tr><td>카페24 개발자센터</td><td><a href="https://developers.cafe24.com">https://developers.cafe24.com</a></td></tr>
+  <tr><td>App 관리 (앱 목록)</td><td><a href="https://developers.cafe24.com/admin/apps/front/manage">developers.cafe24.com/admin/apps/front/manage</a></td></tr>
+  <tr><td>앱 개발정보 (권한 · Redirect URI · 저장 · 테스트 실행)</td><td><a href="https://developers.cafe24.com/admin/apps/front/develop?client_id=rdU2xUS6OJ7hZHTJp7jsOB">developers.cafe24.com/admin/apps/front/develop?client_id=rdU2xUS6OJ7hZHTJp7jsOB</a></td></tr>
+  <tr><td>인증 페이지 (5단계)</td><td><code>logs\cafe24_auth.html</code> — 6단계 명령 <code>url</code>로 만들어짐</td></tr>
+</table>
+
+<table>
+  <tr><th>항목</th><th>값</th></tr>
+  <tr><td>쇼핑몰 ID (mall_id)</td><td><code>opc4546</code> (= fursys-store.com)</td></tr>
+  <tr><td>앱 이름 · 상태</td><td><code>Kongganopc Ads Dashboard</code> · 제작중 (판매 심사 필요 없음)</td></tr>
+  <tr><td>Client ID</td><td><code>rdU2xUS6OJ7hZHTJp7jsOB</code></td></tr>
+  <tr><td>Redirect URI · App URL</td><td><code>https://opc4546.cafe24.com</code></td></tr>
+  <tr><td>설정 파일 (토큰 저장 위치)</td><td><code>E:\Antigravity\ads_statistics\_COMMON\cafe24_api_config.json</code> (GitHub에 올라가지 않음)</td></tr>
+  <tr><td>도구</td><td><code>E:\Antigravity\ads_statistics\cafe24_token_exchange.py</code></td></tr>
+</table>
+<p class="note">카페24 화면의 메뉴 이름·위치는 업데이트로 조금씩 바뀔 수 있습니다. 이름이 다르면 비슷한 메뉴(Apps › App 관리 › 개발정보 › 권한)를 찾으면 됩니다.</p>
+
+<h2>2. 개발자센터 로그인 · 앱 찾기</h2>
+<ol>
+  <li><a href="https://developers.cafe24.com">developers.cafe24.com</a>에 <b>앱을 만든 개발자 계정</b>으로 로그인합니다. (쇼핑몰 관리자 계정과 다를 수 있음)</li>
+  <li>왼쪽 <b>메뉴 전체보기</b> › <b>Products › Apps › App 관리</b>를 누릅니다.</li>
+  <li>앱 카드 <b>Kongganopc Ads Dashboard</b>(제작중)의 아래쪽 <b>개발정보</b>를 누릅니다.</li>
+</ol>
+<div class="box warn"><b>헷갈리기 쉬운 곳:</b> 메뉴 전체보기의 <b>Sales › 주문/매출 관리</b>(쇼핑몰별 구매내역·결제/환불내역)는 앱을 <b>판매</b>할 때 보는 메뉴입니다. 권한 설정과 관계없습니다.</div>
+
+<h2>3. 권한(쇼핑몰 운영자 권한) 확인 · 저장</h2>
+<p>개발정보 화면 아래쪽 <b>권한선택 (쇼핑몰 운영자)</b> 표에 아래 항목이 <b>읽기권한</b>으로 있어야 합니다. 없으면 분류 드롭다운에서 고르고 <b>추가</b> → 권한을 <b>읽기권한</b>으로 둡니다.</p>
+<table>
+  <tr><th>분류</th><th>권한</th><th>요청 이름 (scope)</th><th>대시보드에서 쓰는 곳</th></tr>
+  <tr><td>주문(Order)</td><td>읽기권한</td><td><code>mall.read_order</code></td><td>주문 상세 · 연결 확인</td></tr>
+  <tr><td>회원(Customer)</td><td>읽기권한</td><td><code>mall.read_customer</code></td><td>구매자 분석</td></tr>
+  <tr><td>매출통계(Salesreport)</td><td>읽기권한</td><td><code>mall.read_salesreport</code></td><td>매출 분석</td></tr>
+  <tr><td>접속통계(Analytics)</td><td>읽기권한</td><td><code>mall.read_analytics</code></td><td>유입 · 방문자 · 상품 · 이동 경로 · 쇼핑몰 실제 매출</td></tr>
+  <tr><td>앱(Application) · 상품(Product)</td><td>기본 등록</td><td>—</td><td>그대로 둠</td></tr>
+</table>
+<div class="box bad"><b>OIDC 사용(openid)은 끕니다.</b> 화면 아래 "권한선택 (쇼핑몰 고객 - OIDC)"은 쇼핑몰 <b>고객이 로그인</b>하는 기능용입니다. 대시보드는 운영자 입장에서 데이터를 읽기만 하므로 필요 없습니다. "쇼핑몰 회원 주문(Order) 정보(Customer_order)" 같은 <b>고객 권한도 추가하지 않습니다.</b> 고객 권한을 넣지 않았다면 OIDC를 꺼도 지워지는 것은 없습니다.</div>
+<ol>
+  <li>같은 화면 위쪽 <b>Redirect URI(s)</b>가 <code>https://opc4546.cafe24.com</code>인지 확인합니다. (인증 코드가 이 주소로 돌아옵니다)</li>
+  <li>화면 <b>오른쪽 위 파란 "저장"</b>을 누르고 저장 완료 메시지를 확인합니다.</li>
+</ol>
+
+<h2>4. 테스트 실행 (쇼핑몰에 권한 반영)</h2>
+<ol>
+  <li>"저장" 바로 옆 <b>"테스트 실행"</b>을 누릅니다.</li>
+  <li>창에 쇼핑몰 ID <code>opc4546</code> · <code>.cafe24.com</code>을 넣고 <b>실행</b>합니다.</li>
+  <li>권한 동의 화면이 나오면 동의합니다. 끝나면 쇼핑몰 주소로 넘어갑니다.</li>
+</ol>
+<div class="box ok"><b>정상:</b> 주소가 <code>https://opc4546.cafe24.com/?lang=ko_KR&amp;mall_id=opc4546&amp;…&amp;user_type=P&amp;hmac=…</code>처럼 바뀌고 쇼핑몰 첫 화면이 보이면 앱이 쇼핑몰에 설치된 것입니다. 이 주소에는 <code>code</code>가 없는 것이 정상입니다 (코드는 5단계에서 받음).</div>
+<p class="note">제작중인 앱은 권한을 바꾼 뒤 이 단계를 거쳐야 새 권한이 쇼핑몰에 반영됩니다. 건너뛰면 5단계에서 <code>invalid_scope</code> 오류가 납니다 (2026-12-01에 실제로 겪은 원인).</p>
+
+<h2>5. 인증 코드 받기</h2>
+<ol>
+  <li>이 PC에서 명령 창을 열고 인증 페이지를 만듭니다 (Claude Code 대화창에서는 맨 앞에 <code>!</code>를 붙여 입력):
+<pre>cd /d E:\Antigravity\ads_statistics
+E:\Antigravity\.venv_Administrator\Scripts\python.exe cafe24_token_exchange.py url</pre>
+    → 브라우저에 <b>"카페24 재인증"</b> 페이지(<code>logs\cafe24_auth.html</code>)가 열립니다.</li>
+  <li><b>"권한 4개로 인증하기"</b> 버튼을 누릅니다. 관리자 로그인·권한 동의 화면이 나오면 진행합니다.</li>
+  <li>쇼핑몰 화면으로 넘어가면 <b>주소창 주소 전체를 복사</b>합니다. 아래처럼 <code>?code=</code>가 있어야 합니다.
+<pre>https://opc4546.cafe24.com/?code=W03t…&amp;state=admonitor&amp;iss=https%3A%2F%2Fopc4546.cafe24api.com</pre></li>
+</ol>
+<div class="box warn"><b>주의:</b> 인증 주소를 채팅·메모에서 직접 복사해 붙이면 <b>주소가 중간에서 잘려</b> "파라미터 redirect_uri를 추가해주세요"(API 인증에 실패하였습니다) 오류가 납니다. 반드시 인증 페이지의 <b>버튼</b>으로 여세요.</div>
+
+<h2>6. 토큰 교환 <span class="tag time">코드를 받은 뒤 1분 안에</span></h2>
+<ol>
+  <li>복사한 주소를 따옴표 안에 넣어 실행합니다:
+<pre>E:\Antigravity\.venv_Administrator\Scripts\python.exe cafe24_token_exchange.py "복사한 주소 전체"</pre></li>
+  <li><b>성공 메시지</b>를 확인합니다:
+<pre>성공: 토큰 저장 완료 → E:\Antigravity\ads_statistics\_COMMON\cafe24_api_config.json
+받은 권한: ['mall.read_order', 'mall.read_analytics', 'mall.read_salesreport', 'mall.read_customer']</pre></li>
+</ol>
+<p class="note">인증 코드는 <b>1분 동안 한 번만</b> 쓸 수 있습니다. 시간이 지났거나 실패하면 5단계의 버튼을 다시 눌러 새 코드를 받으세요.</p>
+<div class="box warn"><b>명령에 <code>python</code>만 쓰지 마세요.</b> 이 PC에서 <code>python</code>은 Windows 스토어 바로가기로 연결돼 "Python"만 출력하고 아무것도 하지 않습니다. 위처럼 <b>가상환경 경로</b>(<code>E:\Antigravity\.venv_Administrator\Scripts\python.exe</code>)로 실행합니다.</div>
+
+<h2>7. 연결 확인</h2>
+<ol>
+  <li>명령 창에서:
+<pre>E:\Antigravity\.venv_Administrator\Scripts\python.exe cafe24_token_exchange.py check</pre>
+    → <code>주문 API: HTTP 200  /  애널리틱스 API: HTTP 200</code>이면 정상입니다.</li>
+  <li>대시보드(<code>localhost:8508</code>)에서 <b>유입 분석</b>을 열어 "전체 유입(방문)"과 "검색엔진 · 채널별 유입" 숫자가 보이는지 확인합니다. (카페24 데이터는 10분 동안 저장해 두고 씀 — 바로 안 바뀌면 사이드바 "데이터 새로고침")</li>
+</ol>
+
+<h2>8. 문제 해결 (2026-12-01에 실제로 겪은 오류 포함)</h2>
+<table>
+  <tr><th style="width:34%">증상</th><th>원인 · 해결</th></tr>
+  <tr><td>승인 후 주소에 <code>error=invalid_scope</code><br>("The scope added by Cafe24 Developers is invalid")</td><td>요청한 권한이 앱에 <b>저장·반영되지 않음</b>. ① 3단계 권한 표 확인 ② OIDC 끄기 ③ <b>저장</b> ④ <b>테스트 실행</b>(4단계) 후 다시 인증. 그래도 나오면 인증 페이지의 <b>"주문 권한만으로 인증하기"</b>로 시도해 어느 권한이 문제인지 좁힙니다.</td></tr>
+  <tr><td>"API 인증에 실패하였습니다 · 파라미터 redirect_uri를 추가해주세요"</td><td>인증 주소가 <b>잘림</b>. 주소를 직접 붙이지 말고 인증 페이지 <b>버튼</b>으로 엽니다 (5단계).</td></tr>
+  <tr><td>승인했는데 쇼핑몰 화면만 나오고 주소에 <code>code</code>가 없음</td><td>대부분 <code>error=…</code>로 돌아온 경우입니다. 주소창 전체를 확인하세요. 주소창이 바뀌어 보이지 않으면 <b>Ctrl+H 방문 기록</b> 또는 <b>시크릿 창 + F12 › Network › Preserve log</b>에서 <code>code=</code>·<code>error</code>를 검색합니다.</td></tr>
+  <tr><td>"OIDC 사용을 선택해야 쇼핑몰 고객 권한을 추가할 수 있습니다"</td><td>고객 권한용 안내입니다. 대시보드는 <b>운영자 권한</b>만 쓰므로 OIDC는 끄고 고객 권한은 추가하지 않습니다.</td></tr>
+  <tr><td>교환 실패 <code>invalid_grant</code> (코드 교환 시)</td><td>코드가 <b>1분 지났거나 이미 사용</b>됨. 새 코드를 받아 바로 실행.</td></tr>
+  <tr><td>대시보드: "토큰이 만료됐고 갱신에도 실패" / <code>invalid_grant: Invalid refresh_token</code></td><td>갱신 토큰(2주)까지 만료. 이 문서 5~7단계로 재인증 (권한 변경이 없으면 2~4단계는 생략 가능).</td></tr>
+  <tr><td>예전 <code>cafe24_token_exchange.py</code> 실행 시 아무 일도 없음 · 경로 오류</td><td>예전 버전은 <code>d:\</code> 경로가 고정돼 있었습니다 (D: → E: 이전 후 실패). 2026-12-01 수정본은 <code>_COMMON\cafe24_api_config.json</code>을 자동으로 씁니다.</td></tr>
+</table>
+
+<h2>9. 운영 메모</h2>
+<table>
+  <tr><th>할 일</th><th>방법</th></tr>
+  <tr><td>평소</td><td>할 일 없음. 대시보드가 2시간마다 만료되는 접근 토큰을 갱신 토큰으로 자동 갱신하고 설정 파일에 저장합니다.</td></tr>
+  <tr><td>2주 이상 대시보드를 켜지 않았을 때</td><td>5~7단계 재인증</td></tr>
+  <tr><td>권한을 추가할 때</td><td>3단계(추가·저장) → 4단계(테스트 실행) → 5~7단계</td></tr>
+  <tr><td>개발자 계정 비밀번호를 잊었을 때</td><td>개발자센터 로그인 화면의 계정 찾기. 쇼핑몰 관리자 계정과 별개입니다.</td></tr>
+</table>
+<h3>카페24 애널리틱스 API로 받을 수 있는 것 / 없는 것</h3>
+<table>
+  <tr><th>받을 수 있음</th><th>받을 수 없음 (대시보드에 "API 미제공"으로 표시)</th></tr>
+  <tr><td>일별 방문·신규·재방문·순방문자·페이지뷰 · 유입 도메인별 방문·주문·매출 · 유입 검색어별 방문·매출 · 광고 채널별 매출 · 시간대별 주문 · 회원/비회원 매출 · 상품별 판매·조회·장바구니 · 페이지(URL)별 조회</td>
+      <td>체류시간 · 연령·지역별 매출 · 결제수단 구분(모든 주문이 <code>deferpay</code>로 옴) · 쇼핑몰 상품분류별 집계 · 구매 퍼널(Premium 전용)</td></tr>
+</table>
+<p class="note">구글·네이버 경유 매출은 <b>광고와 일반 검색을 합친 값</b>입니다. 광고만 따로 보려면 광고 링크에 UTM을 붙여야 합니다 (UTM 매니저 메뉴).</p>
+<p class="note">참고 캡처: <code>H:\Antigravity_captured\ads_statistics_cafe24_developers-2026-12-01_01~07.png</code> (메뉴 위치 · 앱 목록 · 권한 표 · 오류 화면 · 테스트 실행)</p>
+</div>
+</body>
+</html>
