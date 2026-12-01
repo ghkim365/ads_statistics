@@ -4,12 +4,13 @@ views/sales.py — 매출 분석 (시안: renewal/13th_매출 분석)
 + 기존 '📈 성과 분석 대시보드' 탭의 일별 광고비·클릭 추이, 캠페인별 지출 점유율을 옮겼다.
 
 광고 데이터로 만들 수 있는 카드만 실데이터로 그리고, 카페24 주문 데이터가 필요한 카드
-(구매단계·결제수단·연령·지역)는 '데이터 연결 필요'로 둔다.
+(쇼핑몰 실제 매출은 카페24 애널리틱스 유입 채널별 매출로 표시 · 결제수단·연령·지역은 API가 구분해 주지 않음)
 """
 
 import pandas as pd
 import streamlit as st
 
+from core import cafe24
 from core.data import by_period, summarize
 from ui import charts, nav
 from ui.components import apply_filters, card, empty_state, filter_bar, kpi_row, page_title, summary_table
@@ -110,9 +111,23 @@ def render():
                                         "전환 매출": rv3["전환매출액"].map(lambda v: f"{v:,.0f}원"),
                                         "ROAS": (rv3["전환매출액"] / rv3["광고비(원)"].where(rv3["광고비(원)"] > 0) * 100)
                                         .map(lambda v: "-" if pd.isna(v) else f"{v:,.0f}%")}))
-    with c6, card("sales_cafe24", "구매단계 · 결제수단 · 연령 · 지역", "카페24 주문 데이터가 필요한 분석"):
-        for t in ["구매단계 분석 (장바구니 → 주문서 → 결제)", "결제수단 분석", "연령별 매출 분석", "지역별 매출 분석"]:
-            empty_state("데이터 연결 필요", t)
-            st.write("")
-        st.markdown('<div class="am-foot">cafe24_analytics_collector.py로 주문 데이터를 수집할 수 있는지 확인한 뒤 연결합니다.</div>',
-                    unsafe_allow_html=True)
+    with c6, card("sales_cafe24", "쇼핑몰 실제 매출 · 유입 채널별", f"카페24 애널리틱스 · {f.period_txt}"):
+        ds, err = cafe24.frame("visitpaths/domainsales", f.start, f.end, num=["order_count", "order_amount"])
+        if err:
+            empty_state("카페24 데이터를 불러오지 못했습니다", err)
+        elif ds.empty:
+            empty_state("이 기간에 쇼핑몰 주문이 없습니다", "")
+        else:
+            g = (ds.assign(채널=ds["domain"].map(cafe24.engine_of)).groupby("채널", as_index=False)
+                 [["order_count", "order_amount"]].sum().sort_values("order_amount", ascending=False))
+            tot = g["order_amount"].sum()
+            st.markdown(f'<div class="am-foot" style="margin:0 0 6px">쇼핑몰 실제 매출 <b>{tot:,.0f}원</b> '
+                        f'({g["order_count"].sum():,.0f}건) · 왼쪽 광고 매출은 광고 매체 집계라 기준이 다릅니다.</div>',
+                        unsafe_allow_html=True)
+            charts.show(charts.hbar_chart(g["채널"], g["order_amount"], fmt=lambda v: f"{v / 10000:,.0f}만원"), key="sales_ch")
+            summary_table(pd.DataFrame({"유입 채널": g["채널"], "주문": g["order_count"].map(lambda v: f"{v:,.0f}건"),
+                                        "매출": g["order_amount"].map(lambda v: f"{v:,.0f}원"),
+                                        "비중": (g["order_amount"] / tot * 100).map(lambda v: f"{v:.1f}%")}))
+        st.markdown('<div class="am-foot">구글·네이버는 광고와 일반 검색을 합친 값입니다. 구매 단계(상품 상세 → 장바구니 → 주문서 → '
+                    '주문 완료)는 \'이동 경로 분석\'에서 볼 수 있습니다. 결제수단·연령·지역별 매출은 카페24 애널리틱스 API가 '
+                    '구분해 주지 않습니다.</div>', unsafe_allow_html=True)

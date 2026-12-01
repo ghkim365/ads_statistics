@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-core/cafe24.py — 카페24 API 연결 상태 확인 (읽기 전용, 토큰 갱신·저장 없음)
+core/cafe24.py — 카페24 API 연결 상태 확인 + 카페24 애널리틱스 조회 (읽기 전용)
+analytics()는 토큰이 만료(401)되면 갱신 토큰으로 새 토큰을 받아 _COMMON/cafe24_api_config.json 에 저장한다.
 
 주의: cafe24_analytics_collector.fetch_cafe24_channel_breakdown()은 주문이 0건이면 고정 벤치마크 값을,
 매체 구분이 안 되면 고정 비율(49.1% / 46.5% / 4.4%)로 나눈 값을 돌려준다. 리뉴얼 화면에서는 이 함수를 쓰지 않는다.
@@ -75,3 +76,96 @@ def notice(what: str):
     if not s["ok"]:
         info_banner(f"{what}은(는) 카페24 애널리틱스 데이터가 필요합니다. 현재 상태: {s['msg']}")
     return s["ok"]
+
+
+# ─────────────────────────────────────────────
+# 카페24 애널리틱스 API (실시간 값) — 2026-12-01 재연결 후 추가
+#   https://ca-api.cafe24data.com/<endpoint>?mall_id&start_date&end_date&limit&offset
+#   쓸 수 있는 endpoint: visitors/view·unique·pageview, pages/view, visitpaths/domains·domainsales·adsales·
+#   keywords·keywordsales, sales/times·orderdetails, members/sales, products/view·sales, carts/action
+#   (체류시간·연령·지역·분류별 집계 API는 없음)
+# ─────────────────────────────────────────────
+CA_BASE = "https://ca-api.cafe24data.com"
+
+
+@st.cache_data(ttl=600, show_spinner="카페24 데이터를 불러오는 중...")
+def analytics(endpoint: str, start: str, end: str) -> tuple:
+    """→ (rows: list[dict], error: str). 401이면 갱신 토큰으로 한 번 다시 시도한다(설정 파일의 토큰이 바뀜)."""
+    import time
+    from cafe24_analytics_collector import refresh_access_token
+    cfg = load_cafe24_config()
+    token, mall = cfg.get("access_token"), cfg.get("mall_id")
+    if not token:
+        return [], "카페24 토큰이 없습니다. 재인증이 필요합니다."
+    rows, offset = [], 0
+    while True:
+        params = {"mall_id": mall, "start_date": start, "end_date": end, "limit": 1000, "offset": offset}
+        r = None
+        for attempt in range(4):
+            try:
+                r = requests.get(f"{CA_BASE}/{endpoint}", params=params, timeout=30,
+                                 headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+            except requests.RequestException as e:
+                return rows, f"카페24 애널리틱스에 연결하지 못했습니다 ({type(e).__name__})."
+            if r.status_code == 401 and attempt == 0:
+                token = refresh_access_token()
+                if not token:
+                    return rows, "카페24 토큰이 만료됐고 갱신에도 실패했습니다. 재인증이 필요합니다."
+                continue
+            if r.status_code == 429:
+                time.sleep(1.5)
+                continue
+            break
+        if r.status_code != 200:
+            return rows, f"카페24 애널리틱스 응답 오류 (HTTP {r.status_code})."
+        body = r.json()
+        batch = next(iter(body.values()), []) if body else []
+        rows += batch
+        if len(batch) < 1000:
+            return rows, ""
+        offset += 1000
+
+
+def frame(endpoint: str, start, end, num=()):
+    """analytics() 결과를 (DataFrame, 오류문구)로. num: 숫자로 바꿀 열."""
+    import pandas as pd
+    rows, err = analytics(endpoint, str(start), str(end))
+    df = pd.DataFrame(rows)
+    for c in num:
+        if c in df:
+            df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0)
+    return df, err
+
+
+def engine_of(domain: str) -> str:
+    """유입 도메인 → 검색엔진/채널 이름"""
+    d = (domain or "").lower()
+    if "google" in d:
+        return "구글"
+    if "naver" in d:
+        return "네이버"
+    if "daum" in d or "kakao" in d:
+        return "다음·카카오"
+    if "bing" in d:
+        return "빙"
+    if "chatgpt" in d or "openai" in d:
+        return "ChatGPT"
+    if "참조" in d or not d:
+        return "직접 방문(참조 없음)"
+    return "기타 사이트"
+
+
+PAGE_NAMES = {"/": "메인", "/index.html": "메인", "/product/list.html": "상품 목록", "/product/detail.html": "상품 상세",
+              "/product/search.html": "상품 검색", "/order/basket.html": "장바구니", "/order/orderform.html": "주문서 작성",
+              "/order/order_result.html": "주문 완료", "/member/login.html": "로그인", "/member/join.html": "회원가입",
+              "/myshop/index.html": "마이쇼핑", "/board/index.html": "게시판"}
+
+
+def page_name(url: str) -> str:
+    u = (url or "").split("?")[0]
+    if u in PAGE_NAMES:
+        return PAGE_NAMES[u]
+    parts = u.strip("/").split("/")
+    if u.startswith("/board/") and len(parts) > 1:
+        return f"게시판 · {parts[1]}"
+    return u
