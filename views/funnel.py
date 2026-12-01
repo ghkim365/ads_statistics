@@ -2,8 +2,8 @@
 """
 views/funnel.py — 구매 퍼널 분석 (시안: renewal/12th_구매 퍼널 분석)
 
-카페24 '구매 퍼널 분석'(방문→상세→장바구니→주문서→주문→결제)은 Premium 전용이며 캡처 화면도 샘플 데이터였다
-→ 카페24 퍼널은 만들지 않고, 실제로 있는 퍼널 두 가지를 보여 준다.
+카페24 '구매 퍼널 분석'(Premium 전용)은 쓸 수 없어, 실제로 있는 퍼널 세 가지를 보여 준다.
+  0) 쇼핑몰 퍼널: 방문 → 상품 상세 → 장바구니 → 주문서 → 주문 완료 (카페24 애널리틱스 페이지 방문, 상단 기간 필터)
   1) 광고 퍼널: 노출 → 클릭 → 전환 (구글 시트, 상단 필터 적용)
   2) 네이버 쇼핑광고 퍼널: 노출 → 클릭 → 구매완료 (쇼핑 시트, 수집 기간 합계)
 """
@@ -12,6 +12,7 @@ import pandas as pd
 import streamlit as st
 
 import shopping_efficiency_tab as shop
+from core import cafe24
 from core.data import by_period, campaign_summary, get_sheets_service, summarize
 from ui import charts, nav
 from ui.components import (apply_filters, card, delta_pill, empty_state, filter_bar, info_banner, kpi_row, page_title,
@@ -35,13 +36,48 @@ def _funnel_tiles(steps, prev_steps=None):
     kpi_row(tiles)
 
 
+SHOP_STEPS = [("상품 상세", "/product/detail.html"), ("장바구니", "/order/basket.html"),
+              ("주문서", "/order/orderform.html"), ("주문 완료", "/order/order_result.html")]
+
+
+def _shop_steps(start, end):
+    """카페24 애널리틱스: 방문(visitors/view) → 각 단계 페이지를 본 방문 수(pages/view). → (steps, 오류)"""
+    v, e1 = cafe24.frame("visitors/view", start, end, num=["visit_count"])
+    pg, e2 = cafe24.frame("pages/view", start, end, num=["visit_count"])
+    if v.empty or pg.empty:
+        return None, e1 or e2
+    path = pg["url"].str.split("?").str[0]
+    steps = [("방문", v["visit_count"].sum())] + [(n, pg.loc[path == u, "visit_count"].sum()) for n, u in SHOP_STEPS]
+    return steps, ""
+
+
+def _shop_funnel(f):
+    """카페24 Premium 구매 퍼널 대신, 페이지 방문 데이터로 만든 쇼핑몰 퍼널 (2026-12-01 카페24 재연결 후)"""
+    steps, err = _shop_steps(f.start, f.end)
+    with card("fu_shop_mall", "쇼핑몰 구매 퍼널", f"카페24 애널리틱스 · {f.cmp_txt}"):
+        if not steps:
+            empty_state("카페24 데이터를 불러오지 못했습니다" if err else "이 기간에 방문 데이터가 없습니다", err)
+            return
+        psteps = _shop_steps(f.prev_start, f.prev_end)[0] if f.has_prev else None
+        _funnel_tiles(steps, psteps)
+        c1, c2 = st.columns([1.3, 1])
+        with c1:
+            charts.show(charts.funnel_chart(steps), key="fu_mall_chart")
+        with c2:
+            summary_table(pd.DataFrame({"단계": [s for s, _ in steps], "방문": [f"{v:,.0f}회" for _, v in steps],
+                                        "방문 대비": [f"{v / steps[0][1] * 100:.2f}%" if steps[0][1] else "-" for _, v in steps]}))
+        st.markdown('<div class="am-foot">각 단계 페이지(상품 상세·장바구니·주문서·주문 완료)를 본 방문 수입니다. 카페24 Premium의 '
+                    '구매 퍼널처럼 같은 방문을 끝까지 따라가는 값은 아니어서, 단계 사이의 비율은 흐름을 보는 참고값입니다.</div>',
+                    unsafe_allow_html=True)
+
+
 def render():
     data = nav.data()
     f = filter_bar(data, export_name="funnel")
     cur, prev, _ = apply_filters(data, f)
-    page_title("구매 퍼널 분석", "광고 퍼널(실데이터) · 카페24 구매 퍼널은 Premium 전용")
-    info_banner("카페24 애널리틱스의 구매 퍼널(방문 → 상세페이지 → 장바구니 → 주문서 → 결제)은 Premium 전용이라 "
-                "현재 요금제에서는 실제 값이 나오지 않습니다(캡처 화면도 샘플 데이터). 아래는 광고 데이터로 만든 퍼널입니다.")
+    page_title("구매 퍼널 분석", "쇼핑몰 퍼널(카페24 애널리틱스) · 광고 퍼널(광고 매체)")
+    _shop_funnel(f)
+    st.write("")
     if cur.empty:
         empty_state("선택한 조건의 광고 데이터가 없습니다", "")
         return
