@@ -52,7 +52,7 @@ nav.PAGES.update(home=home_page, legacy=legacy_page, sales=sales_page, shopping=
 sections = {
     "AD MONITOR 운영": [shop_page, bid_page, waste_page,
                         C("keyword_trend", "키워드 트렌드", keyword_trend.render),
-                        C("keyword_refine", "파워링크 키워드 정제", keyword_refine.render), legacy_page],
+                        C("keyword_refine", "파워링크 키워드 정제", keyword_refine.render)],
     "광고 애널리틱스": [home_page, C("search", "통합 검색", search.render)],
     "리포트": [
         C("realtime", "실시간 리포트", reports.realtime),
@@ -89,6 +89,8 @@ sections = {
         C("brand_app", "브랜드앱 분석", settings_pages.brand_app),
         C("google_yt", "구글 & 유튜브", settings_pages.google_yt),
     ],
+    # 옛 대시보드 전체(모든 탭)가 한 페이지에 있어 별도 카테고리로 분리 — 권한 관리에서 사람별로 따로 허용
+    "기존 화면": [legacy_page],
 }
 
 # ── 접속자별 메뉴 권한 (core/access.py · 설정은 관리자 > 접속자 권한 관리) ──
@@ -116,6 +118,14 @@ if not sections:
 # 기본 화면(대시보드)이 권한 밖이면 Streamlit이 첫 허용 메뉴를 기본 화면으로 쓴다
 
 pg = st.navigation(sections, position="sidebar", expanded=True)
+
+# 접속 계정 표시 (외부 로그인 사용자는 로그아웃 링크도)
+with st.sidebar:
+    if _real_user["kind"] == "email":
+        st.caption(f"👤 {_real_user['name']} · {_real_user['email']}  \n"
+                   "[로그아웃](/cdn-cgi/access/logout)")
+    else:
+        st.caption(f"👤 {_real_user['name']}")
 
 if _preview:
     with st.sidebar:

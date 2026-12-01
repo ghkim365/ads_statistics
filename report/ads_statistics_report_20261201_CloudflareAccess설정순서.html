@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대시보드 외부 접속 로그인(Cloudflare Access) 설정 순서 (2026-12-01)</title>
+<style>
+  :root {
+    --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --card: #ffffff;
+    --blue: #2563eb; --green: #16a34a; --amber: #d97706; --red: #dc2626;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e5e7eb; color: var(--ink);
+         font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; font-size: 10.5pt; line-height: 1.65; }
+  .page { width: 210mm; min-height: 297mm; margin: 12mm auto; background: var(--card);
+          padding: 16mm 17mm; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.15); }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap;
+           border-bottom: 2px solid var(--ink); padding-bottom: 12px; margin-bottom: 18px; }
+  h1 { font-size: 17pt; margin: 0; letter-spacing: -0.3px; }
+  .meta { color: var(--muted); font-size: 12.5px; text-align: right; }
+  h2 { font-size: 12pt; margin: 20px 0 8px; padding-left: 9px; border-left: 4px solid var(--blue); }
+  h3 { font-size: 10.5pt; margin: 12px 0 4px; }
+  ol, ul { margin: 6px 0; padding-left: 22px; }
+  li { margin: 3px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 6px 0; }
+  th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; font-weight: 700; white-space: nowrap; }
+  code { background: #f1f5f9; border-radius: 4px; padding: 1px 5px; font-size: 9.5pt; }
+  .box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 8px 0; }
+  .box.warn { border-color: #fcd34d; background: #fffbeb; }
+  .box.ok { border-color: #86efac; background: #f0fdf4; }
+  .note { color: var(--muted); font-size: 12.5px; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .tag.you { background: #dbeafe; color: var(--blue); }
+  .tag.dash { background: #dcfce7; color: var(--green); }
+  .tools { position: fixed; top: 14px; right: 14px; display: flex; gap: 6px; z-index: 10; }
+  .tools button { font: 700 13px/1 inherit; padding: 9px 14px; border-radius: 8px; cursor: pointer;
+                  border: 1px solid var(--ink); background: var(--ink); color: #fff; box-shadow: 0 2px 6px rgba(15,23,42,.12); }
+  @media screen and (max-width: 880px) {
+    body { font-size: 10pt; }
+    .page { width: auto; min-height: 0; margin: 0; padding: 64px 16px 24px; box-shadow: none; }
+    table { display: block; overflow-x: auto; }
+    .meta { text-align: left; }
+  }
+  @page { size: A4 portrait; margin: 12mm 0; }
+  @media print {
+    .tools { display: none; }
+    body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page { margin: 0; box-shadow: none; width: 210mm; min-height: 0; padding-top: 4mm; }
+    h2 { break-after: avoid; } table, .box, li { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="tools"><button onclick="window.print()">인쇄 / PDF</button></div>
+<div class="page">
+<header>
+  <h1>대시보드 외부 접속 로그인 설정 순서<br><span style="font-size:12pt;font-weight:600;color:var(--muted)">Cloudflare Access · fursys-ads.ramines.com</span></h1>
+  <div class="meta">작성일 2026-12-01<br>대상: AD MONITOR 대시보드 (localhost:8508)</div>
+</header>
+
+<h2>1. 왜 필요한가 (현재 상태)</h2>
+<ul>
+  <li>지금은 <b>주소만 알면 누구나</b> 어떤 브라우저로든 대시보드 전체 메뉴를 볼 수 있습니다.</li>
+  <li>터널(<code>cloudflared-ads</code> 서비스)은 외부 요청을 8508로 넘기기만 하고, 로그인 단계가 없습니다.</li>
+  <li>대시보드의 권한 설정도 꺼져 있습니다: <code>인증 도메인</code> 비어 있음, 미인증 방문자 = <b>전체 메뉴 허용</b>.</li>
+</ul>
+<div class="box ok"><b>설정 후 동작:</b> 외부 주소로 들어오면 Cloudflare 로그인 화면이 먼저 뜨고 → 허용한 이메일로 받은 6자리 코드를 입력해야 들어옵니다 → 대시보드는 그 이메일에 맞는 메뉴만 보여 줍니다. 이 PC에서 <code>localhost:8508</code>로 열면 지금처럼 로그인 없이 관리자입니다.</div>
+
+<table>
+  <tr><th>단계</th><th>어디서</th><th>누가</th></tr>
+  <tr><td>2. Zero Trust 시작 (최초 1회)</td><td>Cloudflare 대시보드</td><td><span class="tag you">직접</span></td></tr>
+  <tr><td>3. 로그인 방법(One-time PIN) 확인</td><td>Cloudflare Zero Trust</td><td><span class="tag you">직접</span></td></tr>
+  <tr><td>4. Access 애플리케이션 + 허용 이메일 정책</td><td>Cloudflare Zero Trust</td><td><span class="tag you">직접</span></td></tr>
+  <tr><td>5. 외부 접속 테스트</td><td>휴대폰·다른 PC 브라우저</td><td><span class="tag you">직접</span></td></tr>
+  <tr><td>6. 대시보드 권한 연결</td><td>대시보드 [접속자 권한 관리] 화면</td><td><span class="tag dash">대시보드</span></td></tr>
+</table>
+<table>
+  <tr><th>바로가기</th><th>주소 (ramines.com 관리 계정으로 로그인 상태에서)</th></tr>
+  <tr><td>2단계 Zero Trust 시작</td><td><a href="https://one.dash.cloudflare.com/68c2f5e55eb61025c5ec0e7b715f3ab6">one.dash.cloudflare.com/68c2f5e55eb61025c5ec0e7b715f3ab6</a></td></tr>
+  <tr><td>3단계 로그인 방법</td><td><a href="https://one.dash.cloudflare.com/68c2f5e55eb61025c5ec0e7b715f3ab6/settings/authentication">…/settings/authentication</a></td></tr>
+  <tr><td>4단계 애플리케이션</td><td><a href="https://one.dash.cloudflare.com/68c2f5e55eb61025c5ec0e7b715f3ab6/access/apps">…/access/apps</a></td></tr>
+  <tr><td>6단계 대시보드 권한</td><td><a href="http://localhost:8508/access_admin">http://localhost:8508/access_admin</a> (이 PC에서만)</td></tr>
+</table>
+<p class="note">Cloudflare 화면의 메뉴 이름·위치는 업데이트로 조금씩 바뀝니다. 이름이 다르면 비슷한 메뉴(Access → Applications / Policies)를 찾으면 됩니다.</p>
+
+<h2>2. Zero Trust 시작 (최초 1회)</h2>
+<ol>
+  <li><a href="https://dash.cloudflare.com">dash.cloudflare.com</a>에 <code>ramines.com</code>을 관리하는 계정으로 로그인합니다.</li>
+  <li>왼쪽 메뉴에서 <b>Zero Trust</b>를 엽니다.</li>
+  <li>처음이면 <b>팀 이름(team name)</b>을 정하라고 나옵니다. 예: <code>fursys-ads</code> → 로그인 주소가 <code>fursys-ads.cloudflareaccess.com</code>이 됩니다 (아무 이름이나 가능, 나중에 바꿀 수 있음).</li>
+  <li>요금제는 <b>Free</b>(50명까지 무료)를 고릅니다. 이 단계에서 결제 수단(카드) 등록을 요구할 수 있지만 Free 요금제는 청구되지 않습니다.</li>
+</ol>
+
+<h2>3. 로그인 방법 확인 — One-time PIN</h2>
+<ol>
+  <li>Zero Trust → <b>Settings → Authentication</b> (또는 Integrations → Identity providers)로 갑니다.</li>
+  <li>Login methods에 <b>One-time PIN</b>이 있는지 확인하고, 없으면 <b>Add new → One-time PIN</b>으로 추가합니다.</li>
+</ol>
+<p class="note">One-time PIN = 이메일을 입력하면 6자리 코드를 메일로 보내 주는 방식. 비밀번호를 따로 만들 필요가 없습니다. 나중에 Google 계정 로그인 등을 추가할 수도 있습니다.</p>
+
+<h2>4. Access 애플리케이션 만들기</h2>
+<h3>4-1. 애플리케이션 추가</h3>
+<ol>
+  <li>Zero Trust → <b>Access → Applications → Add an application</b>.</li>
+  <li>종류는 <b>Self-hosted</b>를 고릅니다.</li>
+  <li>입력값:
+    <table>
+      <tr><th>항목</th><th>값</th></tr>
+      <tr><td>Application name</td><td><code>AD MONITOR 대시보드</code> (자유)</td></tr>
+      <tr><td>Session Duration</td><td><code>24 hours</code> 권장 (이 시간마다 코드를 다시 받음. 1 week까지 가능)</td></tr>
+      <tr><td>Public hostname (도메인)</td><td>Subdomain <code>fursys-ads</code> · Domain <code>ramines.com</code> · Path는 <b>비워 둠</b> (사이트 전체 보호)</td></tr>
+    </table>
+  </li>
+</ol>
+<h3>4-2. 정책(Policy) — 누구를 들여보낼지</h3>
+<ol>
+  <li>Policy name: <code>허용 사용자</code> · Action: <b>Allow</b>.</li>
+  <li>Include 규칙을 추가:
+    <ul>
+      <li>특정 사람만: <b>Selector = Emails</b>, Value에 허용할 이메일을 하나씩 입력 (관리자 본인 이메일 포함).</li>
+      <li>회사 메일 전체: <b>Selector = Emails ending in</b>, Value <code>@회사도메인</code>.</li>
+    </ul>
+  </li>
+  <li>로그인 방법이 One-time PIN으로 선택돼 있는지 확인하고 <b>Save</b>(또는 Add application)를 누릅니다.</li>
+</ol>
+<div class="box warn"><b>주의:</b> Include에 <code>Everyone</code>을 넣으면 아무 이메일이나 코드를 받아 들어올 수 있어 의미가 없습니다. 반드시 이메일 목록이나 회사 도메인으로 제한하세요.</div>
+
+<h2>5. 외부 접속 테스트</h2>
+<ol>
+  <li><b>휴대폰(와이파이 끔)이나 다른 PC의 시크릿 창</b>에서 <code>https://fursys-ads.ramines.com</code>을 엽니다.</li>
+  <li>Cloudflare 로그인 화면이 뜨면 정상입니다. 허용한 이메일을 입력 → 메일로 온 6자리 코드 입력 → 대시보드가 열리는지 확인합니다.</li>
+  <li><b>허용하지 않은 이메일</b>로도 시도해 봅니다 → 코드가 오지 않거나 "접근 거부"가 나와야 합니다.</li>
+</ol>
+<p class="note">이 PC에서 <code>localhost:8508</code>로 여는 것은 Cloudflare를 거치지 않으므로 로그인 화면이 뜨지 않는 것이 정상입니다.</p>
+
+<h2>6. 대시보드 권한 연결</h2>
+<p>여기까지 하면 사이트 출입은 막혔지만, 대시보드는 아직 누가 들어왔는지 구분하지 않습니다(들어온 사람 모두 전체 메뉴). 이메일별 메뉴 권한을 쓰려면:</p>
+<ol>
+  <li>이 PC에서 <code>http://localhost:8508</code>을 열고 <b>[접속자 권한 관리]</b> 화면으로 갑니다.</li>
+  <li><b>관리자 · 인증 설정</b> 카드:
+    <ul>
+      <li>인증 도메인: <code>fursys-ads.ramines.com</code></li>
+      <li>관리자 이메일: 외부에서도 모든 메뉴·권한 관리를 볼 이메일 (한 줄에 하나)</li>
+    </ul>
+  </li>
+  <li><b>사용자별 허용 카테고리</b> 표: 이메일·이름을 넣고 볼 수 있는 카테고리에 체크합니다. (4-2에서 허용한 이메일과 맞춰 주세요.)</li>
+  <li><b>미인증 방문자 · 미등록 이메일</b> 카드: "전체 메뉴 보여 주기"를 <b>끄고</b> 허용 카테고리를 비워 두거나 최소한으로 고릅니다. → 표에 없는 사람은 메뉴가 보이지 않습니다.</li>
+  <li><b>저장</b> → 외부 접속자가 새로고침하면 상단에 자기 이메일이 보이고 허용된 메뉴만 나옵니다.</li>
+  <li>저장 전에 <b>미리보기 (데모 모드)</b>로 각 사람에게 어떻게 보이는지 확인할 수 있습니다.</li>
+</ol>
+<p class="note">구조: Cloudflare가 로그인한 사람의 토큰을 대시보드에 넘겨 주고, 대시보드(<code>core/access.py</code>)는 그 토큰을 Cloudflare에 다시 물어 진짜 이메일을 확인한 뒤 메뉴를 고릅니다. 설정은 <code>data/access_control.json</code>에 저장되며 GitHub에는 올라가지 않습니다.</p>
+
+<h2>7. 운영 메모</h2>
+<table>
+  <tr><th>할 일</th><th>방법</th></tr>
+  <tr><td>사람 추가</td><td>① Cloudflare 정책(4-2)에 이메일 추가 → ② 대시보드 권한 표에 같은 이메일 추가·체크</td></tr>
+  <tr><td>사람 제외</td><td>Cloudflare 정책에서 이메일 삭제 (즉시 차단, 이미 로그인한 세션은 Session Duration이 끝날 때까지 유지 — 바로 끊으려면 Zero Trust → My Team → Users에서 세션 취소)</td></tr>
+  <tr><td>"코드 메일이 안 와요"</td><td>스팸함 확인 · 정책에 그 이메일이 정확히 들어 있는지 확인 (허용 안 된 이메일에는 코드가 가지 않음)</td></tr>
+  <tr><td>로그인 후 화면이 안 열림 (502)</td><td>대시보드가 꺼진 상태 — PC에 Windows 로그인되어 있는지, 8508이 켜져 있는지 확인</td></tr>
+  <tr><td>로그인 화면조차 안 뜸 (530)</td><td>터널 꺼짐 — 관리자 PowerShell에서 <code>Restart-Service cloudflared-ads</code></td></tr>
+</table>
+</div>
+</body>
+</html>
