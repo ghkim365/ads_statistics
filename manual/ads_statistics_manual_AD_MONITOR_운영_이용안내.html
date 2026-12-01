@@ -4,196 +4,211 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AD MONITOR 운영 메뉴 이용 안내</title>
+<!-- 스타일은 모두 .guide 안으로 한정한다: 대시보드(views/agency_guide.py)가 이 스타일과 GUIDE 구간을 그대로 펼쳐 넣기 때문 -->
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
-  :root {
-    --accent: #3A6FE2; --bg: #F4F6F9; --card: #FFFFFF; --line: #E3E6EB; --tile: #F5F6F8;
-    --text: #1F2633; --sub: #5F6878; --muted: #8A919C; --good: #0a7d24; --info-bg: #EEF3FD;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.65;
-         font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
-  .page { max-width: 920px; margin: 24px auto; background: var(--card); border: 1px solid var(--line);
-          border-radius: 10px; padding: 36px 44px 32px; }
-  header { border-bottom: 2px solid var(--text); padding-bottom: 18px; margin-bottom: 24px; }
-  .kicker { font-size: 12.5px; font-weight: 700; color: var(--accent); }
-  h1 { font-size: 22px; margin: 4px 0 8px; letter-spacing: -.01em; }
-  .meta { font-size: 12.5px; color: var(--sub); display: flex; gap: 18px; flex-wrap: wrap; }
-  h2 { font-size: 17px; margin: 32px 0 6px; display: flex; align-items: center; gap: 9px; }
-  h2 .no { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12.5px;
-           display: grid; place-items: center; flex: none; }
-  h3 { font-size: 15px; margin: 0 0 4px; }
-  p, li { font-size: 13.5px; }
-  p { margin: 0 0 8px; }
-  .lead { color: var(--sub); margin-bottom: 12px; }
-  .note { font-size: 12.5px; color: var(--sub); background: var(--tile); border-radius: 8px; padding: 10px 14px; margin-top: 10px; }
-  .info { background: var(--info-bg); border-radius: 8px; padding: 12px 16px; font-size: 13.5px; }
-  .info b { color: var(--accent); }
-
-  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 6px; }
-  .step { background: var(--tile); border-radius: 8px; padding: 12px 14px; }
-  .step .n { font-size: 11.5px; font-weight: 700; color: var(--accent); }
-  .step .t { font-size: 13.5px; font-weight: 700; margin: 2px 0; }
-  .step .s { font-size: 12px; color: var(--sub); line-height: 1.5; }
-
-  table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 6px; }
-  th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-  th { background: var(--tile); color: var(--sub); font-weight: 500; font-size: 12.5px; }
-  .tag { display: inline-block; font-size: 11.5px; font-weight: 700; border-radius: 3px; padding: 0 7px; white-space: nowrap; }
-  .tag.view { background: var(--tile); color: var(--sub); border: 1px solid var(--line); }
-  .tag.write { background: var(--info-bg); color: var(--accent); }
-
-  .screen { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin-top: 12px; break-inside: avoid; }
-  .screen .head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-  .screen ul { margin: 4px 0 0; padding-left: 18px; }
-  .screen li { margin: 2px 0; color: var(--text); }
-  .screen .use { font-size: 12.5px; color: var(--sub); margin-top: 8px; }
-  .screen .use b { color: var(--text); }
-
-  .flow { display: flex; align-items: stretch; margin-top: 8px; }
-  .node { flex: 1; background: var(--tile); border: 1px solid var(--line); border-radius: 8px; padding: 10px; text-align: center; }
-  .node .t { font-size: 13px; font-weight: 700; }
-  .node .s { font-size: 11.5px; color: var(--sub); margin-top: 2px; line-height: 1.45; }
-  .node.main { background: var(--accent); border-color: var(--accent); }
-  .node.main .t, .node.main .s { color: #fff; }
-  .arrow { width: 22px; flex: none; display: grid; place-items: center; color: var(--muted); font-size: 13px; }
-
-  .msg { background: var(--tile); border-radius: 8px; padding: 12px 16px; font-size: 13px; margin-top: 8px; white-space: pre-line; }
-  footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); }
-
-  @media print {
-    @page { size: A4; margin: 14mm; }
-    body { background: #fff; }
-    .page { border: 0; margin: 0; padding: 0; max-width: none; }
-    h2 { break-after: avoid; }
-    .steps, .flow, table, .screen { break-inside: avoid; }
-    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  }
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
+.guide { --accent: #3A6FE2; --card: #FFFFFF; --line: #E3E6EB; --tile: #F5F6F8; --text: #1F2633; --sub: #5F6878;
+         --muted: #8A919C; --info-bg: #EEF3FD;
+         font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; color: var(--text); line-height: 1.65; }
+.guide * { box-sizing: border-box; }
+.guide .g-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px 26px; margin-bottom: 16px; }
+.guide h2 { font-size: 16px; font-weight: 700; margin: 0 0 6px; display: flex; align-items: center; gap: 9px; color: var(--text); padding: 0; }
+.guide h2 .no { width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12.5px;
+                display: grid; place-items: center; flex: none; }
+.guide h3 { font-size: 15px; font-weight: 700; margin: 0; color: var(--text); padding: 0; }
+.guide p, .guide li { font-size: 13.5px; }
+.guide p { margin: 0 0 8px; }
+.guide .lead { color: var(--sub); margin-bottom: 12px; }
+.guide .note { font-size: 12.5px; color: var(--sub); background: var(--tile); border-radius: 8px; padding: 10px 14px; margin-top: 10px; }
+.guide .info { background: var(--info-bg); border-radius: 8px; padding: 12px 16px; font-size: 13.5px; margin-bottom: 16px; }
+.guide .info b { color: var(--accent); }
+.guide .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 6px; }
+.guide .step { background: var(--tile); border-radius: 8px; padding: 12px 14px; }
+.guide .step .n { font-size: 11.5px; font-weight: 700; color: var(--accent); }
+.guide .step .t { font-size: 13.5px; font-weight: 700; margin: 2px 0; }
+.guide .step .s { font-size: 12px; color: var(--sub); line-height: 1.5; }
+.guide table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 6px; }
+.guide th, .guide td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.guide th { background: var(--tile); color: var(--sub); font-weight: 500; font-size: 12.5px; }
+.guide .tag { display: inline-block; font-size: 11.5px; font-weight: 700; border-radius: 3px; padding: 0 7px; white-space: nowrap; }
+.guide .tag.view { background: var(--tile); color: var(--sub); border: 1px solid var(--line); }
+.guide .tag.write { background: var(--info-bg); color: var(--accent); }
+.guide .screen { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 18px; }
+.guide .screen:first-of-type { border-top: 0; padding-top: 4px; margin-top: 4px; }
+.guide .screen .head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.guide .shot { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
+.guide .shot img { width: 100%; border: 1px solid var(--line); border-radius: 8px; display: block; }
+.guide .legend { list-style: none; margin: 0; padding: 0; position: sticky; top: 12px; }
+.guide .legend li { display: flex; gap: 10px; margin: 0 0 12px; }
+.guide .legend li .k { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff;
+                       font-size: 12px; font-weight: 700; display: grid; place-items: center; margin-top: 1px; }
+.guide .legend li b { display: block; font-size: 13.5px; }
+.guide .legend li span.d { font-size: 12.5px; color: var(--sub); line-height: 1.55; }
+.guide .use { font-size: 12.5px; background: var(--tile); border-radius: 8px; padding: 10px 12px; margin-top: 4px; }
+.guide .flow { display: flex; align-items: stretch; margin-top: 8px; }
+.guide .node { flex: 1; background: var(--tile); border: 1px solid var(--line); border-radius: 8px; padding: 10px; text-align: center; }
+.guide .node .t { font-size: 13px; font-weight: 700; }
+.guide .node .s { font-size: 11.5px; color: var(--sub); margin-top: 2px; line-height: 1.45; }
+.guide .node.main { background: var(--accent); border-color: var(--accent); }
+.guide .node.main .t, .guide .node.main .s { color: #fff; }
+.guide .arrow { width: 22px; flex: none; display: grid; place-items: center; color: var(--muted); font-size: 13px; }
+.guide .msg { background: var(--tile); border-radius: 8px; padding: 12px 16px; font-size: 13px; margin-top: 8px; white-space: pre-line; }
+.guide ul.plain { margin: 4px 0 0; padding-left: 18px; }
+.guide ul.plain li { margin: 3px 0; }
+@media (max-width: 900px) { .guide .shot { grid-template-columns: 1fr; } .guide .legend { position: static; } }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  .guide .g-card { border: 0; padding: 0; margin-bottom: 18px; }
+  .guide .shot { grid-template-columns: 1fr; }
+  .guide .legend { position: static; }
+  .guide .screen, .guide .steps, .guide .flow, .guide table { break-inside: avoid; }
+  .guide * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
 </style>
 </head>
-<body>
-<div class="page">
-  <header>
-    <div class="kicker">광고 대행업체 담당자용</div>
-    <h1>AD MONITOR 운영 메뉴 이용 안내</h1>
-    <div class="meta"><span>기준일 2026. 12. 2.</span><span>접속 주소 fursys-ads.ramines.com</span><span>대상 메뉴 AD MONITOR 운영 (6개 화면)</span></div>
-  </header>
+<body style="margin:0; background:#F4F6F9;">
+<div style="max-width:1180px; margin:24px auto; padding:0 16px;">
+<!--GUIDE-->
+<div class="guide">
 
   <div class="info"><b>이 화면의 목적</b> · 퍼시스 광고 성과를 같은 최신 데이터로 함께 보고, 수정할 사항과 개선할 사항을 양방향으로 주고받기 위한 화면입니다. 숫자 기준이 다를 때는 이 화면의 숫자를 공통 기준으로 삼습니다.</div>
 
-  <h2><span class="no">1</span>접속 방법</h2>
-  <p class="lead">등록된 담당자 이메일로만 접속할 수 있습니다. 비밀번호는 없고, 접속할 때마다 메일로 받은 코드를 입력합니다.</p>
-  <div class="steps">
-    <div class="step"><div class="n">1단계</div><div class="t">주소 열기</div><div class="s">fursys-ads.ramines.com</div></div>
-    <div class="step"><div class="n">2단계</div><div class="t">이메일 입력</div><div class="s">등록된 담당자 이메일을 입력하고 코드 받기</div></div>
-    <div class="step"><div class="n">3단계</div><div class="t">코드 입력</div><div class="s">메일로 온 6자리 코드를 입력</div></div>
-    <div class="step"><div class="n">4단계</div><div class="t">메뉴 확인</div><div class="s">왼쪽 메뉴의 AD MONITOR 운영 아래 화면 사용</div></div>
-  </div>
-  <p class="note">· 코드 메일이 오지 않으면 스팸함을 확인 바랍니다. · 일정 시간이 지나면 다시 코드를 받아 로그인합니다. · 로그아웃은 왼쪽 메뉴의 계정(이메일) 표시 아래 '로그아웃'을 누릅니다. · 담당자가 바뀌면 새 담당자 이메일을 메신저로 알려 주기 바랍니다(계정 공유 금지).</p>
-
-  <h2><span class="no">2</span>메뉴 한눈에 보기</h2>
-  <table>
-    <thead><tr><th style="width:26%">화면</th><th>무엇을 보나</th><th style="width:16%">할 수 있는 일</th></tr></thead>
-    <tbody>
-      <tr><td><b>월간 성과 보고서</b></td><td>매월 정리한 광고 성과 보고서</td><td><span class="tag view">보기 · 내려받기</span></td></tr>
-      <tr><td><b>쇼핑 효율</b></td><td>네이버 쇼핑검색 광고(퍼시스_쇼핑_신규)의 광고그룹·소재별 효율, 입찰가 조정안</td><td><span class="tag view">보기 · CSV</span></td></tr>
-      <tr><td><b>파워링크 입찰 모니터링</b></td><td>핵심 키워드 입찰가와 4위 예상가, 변경 이력</td><td><span class="tag write">보기 · 기록</span></td></tr>
-      <tr><td><b>비효율 키워드 제어</b></td><td>품절·단종 상품 키워드, 광고비가 새는 의심 키워드</td><td><span class="tag view">보기 · CSV</span></td></tr>
-      <tr><td><b>키워드 트렌드</b></td><td>파워링크 키워드 성과 순위와 키워드별 일별 흐름</td><td><span class="tag view">보기 · CSV</span></td></tr>
-      <tr><td><b>파워링크 키워드 정제</b></td><td>키워드 분류 목록(유지·보류·조정 대상·신규 추천)</td><td><span class="tag view">보기 · CSV</span></td></tr>
-    </tbody>
-  </table>
-  <p class="note">이 화면에서 무엇을 눌러도 네이버·구글 광고 설정은 바뀌지 않습니다. 광고 ON/OFF, 입찰가 변경 등 실제 반영은 각 광고 관리 시스템에서 진행합니다.</p>
-
-  <h2><span class="no">3</span>화면별 사용법</h2>
-
-  <div class="screen">
-    <div class="head"><h3>월간 성과 보고서</h3><span class="tag view">보기 · 내려받기</span></div>
-    <ul>
-      <li>위쪽 선택 상자에서 보고서를 고릅니다. 최신 보고서가 맨 위에 있습니다.</li>
-      <li>슬라이드형 보고서는 양옆의 ‹ › 버튼이나 아래쪽 점을 눌러 넘깁니다.</li>
-    </ul>
-    <div class="use"><b>활용</b> · 월간 성과와 앞으로의 운영 방향을 같은 내용으로 공유합니다.</div>
+  <div class="g-card">
+    <h2><span class="no">1</span>접속 방법</h2>
+    <p class="lead">등록된 담당자 이메일로만 접속할 수 있습니다. 비밀번호는 없고, 접속할 때 메일로 받은 코드를 입력합니다.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1단계</div><div class="t">주소 열기</div><div class="s">fursys-ads.ramines.com</div></div>
+      <div class="step"><div class="n">2단계</div><div class="t">이메일 입력</div><div class="s">등록된 담당자 이메일을 입력하고 코드 받기</div></div>
+      <div class="step"><div class="n">3단계</div><div class="t">코드 입력</div><div class="s">메일로 온 6자리 코드를 입력</div></div>
+      <div class="step"><div class="n">4단계</div><div class="t">메뉴 확인</div><div class="s">왼쪽 메뉴의 AD MONITOR 운영 아래 화면 사용</div></div>
+    </div>
+    <p class="note">· 코드 메일이 오지 않으면 스팸함을 확인 바랍니다. · 일정 시간이 지나면 다시 코드를 받아 로그인합니다. · 로그아웃은 왼쪽 메뉴의 계정(이메일) 표시 아래 '로그아웃'을 누릅니다. · 담당자가 바뀌면 새 담당자 이메일을 메신저로 알려 주기 바랍니다(계정 공유 금지).</p>
   </div>
 
-  <div class="screen">
-    <div class="head"><h3>쇼핑 효율</h3><span class="tag view">보기 · CSV</span></div>
-    <ul>
-      <li><b>쇼핑광고 성과 요약</b> · 구매완료 기준 성과입니다(네이버 '총 전환수'에는 구매가 아닌 행동이 섞여 있음).</li>
-      <li><b>상품 페이지 점검</b> · 광고는 켜져 있는데 쇼핑몰에서 살 수 없는 상품(품절·삭제)입니다.</li>
-      <li><b>광고그룹별 · 가격대별</b> · 광고비 대비 구매가 어디서 나오는지 봅니다.</li>
-      <li><b>입찰가 조정안</b> · 제안 목록이며 아직 반영되지 않은 상태입니다. CSV로 내려받을 수 있습니다.</li>
-    </ul>
-    <div class="use"><b>활용</b> · 판매 불가 상품 광고와 조정안 가운데 반영할 항목을 정해 메신저로 공유하고, 네이버 광고 시스템에서 반영합니다. 이 화면의 기간은 수집된 조회기간으로 고정되어 있습니다.</div>
+  <div class="g-card">
+    <h2><span class="no">2</span>메뉴 한눈에 보기</h2>
+    <table>
+      <thead><tr><th style="width:24%">화면</th><th>무엇을 보나</th><th style="width:15%">할 수 있는 일</th></tr></thead>
+      <tbody>
+        <tr><td><b>월간 성과 보고서</b></td><td>매월 정리한 광고 성과 보고서</td><td><span class="tag view">보기 · 내려받기</span></td></tr>
+        <tr><td><b>쇼핑 효율</b></td><td>네이버 쇼핑검색 광고(퍼시스_쇼핑_신규)의 광고그룹·소재별 효율, 입찰가 조정안</td><td><span class="tag view">보기 · CSV</span></td></tr>
+        <tr><td><b>파워링크 입찰 모니터링</b></td><td>핵심 키워드 입찰가와 4위 예상가, 변경 이력</td><td><span class="tag write">보기 · 기록</span></td></tr>
+        <tr><td><b>비효율 키워드 제어</b></td><td>품절·단종 상품 키워드, 광고비가 새는 의심 키워드</td><td><span class="tag view">보기 · CSV</span></td></tr>
+        <tr><td><b>키워드 트렌드</b></td><td>파워링크 키워드 성과 순위와 키워드별 일별 흐름</td><td><span class="tag view">보기 · CSV</span></td></tr>
+        <tr><td><b>파워링크 키워드 정제</b></td><td>키워드 분류 목록(유지·보류·조정 대상·신규 추천)</td><td><span class="tag view">보기 · CSV</span></td></tr>
+      </tbody>
+    </table>
+    <p class="note">이 화면에서 무엇을 눌러도 네이버·구글 광고 설정은 바뀌지 않습니다. 광고 ON/OFF, 입찰가 변경 등 실제 반영은 각 광고 관리 시스템에서 진행합니다.</p>
   </div>
 
-  <div class="screen">
-    <div class="head"><h3>파워링크 입찰 모니터링</h3><span class="tag write">보기 · 기록</span></div>
-    <ul>
-      <li><b>핵심 키워드 입찰 현황</b> · 키워드별 가장 최근 기록의 입찰가입니다.</li>
-      <li><b>현재 설정가 · 4위 예상가 · 상한가</b> · 경쟁 수준과 상한선을 비교합니다.</li>
-      <li><b>입찰가 변경 이력</b> · 기록 시점별 입찰가 변화입니다.</li>
-      <li><b>입찰가 변경 기록</b> · 입찰가를 바꾼 뒤 이 양식으로 기록합니다.</li>
-    </ul>
-    <div class="use"><b>기록 방법</b> · 대상 키워드, 현재 설정 입찰가, 조회된 4위 평균가, 적용 상한가, 품질연관지수, 경쟁도/상태, 실행 조치, 비고를 입력하고 '구글 시트에 기록 저장'을 누릅니다. <b>입찰가를 바꿀 때마다 같은 날 기록 바랍니다.</b> 저장한 기록은 바로 위 이력과 차트에 반영되어 양쪽에서 함께 확인합니다.</div>
+  <div class="g-card">
+    <h2><span class="no">3</span>화면별 사용법</h2>
+    <p class="lead">화면 그림의 번호와 오른쪽 설명의 번호가 같습니다.</p>
+
+    <div class="screen">
+      <div class="head"><h3>월간 성과 보고서</h3><span class="tag view">보기 · 내려받기</span></div>
+      <div class="shot"><img src="img/guide_monthly_report.jpg" alt="월간 성과 보고서 화면">
+        <ol class="legend">
+          <li><span class="k">1</span><div><b>보고서 선택</b><span class="d">최신 보고서가 맨 위에 있습니다. 오른쪽 'HTML 내려받기'로 파일을 받을 수 있습니다.</span></div></li>
+          <li><span class="k">2</span><div><b>보고서 화면</b><span class="d">슬라이드형 보고서는 양옆의 ‹ › 버튼이나 아래쪽 점을 눌러 넘깁니다.</span></div></li>
+          <li><div class="use"><b>활용</b> · 월간 성과와 앞으로의 운영 방향을 같은 내용으로 공유합니다.</div></li>
+        </ol></div>
+    </div>
+
+    <div class="screen">
+      <div class="head"><h3>쇼핑 효율</h3><span class="tag view">보기 · CSV</span></div>
+      <div class="shot"><img src="img/guide_shopping.jpg" alt="쇼핑 효율 화면">
+        <ol class="legend">
+          <li><span class="k">1</span><div><b>쇼핑광고 성과 요약</b><span class="d">구매완료 기준 성과입니다. 네이버 '총 전환수'에는 구매가 아닌 행동이 섞여 있어 구매완료를 기준으로 봅니다.</span></div></li>
+          <li><span class="k">2</span><div><b>상품 페이지 점검</b><span class="d">광고는 켜져 있는데 쇼핑몰에서 살 수 없는(품절·삭제) 상품입니다. '광고 끌 소재 목록 CSV'로 받을 수 있습니다.</span></div></li>
+          <li><span class="k">3</span><div><b>광고그룹별 광고비와 구매매출</b><span class="d">광고비 상위 그룹의 구매 성과입니다. 막대 색은 판정(확대·유지·축소 검토 등)입니다.</span></div></li>
+          <li><span class="k">4</span><div><b>가격대별 광고비와 구매</b><span class="d">광고비 비중 대비 구매 비중을 가격대별로 비교합니다.</span></div></li>
+          <li><span class="k">5</span><div><b>광고그룹 효율표</b><span class="d">판정 필터로 그룹을 골라 클릭·CPC·구매·ROAS를 봅니다.</span></div></li>
+          <li><span class="k">6</span><div><b>입찰가 조정안 (제안, 미적용)</b><span class="d">구매 없이 클릭 비용만 쓰는 소재의 입찰가 인하 제안입니다. 아직 반영되지 않은 상태이며 CSV로 받을 수 있습니다.</span></div></li>
+          <li><div class="use"><b>활용</b> · 반영할 항목을 정해 메신저로 공유하고 네이버 광고 시스템에서 반영합니다. 이 화면의 기간은 수집된 조회기간으로 고정되어 있습니다.</div></li>
+        </ol></div>
+    </div>
+
+    <div class="screen">
+      <div class="head"><h3>파워링크 입찰 모니터링</h3><span class="tag write">보기 · 기록</span></div>
+      <div class="shot"><img src="img/guide_bid_monitor.jpg" alt="파워링크 입찰 모니터링 화면">
+        <ol class="legend">
+          <li><span class="k">1</span><div><b>핵심 키워드 입찰 현황</b><span class="d">키워드별 가장 최근 기록의 입찰가와 상태입니다.</span></div></li>
+          <li><span class="k">2</span><div><b>현재 설정가 vs 4위 예상가 vs 상한가</b><span class="d">경쟁 수준과 상한선을 키워드별로 비교합니다.</span></div></li>
+          <li><span class="k">3</span><div><b>비즈머니 모니터링</b><span class="d">광고비 잔액과 소진 속도 기록입니다.</span></div></li>
+          <li><span class="k">4</span><div><b>입찰가 변경 이력</b><span class="d">키워드를 골라 기록 시점별 입찰가 변화를 봅니다.</span></div></li>
+          <li><span class="k">5</span><div><b>입찰가 변경 기록</b><span class="d">입찰가를 바꾼 뒤 대상 키워드, 현재 설정 입찰가, 조회된 4위 평균가, 적용 상한가, 품질연관지수, 경쟁도/상태, 실행 조치, 비고를 입력하고 '기록 저장'을 누릅니다.</span></div></li>
+          <li><div class="use"><b>입찰가를 바꿀 때마다 같은 날 기록 바랍니다.</b> 저장한 기록은 ④ 이력과 ② 차트에 바로 반영되어 양쪽에서 함께 확인합니다.</div></li>
+        </ol></div>
+    </div>
+
+    <div class="screen">
+      <div class="head"><h3>비효율 키워드 제어</h3><span class="tag view">보기 · CSV</span></div>
+      <div class="shot"><img src="img/guide_waste_keywords.jpg" alt="비효율 키워드 제어 화면">
+        <ol class="legend">
+          <li><span class="k">1</span><div><b>기간·캠페인 필터</b><span class="d">매체, 기간(7일·30일·이번 달 등), 캠페인을 고르면 아래 목록에 적용됩니다.</span></div></li>
+          <li><span class="k">2</span><div><b>품절·단종 상품 키워드</b><span class="d">판정(제외 권장 / 제외 보류 / 전체)을 골라 봅니다. 같은 계열이 판매 중이면 '제외 보류'입니다. CSV로 받을 수 있습니다.</span></div></li>
+          <li><span class="k">3</span><div><b>지역명 등 의심 키워드</b><span class="d">검출할 단어와 광고비 기준을 정하면 해당 키워드를 찾아 줍니다. 체크한 키워드만 CSV로 받을 수도 있습니다.</span></div></li>
+          <li><div class="use"><b>활용</b> · '제외 권장' 키워드는 네이버 광고 시스템에서 OFF 처리하고, 처리 결과를 메신저로 공유합니다.</div></li>
+        </ol></div>
+    </div>
+
+    <div class="screen">
+      <div class="head"><h3>키워드 트렌드</h3><span class="tag view">보기 · CSV</span></div>
+      <div class="shot"><img src="img/guide_keyword_trend.jpg" alt="키워드 트렌드 화면">
+        <ol class="legend">
+          <li><span class="k">1</span><div><b>기간·캠페인 필터</b><span class="d">순위와 흐름을 계산할 기간과 캠페인을 고릅니다.</span></div></li>
+          <li><span class="k">2</span><div><b>광고 성과 TOP 100 키워드</b><span class="d">정렬 기준(최다 클릭, 저CPC·고클릭, 높은 클릭률, 최다 노출, 고비용)을 바꿔 보고, 키워드를 검색합니다. CSV로 받을 수 있습니다.</span></div></li>
+          <li><span class="k">3</span><div><b>키워드별 일별 흐름</b><span class="d">키워드를 고르면 날짜별 노출·클릭, 요약 지표, 규칙 기반 진단을 보여 줍니다.</span></div></li>
+          <li><div class="use"><b>활용</b> · 입찰 조정이나 키워드 추가를 제안할 때 근거로 씁니다.</div></li>
+        </ol></div>
+    </div>
+
+    <div class="screen">
+      <div class="head"><h3>파워링크 키워드 정제</h3><span class="tag view">보기 · CSV</span></div>
+      <div class="shot"><img src="img/guide_keyword_refine.jpg" alt="파워링크 키워드 정제 화면">
+        <ol class="legend">
+          <li><span class="k">1</span><div><b>분류별 키워드 수</b><span class="d">유지 대상, 보류, 입찰 조정 대상, 신규 키워드 추천 등 분류별 개수입니다. '분류 기준 보기'에서 기준을 확인합니다.</span></div></li>
+          <li><span class="k">2</span><div><b>키워드 목록</b><span class="d">분류를 고르고 키워드를 검색합니다. 보기 전용이며 CSV로 받을 수 있습니다.</span></div></li>
+          <li><div class="use"><b>활용</b> · 분류를 바꾸거나 신규 키워드를 추가해야 할 때는 키워드와 이유를 메신저로 전달 바랍니다.</div></li>
+        </ol></div>
+    </div>
   </div>
 
-  <div class="screen">
-    <div class="head"><h3>비효율 키워드 제어</h3><span class="tag view">보기 · CSV</span></div>
-    <ul>
-      <li><b>품절·단종 상품 키워드</b> · 판정(제외 권장 / 제외 보류 / 전체)을 골라 봅니다. 같은 계열이 판매 중이면 '제외 보류'입니다.</li>
-      <li><b>지역명 등 의심 키워드</b> · 검출할 단어를 고르면 해당 키워드와 광고비를 보여 줍니다.</li>
-      <li>목록이나 선택한 키워드를 CSV로 내려받을 수 있습니다.</li>
-    </ul>
-    <div class="use"><b>활용</b> · '제외 권장' 키워드는 네이버 광고 시스템에서 OFF 처리하고, 처리 결과를 메신저로 공유합니다. 위쪽 기간·캠페인 필터가 적용됩니다.</div>
-  </div>
-
-  <div class="screen">
-    <div class="head"><h3>키워드 트렌드</h3><span class="tag view">보기 · CSV</span></div>
-    <ul>
-      <li><b>광고 성과 TOP 100 키워드</b> · 정렬 기준(최다 클릭, 저CPC·고클릭, 높은 클릭률, 최다 노출 등)을 바꿔 봅니다.</li>
-      <li><b>키워드별 일별 흐름</b> · 키워드를 고르면 날짜별 노출·클릭과 규칙 기반 진단을 보여 줍니다.</li>
-    </ul>
-    <div class="use"><b>활용</b> · 입찰 조정이나 키워드 추가를 제안할 때 근거로 씁니다. 위쪽 기간·캠페인 필터가 적용됩니다.</div>
-  </div>
-
-  <div class="screen">
-    <div class="head"><h3>파워링크 키워드 정제</h3><span class="tag view">보기 · CSV</span></div>
-    <ul>
-      <li><b>분류별 키워드 수</b> · 유지 대상, 보류, 입찰 조정 대상, 신규 키워드 추천 등 분류별 개수입니다. '분류 기준 보기'에서 기준을 확인할 수 있습니다.</li>
-      <li><b>키워드 목록</b> · 분류를 고르고 키워드를 검색합니다. 보기 전용이며 CSV로 내려받을 수 있습니다.</li>
-    </ul>
-    <div class="use"><b>활용</b> · 분류를 바꾸거나 신규 키워드를 추가해야 할 때는 키워드와 이유를 메신저로 전달 바랍니다.</div>
-  </div>
-
-  <h2><span class="no">4</span>함께 일하는 방식</h2>
-  <p class="lead">대시보드의 숫자를 함께 보고, 메신저로 주고받고, 광고 시스템에 반영한 뒤, 다음 날 데이터로 결과를 확인합니다.</p>
-  <div class="flow">
-    <div class="node main"><div class="t">대시보드 확인</div><div class="s">같은 최신 데이터</div></div>
-    <div class="arrow">→</div>
-    <div class="node"><div class="t">메신저로 공유</div><div class="s">수정·개선 사항<br>양방향</div></div>
-    <div class="arrow">→</div>
-    <div class="node"><div class="t">광고 시스템 반영</div><div class="s">네이버 · 구글<br>광고 관리 화면</div></div>
-    <div class="arrow">→</div>
-    <div class="node"><div class="t">입찰 변경 기록</div><div class="s">입찰 모니터링<br>기록 양식</div></div>
-    <div class="arrow">→</div>
-    <div class="node"><div class="t">다음 날 결과 확인</div><div class="s">전일 데이터 반영</div></div>
-  </div>
-  <p style="margin-top:14px">메신저로 공유할 때는 아래 형식으로 보내 주면 바로 확인할 수 있습니다.</p>
-  <div class="msg">[화면] 비효율 키워드 제어
+  <div class="g-card">
+    <h2><span class="no">4</span>함께 일하는 방식</h2>
+    <p class="lead">대시보드의 숫자를 함께 보고, 메신저로 주고받고, 광고 시스템에 반영한 뒤, 다음 날 데이터로 결과를 확인합니다.</p>
+    <div class="flow">
+      <div class="node main"><div class="t">대시보드 확인</div><div class="s">같은 최신 데이터</div></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="t">메신저로 공유</div><div class="s">수정·개선 사항<br>양방향</div></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="t">광고 시스템 반영</div><div class="s">네이버 · 구글<br>광고 관리 화면</div></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="t">입찰 변경 기록</div><div class="s">입찰 모니터링<br>기록 양식</div></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="t">다음 날 결과 확인</div><div class="s">전일 데이터 반영</div></div>
+    </div>
+    <p style="margin-top:14px">메신저로 공유할 때는 아래 형식으로 보내 주면 바로 확인할 수 있습니다.</p>
+    <div class="msg">[화면] 비효율 키워드 제어
 [대상] 키워드 ○○○ 외 3건
 [내용] 품절 상품 키워드 OFF 처리 완료 / 또는 제안 내용
 [근거] 화면 캡처 또는 CSV 첨부</div>
+  </div>
 
-  <h2><span class="no">5</span>데이터 기준과 유의 사항</h2>
-  <ul>
-    <li><b>데이터 반영</b> · 네이버·구글 광고 데이터는 하루 한 번, 전일까지 반영됩니다. 오늘 바꾼 내용은 다음 날 화면에서 확인합니다.</li>
-    <li><b>기간·캠페인 필터</b> · 위쪽 필터가 있는 화면은 선택한 기간·캠페인 기준으로 계산합니다.</li>
-    <li><b>보안</b> · 화면과 내려받은 자료는 퍼시스 광고 운영 목적으로만 사용하고, 외부로 공유하지 않기 바랍니다.</li>
-    <li><b>화면 테마</b> · 오른쪽 위 ⋮ 메뉴에서 밝은 화면/어두운 화면을 고를 수 있습니다.</li>
-  </ul>
+  <div class="g-card">
+    <h2><span class="no">5</span>데이터 기준과 유의 사항</h2>
+    <ul class="plain">
+      <li><b>데이터 반영</b> · 네이버·구글 광고 데이터는 하루 한 번, 전일까지 반영됩니다. 오늘 바꾼 내용은 다음 날 화면에서 확인합니다.</li>
+      <li><b>기간·캠페인 필터</b> · 위쪽 필터가 있는 화면은 선택한 기간·캠페인 기준으로 계산합니다.</li>
+      <li><b>보안</b> · 화면과 내려받은 자료는 퍼시스 광고 운영 목적으로만 사용하고, 외부로 공유하지 않기 바랍니다.</li>
+      <li><b>화면 테마</b> · 오른쪽 위 ⋮ 메뉴에서 밝은 화면/어두운 화면을 고를 수 있습니다.</li>
+    </ul>
+    <p class="note" style="margin-top:14px">문의 · 메신저 단체방 · 기준일 2026. 12. 2.</p>
+  </div>
 
-  <footer>문의 · 메신저 단체방 · 이 안내서는 대시보드 'AD MONITOR 운영 › 이용 안내'에서도 볼 수 있습니다.</footer>
+</div>
+<!--/GUIDE-->
 </div>
 </body>
 </html>

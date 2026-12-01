@@ -12,7 +12,7 @@ import streamlit as st
 
 import shopping_efficiency_tab as shop
 from core.data import get_sheets_service
-from ui import charts
+from ui import charts, nav
 from ui.components import card, empty_state, info_banner, kpi_row, page_title
 
 NUM = st.column_config.NumberColumn
@@ -35,7 +35,8 @@ def render():
         return
 
     info_banner(f"조회기간 {period or '미표시'} · 소재 {len(df):,}개 · 광고그룹 {df['광고그룹'].nunique()}개 · "
-                f"출처: 구글 시트 ads_naver_mas_data › {shop.SHOP_TAB} (수집기가 정한 기간이라 상단 기간 필터와 무관)")
+                + (f"출처: 구글 시트 ads_naver_mas_data › {shop.SHOP_TAB} " if nav.is_admin() else "")
+                + "(수집된 조회기간 기준이라 상단 기간 필터와 무관)")
 
     # ── KPI ──
     cost, clk, imp = df["광고비"].sum(), df["클릭수"].sum(), df["노출수"].sum()
@@ -92,7 +93,8 @@ def render():
                                  "판매중지 옵션": st.column_config.TextColumn("판매중지 옵션(중지/전체)"),
                                  "광고비": NUM("광고비(원)", format="localized"),
                                  "상품URL": st.column_config.LinkColumn("상품 페이지", display_text="열기")})
-            st.markdown('<div class="am-foot">점검을 새로 하려면 python product_page_audit.py (약 30분). '
+            st.markdown('<div class="am-foot">' + ('점검을 새로 하려면 python product_page_audit.py (약 30분). '
+                        if nav.is_admin() else '') +
                         '품절은 쇼핑몰 페이지에서 선택 가능한 옵션이 하나도 없는 상품입니다.</div>', unsafe_allow_html=True)
 
     # ── 견적형 설정 ──

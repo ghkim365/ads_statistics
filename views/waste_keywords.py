@@ -36,7 +36,8 @@ def _load_soldout():
 
 def _soldout_card():
     df, asof = _load_soldout()
-    with card("waste_soldout", "품절·단종 상품 키워드", f"soldout_keyword_check.py 결과 · 분석일 {asof}" if asof else ""):
+    src = "soldout_keyword_check.py 결과 · " if nav.is_admin() else ""
+    with card("waste_soldout", "품절·단종 상품 키워드", f"{src}분석일 {asof}" if asof else ""):
         if df.empty:
             empty_state("분석 파일 없음", "analysis/soldout_keyword_candidates_*.csv 가 없습니다. soldout_keyword_check.py 를 실행하세요.")
             return
@@ -99,8 +100,10 @@ def _pattern_card(kw):
         st.download_button(f"선택한 키워드 CSV 내려받기 ({len(sel)}건)", sel.to_csv(index=False).encode("utf-8-sig"),
                            file_name="waste_keywords_selected.csv", mime="text/csv", key="waste_sel_csv",
                            disabled=sel.empty)
-        st.markdown('<div class="am-foot">이 화면은 네이버 광고에 직접 명령을 보내지 않습니다. 내려받은 키워드ID로 '
-                    'naver_ad_onoff.py 등 기존 스크립트에서 OFF 처리하세요.</div>', unsafe_allow_html=True)
+        tail = ("내려받은 키워드ID로 naver_ad_onoff.py 등 기존 스크립트에서 OFF 처리하세요." if nav.is_admin()
+                else "내려받은 키워드는 네이버 광고 시스템에서 OFF 처리합니다.")
+        st.markdown(f'<div class="am-foot">이 화면은 네이버 광고에 직접 명령을 보내지 않습니다. {tail}</div>',
+                    unsafe_allow_html=True)
 
 
 def render():

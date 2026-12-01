@@ -123,13 +123,15 @@ def sidebar_sources(data: AdData):
         f'<div><span>네이버 키워드</span><span class="t">{last(data.keyword)}</span></div>'
         f'<div><span>구글 Ads</span><span class="t">{last(data.google)}</span></div>'
         '</div>', unsafe_allow_html=True)
-    # 업무 리소스 (기존 dashboard.py 사이드바와 같은 링크)
-    links = [("광고 성과 스프레드시트", f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}"),
+    # 업무 리소스 (기존 dashboard.py 사이드바와 같은 링크) — 관리자에게만 (대행업체에는 내부 시트 링크를 보이지 않음)
+    from ui import nav
+    links = [] if not nav.is_admin() else [("광고 성과 스프레드시트", f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}"),
              ("루커 스튜디오", "https://lookerstudio.google.com")]
-    st.sidebar.markdown(
-        '<div class="am-links"><div class="h">업무 리소스</div>'
-        + "".join(f'<a href="{u}" target="_blank" rel="noopener">{esc(t)}<span>↗</span></a>' for t, u in links)
-        + '</div>', unsafe_allow_html=True)
+    if links:
+        st.sidebar.markdown(
+            '<div class="am-links"><div class="h">업무 리소스</div>'
+            + "".join(f'<a href="{u}" target="_blank" rel="noopener">{esc(t)}<span>↗</span></a>' for t, u in links)
+            + '</div>', unsafe_allow_html=True)
     # 테마 전환 안내 (Streamlit은 앱 코드로 테마를 바꿀 수 없어 메뉴 위치를 알려 준다)
     st.sidebar.markdown(
         f'<div class="am-links"><div class="h">화면 테마 · 지금 {"다크" if is_dark() else "라이트"}</div>'
@@ -260,10 +262,12 @@ def apply_filters(data: AdData, f: Filters):
 # ─────────────────────────────────────────────
 # 화면 조각
 # ─────────────────────────────────────────────
-def page_title(title, note=""):
+def page_title(title, note="", show_flag=True):
     from core.data import EXCLUDE_GOOGLE_CONVERSIONS
-    flag = ('<span class="am-pill flat" title="구글 Ads 전환 액션의 전환값 설정 문제로 구글 전환수·전환매출을 집계에서 뺐습니다 '
-            '(core/data.py EXCLUDE_GOOGLE_CONVERSIONS)">구글 전환 제외 중</span>') if EXCLUDE_GOOGLE_CONVERSIONS else ""
+    from ui import nav
+    code = " (core/data.py EXCLUDE_GOOGLE_CONVERSIONS)" if nav.is_admin() else ""
+    flag = ('<span class="am-pill flat" title="구글 Ads 전환 액션의 전환값 설정 문제로 구글 전환수·전환매출을 집계에서 뺐습니다'
+            f'{code}">구글 전환 제외 중</span>') if EXCLUDE_GOOGLE_CONVERSIONS and show_flag else ""
     st.markdown(f'<div class="am-title"><h1>{esc(title)}</h1>{flag}'
                 f'<span class="note">{esc(note)}</span></div>', unsafe_allow_html=True)
 

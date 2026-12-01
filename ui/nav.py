@@ -12,6 +12,12 @@ SECTION_NAMES = []      # 전체 카테고리 이름 (권한 관리 화면용)
 ADMIN_SECTION = "관리자"
 
 
+def is_admin() -> bool:
+    """관리자(이 PC 또는 관리자 이메일)인가. 미리보기·대행업체 등은 False → 내부 파일·시트 이름과 링크를 숨긴다."""
+    from core import access
+    return access.is_admin(USER, access.load_config())
+
+
 def page(key):
     """허용된 페이지면 st.Page, 권한 밖이면 None (링크를 숨기는 데 쓴다)."""
     if ALLOWED is not None and key not in ALLOWED:

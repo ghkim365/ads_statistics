@@ -20,7 +20,7 @@ from ui.components import empty_state, info_banner, page_title
 
 REPORT_DIR = os.path.join(BASE_DIR, "report")
 KINDS = [  # (파일 이름 끝, 형식, 화면 높이, 스크롤)
-    ("광고성과보고.html", "슬라이드", 800, False),
+    ("광고성과보고.html", "슬라이드", 660, False),
     ("온라인광고현황.html", "문서", 1400, True),
 ]
 
@@ -33,16 +33,29 @@ body { font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans
 :root { --surface-0: #F4F6F9; --text-primary: #1F2633; --text-secondary: #5F6878; --line: #E3E6EB; }
 """
 EMBED_CSS = {
+    # 슬라이드: 대시보드 안에서는 1280×720 캔버스 확대·축소를 끄고(글자가 화면 폭 따라 커지지 않게)
+    # 본문 폭에 맞춰 다시 배치한 뒤, 글자는 대시보드 기준(제목 20 · 카드 제목 15 · 본문 12~13px)으로 고정한다.
     "슬라이드": _EMBED_COMMON + """
-.slide { box-shadow: none !important; border: 1px solid #E3E6EB; border-radius: 10px !important; }
-.eyebrow { font-size: 13px; } h2 { font-size: 26px; } .sub { font-size: 15px; }
-.cover h1 { font-size: 44px; } .cover p { font-size: 17px; } .cover .meta b { font-size: 16px; }
-.kpi .l { font-size: 13.5px; } .kpi .v { font-size: 30px; } .kpi .v small { font-size: 16px; } .kpi .d { font-size: 13.5px; }
-.take { font-size: 16px; } .card h3 { font-size: 16px; } .card .cap, .legend { font-size: 13px; }
-.point b { font-size: 15.5px; } .point p, .note { font-size: 13.5px; }
-.node .t { font-size: 15.5px; } .node .s { font-size: 12.5px; }
-.act .n { font-size: 28px; } .act .t { font-size: 15px; } .act .s { font-size: 13px; }
-.decide h4 { font-size: 16px; } .decide ol { font-size: 15px; } table { font-size: 13px; } .foot { font-size: 11.5px; }
+.stage { inset: 0 64px 48px 64px !important; }
+.deck { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; transform: none !important; }
+.slide { box-shadow: none !important; border: 1px solid #E3E6EB; border-radius: 10px !important; padding: 26px 32px 20px !important; }
+.arrow-btn { width: 40px !important; height: 40px !important; font-size: 22px !important; top: calc(50% - 44px) !important; }
+.arrow-btn.prev { left: 10px !important; } .arrow-btn.next { right: 10px !important; }
+.pager { bottom: 10px !important; } .pager .hint { display: none; }
+.eyebrow { font-size: 12px; margin-bottom: 6px; } h2 { font-size: 20px; } .sub { font-size: 13px; }
+.body { margin-top: 18px !important; gap: 24px !important; }
+.cover { padding: 40px 48px !important; } .cover h1 { font-size: 30px; margin: 4px 0 12px; } .cover p { font-size: 14px; }
+.cover .meta { margin-top: 32px; font-size: 12px; } .cover .meta b { font-size: 14px; }
+.cover-next { margin-top: 28px; font-size: 13px; padding: 8px 18px; }
+.kpis { gap: 12px; } .kpi { padding: 14px 16px 12px; } .kpi .l { font-size: 12px; } .kpi .v { font-size: 22px; margin: 4px 0 2px; }
+.kpi .v small { font-size: 12px; } .kpi .d { font-size: 12px; }
+.takeaways { margin-top: 18px; gap: 8px; } .take { font-size: 13.5px; gap: 10px; } .take i { width: 22px; height: 22px; font-size: 12px; }
+.card h3 { font-size: 15px; } .card .cap, .legend { font-size: 12px; }
+.side { width: 280px; gap: 10px; } .point b { font-size: 13.5px; } .point p, .note { font-size: 12.5px; }
+.node { padding: 12px; } .node .t { font-size: 13.5px; } .node .s { font-size: 12px; } .rowlab { font-size: 13px; width: 70px; }
+.acts { gap: 12px; } .act { padding: 14px; } .act .n { font-size: 22px; } .act .t { font-size: 13.5px; } .act .s { font-size: 12px; }
+.decide { margin-top: 16px; padding: 14px 18px; } .decide h4 { font-size: 14px; } .decide ol { font-size: 13px; }
+table { font-size: 12.5px; } th, td { padding: 6px 8px; } .foot { font-size: 11px; padding-top: 10px; }
 """,
     "문서": _EMBED_COMMON + """
 .page { max-width: none !important; margin: 0 !important; box-shadow: none !important;

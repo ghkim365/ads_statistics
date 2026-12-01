@@ -15,7 +15,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from core.data import CREDENTIALS_PATHS, SPREADSHEET_ID
-from ui import charts
+from ui import charts, nav
 from ui.components import card, empty_state, esc, info_banner, kpi_row, page_title
 
 LOG_TAB = "bid_monitor_log"
@@ -62,7 +62,9 @@ def _tone(status):
 
 
 def render():
-    page_title("파워링크 입찰 모니터링", "출처: 구글 시트 ads_statistics_data › bid_monitor_log")
+    admin = nav.is_admin()
+    page_title("파워링크 입찰 모니터링", "출처: 구글 시트 ads_statistics_data › bid_monitor_log" if admin
+               else "핵심 키워드 입찰가 · 4위 예상가 · 변경 이력")
     try:
         log = _load_log()
     except Exception as e:
@@ -76,7 +78,7 @@ def render():
         age = (datetime.datetime.now() - last_at).days if pd.notna(last_at) else None
         info_banner(f"마지막 기록 {last_at:%Y-%m-%d %H:%M}" + (f" ({age}일 전)" if age else "") +
                     " · 아래 수치는 이 시점에 직접 기록한 값이며 실시간 입찰가가 아닙니다.",
-                    "구글 시트 열기", f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/edit")
+                    *(("구글 시트 열기", f"https://docs.google.com/spreadsheets/d/{SPREADSHEET_ID}/edit") if admin else ()))
 
         kw_log = log[log["키워드"] != SUMMARY_KW].sort_values("기록일시")
         latest = kw_log.groupby("키워드").tail(1).set_index("키워드")
@@ -135,7 +137,8 @@ def render():
                                         "상한가(Cap)": st.column_config.NumberColumn(format="localized")})
 
     # ── 기록 양식 ──
-    with card("bid_form", "입찰가 변경 기록", "저장하면 구글 시트 bid_monitor_log에 한 줄이 추가됩니다"):
+    with card("bid_form", "입찰가 변경 기록", "저장하면 구글 시트 bid_monitor_log에 한 줄이 추가됩니다" if admin
+              else "입찰가를 바꾼 뒤 기록하면 위 이력과 차트에 바로 반영됩니다"):
         with st.form("bid_log_form", clear_on_submit=False, border=False):
             f1, f2, f3, f4 = st.columns(4)
             log_kw = f1.selectbox("대상 키워드", KEYWORDS + ["기타 세부키워드"])
@@ -147,7 +150,7 @@ def render():
             log_status = g2.selectbox("경쟁도/상태", ["치킨게임 극심 (위험)", "치킨게임 심화", "단가 안정권 유지", "품질지수 패널티"])
             log_action = g3.text_input("실행 조치", value="상한가 Cap 설정 후 5위 이하 관망")
             log_memo = g4.text_input("비고/메모", value="")
-            if st.form_submit_button("구글 시트에 기록 저장", type="primary"):
+            if st.form_submit_button("구글 시트에 기록 저장" if admin else "기록 저장", type="primary"):
                 ws = _worksheet()
                 if ws is None:
                     st.error("구글 인증 파일을 찾지 못해 저장할 수 없습니다.")
@@ -157,7 +160,7 @@ def render():
                         ws.append_row([now_str, log_kw, int(log_curr), int(log_4th), log_qs, int(log_cap),
                                        log_status, log_action, log_memo])
                         _load_log.clear()
-                        st.toast(f"'{log_kw}' 기록을 bid_monitor_log에 저장했습니다 ({now_str}).")
+                        st.toast(f"'{log_kw}' 기록을 저장했습니다 ({now_str}).")
                         st.rerun()
                     except Exception as e:
                         st.error(f"저장 실패: {e}")
