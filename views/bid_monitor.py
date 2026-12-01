@@ -122,14 +122,28 @@ def render():
                 empty_state("선택한 키워드의 기록이 없습니다", "")
             else:
                 fig = go.Figure()
+                end = hist["기록일시"].max()
                 for i, (kw, h) in enumerate(hist.groupby("키워드", sort=False)):
+                    h = h.sort_values("기록일시")
+                    color = charts.SERIES[i % len(charts.SERIES)]
                     fig.add_scatter(x=h["기록일시"], y=h["현재설정가"], name=kw, mode="lines+markers", line_shape="hv",
-                                    line=dict(color=charts.SERIES[i % len(charts.SERIES)], width=2),
+                                    line=dict(color=color, width=2), legendgroup=kw,
                                     hovertemplate=f"{kw}<br>%{{x|%m/%d %H:%M}}<br>%{{y:,.0f}}원<extra></extra>")
+                    # 마지막 기록 이후에도 그 값이 유지 중이라는 뜻으로 오른쪽 끝까지 점선을 잇는다
+                    # (기록이 1건뿐인 키워드가 점 하나로만 보여 헷갈리던 문제)
+                    last = h.iloc[-1]
+                    if last["기록일시"] < end:
+                        fig.add_scatter(x=[last["기록일시"], end], y=[last["현재설정가"]] * 2, mode="lines",
+                                        line=dict(color=color, width=1.5, dash="dot"), legendgroup=kw,
+                                        showlegend=False, hoverinfo="skip")
                 charts._base(fig, 260, legend=dict(orientation="h", y=-0.25, x=0.5, xanchor="center"),
                              xaxis=dict(showgrid=False, tickformat="%m/%d %H:%M", linecolor="#D3D7DE"),
                              yaxis=dict(tickformat=",.0f", gridcolor=charts.GRID, griddash="dash", ticksuffix="원"))
                 charts.show(fig, key="bid_hist")
+                n1 = [kw for kw, h in hist.groupby("키워드") if len(h) == 1]
+                st.markdown('<div class="am-foot">점은 기록 시점, 실선은 기록 사이의 변화, 점선은 마지막 기록 이후 유지 중인 값입니다. '
+                            + (f'기록이 1건뿐인 키워드({", ".join(n1)})는 점과 점선으로만 보이며, 입찰가를 바꿔 기록하면 선으로 이어집니다.'
+                               if n1 else '') + '</div>', unsafe_allow_html=True)
             st.dataframe(log.sort_values("기록일시", ascending=False), hide_index=True, width="stretch", height=260,
                          column_config={"기록일시": st.column_config.DatetimeColumn(format="YYYY-MM-DD HH:mm"),
                                         "현재설정가": st.column_config.NumberColumn(format="localized"),
