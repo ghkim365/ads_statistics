@@ -19,8 +19,8 @@ from ui.components import (inject_theme, keep_filter_state, sidebar_brand, sideb
                            search_header, theme_watcher)
 from core import access  # noqa: E402
 from views import (access_admin, attribution, bid_monitor, cafe24_pages, channel_path, custom, funnel, home,  # noqa: E402
-                   keyword_refine, keyword_trend, reports, sales, search, settings_pages, shopping, utm,
-                   waste_keywords)
+                   keyword_refine, keyword_trend, monthly_report, reports, sales, search, settings_pages, shopping,
+                   utm, waste_keywords)
 
 _BRAND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui", "brand")
 st.set_page_config(page_title="AD MONITOR", page_icon=os.path.join(_BRAND, "admonitor-mark-square.svg"), layout="wide", initial_sidebar_state="expanded")
@@ -50,7 +50,8 @@ nav.PAGES.update(home=home_page, legacy=legacy_page, sales=sales_page, shopping=
                  attribution=attribution_page, utm=utm_page)
 
 sections = {
-    "AD MONITOR 운영": [shop_page, bid_page, waste_page,
+    "AD MONITOR 운영": [C("monthly_report", "월간 성과 보고서", monthly_report.render),
+                        shop_page, bid_page, waste_page,
                         C("keyword_trend", "키워드 트렌드", keyword_trend.render),
                         C("keyword_refine", "파워링크 키워드 정제", keyword_refine.render)],
     "광고 애널리틱스": [home_page, C("search", "통합 검색", search.render)],
