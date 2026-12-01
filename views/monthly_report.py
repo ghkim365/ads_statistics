@@ -20,9 +20,45 @@ from ui.components import empty_state, info_banner, page_title
 
 REPORT_DIR = os.path.join(BASE_DIR, "report")
 KINDS = [  # (파일 이름 끝, 형식, 화면 높이, 스크롤)
-    ("광고성과보고.html", "슬라이드", 820, False),
+    ("광고성과보고.html", "슬라이드", 800, False),
     ("온라인광고현황.html", "문서", 1400, True),
 ]
+
+# 대시보드 안에서 열 때만 덧입히는 스타일 (ui/theme.css와 같은 글꼴·글자 크기·카드 모양).
+# 보고서 파일은 그대로 두므로 인쇄·PDF·파일로 열 때는 원래 발표용 크기가 유지된다.
+_EMBED_COMMON = """
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
+body { font-family: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif !important;
+       background: #F4F6F9 !important; color: #1F2633; }
+:root { --surface-0: #F4F6F9; --text-primary: #1F2633; --text-secondary: #5F6878; --line: #E3E6EB; }
+"""
+EMBED_CSS = {
+    "슬라이드": _EMBED_COMMON + """
+.slide { box-shadow: none !important; border: 1px solid #E3E6EB; border-radius: 10px !important; }
+.eyebrow { font-size: 13px; } h2 { font-size: 26px; } .sub { font-size: 15px; }
+.cover h1 { font-size: 44px; } .cover p { font-size: 17px; } .cover .meta b { font-size: 16px; }
+.kpi .l { font-size: 13.5px; } .kpi .v { font-size: 30px; } .kpi .v small { font-size: 16px; } .kpi .d { font-size: 13.5px; }
+.take { font-size: 16px; } .card h3 { font-size: 16px; } .card .cap, .legend { font-size: 13px; }
+.point b { font-size: 15.5px; } .point p, .note { font-size: 13.5px; }
+.node .t { font-size: 15.5px; } .node .s { font-size: 12.5px; }
+.act .n { font-size: 28px; } .act .t { font-size: 15px; } .act .s { font-size: 13px; }
+.decide h4 { font-size: 16px; } .decide ol { font-size: 15px; } table { font-size: 13px; } .foot { font-size: 11.5px; }
+""",
+    "문서": _EMBED_COMMON + """
+.page { max-width: none !important; margin: 0 !important; box-shadow: none !important;
+        border: 1px solid #E3E6EB; border-radius: 10px; padding: 32px 40px !important; }
+h1 { font-size: 22px !important; } h2 { font-size: 17px !important; margin-top: 30px !important; }
+.lead, p { font-size: 13.5px !important; } .kicker, .meta { font-size: 12.5px !important; }
+.summary ul, .summary h3 { font-size: 13.5px !important; } .kpi .v { font-size: 22px !important; }
+.kpi .l, .kpi .d { font-size: 12px !important; } .figure h3 { font-size: 15px !important; }
+table { font-size: 13px !important; }
+""",
+}
+
+
+def _embed(html, kind):
+    css = EMBED_CSS.get(kind)
+    return html.replace("</head>", f"<style>{css}</style></head>", 1) if css else html
 
 
 def _title(path, fallback):
@@ -45,7 +81,7 @@ def _reports():
             day = f"{d[:4]}. {int(d[4:6])}. {int(d[6:])}." if d else ""
             title = _title(path, name.rsplit("_", 1)[-1].removesuffix(".html"))
             out.append(dict(path=path, name=name, day=day, label=f"{day} · {title} ({kind})",
-                            height=height, scroll=scroll))
+                            height=height, scroll=scroll, kind=kind))
     return sorted(out, key=lambda r: r["name"], reverse=True)
 
 
@@ -65,4 +101,4 @@ def render():
                        use_container_width=True)
     if pick["name"].endswith("광고성과보고.html"):
         info_banner("슬라이드 양옆의 ‹ › 버튼이나 아래 점을 눌러 넘깁니다 · 인쇄는 내려받은 파일을 브라우저에서 열고 Ctrl+P")
-    components.html(html, height=pick["height"], scrolling=pick["scroll"])
+    components.html(_embed(html, pick["kind"]), height=pick["height"], scrolling=pick["scroll"])

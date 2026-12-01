@@ -32,8 +32,8 @@
     -webkit-font-smoothing: antialiased;
     overflow: hidden;
   }
-  .stage { position: fixed; inset: 0 0 56px 0; display: grid; place-items: center; }
-  .deck { width: 1280px; height: 720px; position: relative; transform-origin: center center; }
+  .stage { position: fixed; inset: 0 0 56px 0; }
+  .deck { width: 1280px; height: 720px; position: absolute; left: 50%; top: 50%; transform-origin: center center; }
   .slide {
     position: absolute; inset: 0;
     background: var(--surface-1);
@@ -181,7 +181,7 @@
     @page { size: 338.67mm 190.5mm; margin: 0; }
     html, body { height: auto; overflow: visible; background: #fff; }
     .stage { position: static; display: block; }
-    .deck { transform: none !important; width: 1280px; height: auto; }
+    .deck { transform: none !important; position: static !important; width: 1280px; height: auto; }
     .slide { display: flex !important; position: relative; height: 720px; box-shadow: none; border-radius: 0; page-break-after: always; break-after: page; }
     .arrow-btn, .pager, .tip, .cover-next { display: none !important; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -611,7 +611,7 @@ slides.forEach((_, k) => {
 document.getElementById("coverNext").onclick = e => { e.stopPropagation(); go(1); };
 function fit() {
   const s = Math.min((innerWidth - 150) / 1280, (innerHeight - 70) / 720);
-  document.getElementById("deck").style.transform = `scale(${s})`;
+  document.getElementById("deck").style.transform = `translate(-50%, -50%) scale(${s})`;
 }
 addEventListener("resize", fit); fit();
 go((parseInt(location.hash.slice(1)) || 1) - 1);
