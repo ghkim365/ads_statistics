@@ -354,7 +354,8 @@ def categories():
 # ─────────────────────────────────────────────
 # 19. 이동 경로 분석 (페이지별 조회 · 일별 페이지뷰 · 구매 단계 이동)
 # ─────────────────────────────────────────────
-STEPS = [("상품 목록", "/product/list.html"), ("상품 상세", "/product/detail.html"), ("장바구니", "/order/basket.html"),
+# 상품 상세를 첫 단계로 둔다: 검색·광고로 상세 페이지에 바로 들어오는 방문이 많아 목록보다 상세가 더 많다
+STEPS = [("상품 상세", "/product/detail.html"), ("장바구니", "/order/basket.html"),
          ("주문서 작성", "/order/orderform.html"), ("주문 완료", "/order/order_result.html")]
 
 
@@ -383,7 +384,7 @@ def flow():
         steps = [(name, cnt[u]) for name, u in STEPS]
         if sum(c for _, c in steps):
             charts.show(charts.funnel_chart(steps), key="fl_funnel")
-            st.markdown('<div class="am-foot">상품 상세 → 장바구니 → 주문서 → 주문 완료 페이지를 본 방문 수입니다. '
+            st.markdown('<div class="am-foot">상품 상세 → 장바구니 → 주문서 → 주문 완료 페이지를 본 방문 수이며, 퍼센트는 상품 상세 대비입니다. '
                         '같은 방문이 여러 단계를 거쳤는지는 API에서 알 수 없어 단계별 방문 수로 비교합니다.</div>',
                         unsafe_allow_html=True)
         else:

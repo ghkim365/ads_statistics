@@ -158,7 +158,10 @@ def engine_of(domain: str) -> str:
 PAGE_NAMES = {"/": "메인", "/index.html": "메인", "/product/list.html": "상품 목록", "/product/detail.html": "상품 상세",
               "/product/search.html": "상품 검색", "/order/basket.html": "장바구니", "/order/orderform.html": "주문서 작성",
               "/order/order_result.html": "주문 완료", "/member/login.html": "로그인", "/member/join.html": "회원가입",
-              "/myshop/index.html": "마이쇼핑", "/board/index.html": "게시판"}
+              "/myshop/index.html": "마이쇼핑", "/board/index.html": "게시판",
+              "/product/image_zoom2.html": "상품 이미지 확대", "/product/image_zoom.html": "상품 이미지 확대",
+              "/order/basket_result.html": "장바구니 담기 완료", "/myshop/order/list.html": "주문 조회",
+              "/member/agreement.html": "회원가입 약관"}
 
 
 def page_name(url: str) -> str:
@@ -166,6 +169,10 @@ def page_name(url: str) -> str:
     if u in PAGE_NAMES:
         return PAGE_NAMES[u]
     parts = u.strip("/").split("/")
+    if u.startswith("/category/") and len(parts) > 1:
+        return f"분류 · {parts[1]}"
     if u.startswith("/board/") and len(parts) > 1:
         return f"게시판 · {parts[1]}"
-    return u
+    if u.startswith("/product/") and len(parts) > 2 and parts[-1].isdigit():
+        return f"상품 상세 · {parts[1]}"
+    return PAGE_NAMES.get(u, u)

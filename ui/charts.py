@@ -83,7 +83,7 @@ def combo_chart(x, bars, lines, bar_name, bar_unit="원", line_unit="건", note=
     ann = [dict(text=f"단위({bar_unit})", x=0, y=1.07, xref="paper", yref="paper", showarrow=False,
                 xanchor="left", font=dict(size=11, color=AXIS)),
            dict(text=f"단위({line_unit})", x=1, y=1.07, xref="paper", yref="paper", showarrow=False,
-                xanchor="right", font=dict(size=11, color=AXIS))]
+                xanchor="right", font=dict(size=11, color=AXIS))][:2 if lines else 1]  # 선이 없으면 오른쪽 단위 생략
     if note:
         ann.append(dict(text=note, x=1, y=1.17, xref="paper", yref="paper", showarrow=False, xanchor="right",
                         font=dict(size=11, color="#4A5361")))
