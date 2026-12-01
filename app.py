@@ -80,7 +80,7 @@ sections = {
     ],
     "사이트 분석": [
         C("flow", "이동 경로 분석", cafe24_pages.flow),
-        C("dwell", "체류 분석", cafe24_pages.dwell),
+        C("dwell", "체류 분석 · API 미제공", cafe24_pages.dwell),
     ],
     "설정": [
         C("plan", "서비스 플랜", settings_pages.plan),
@@ -88,7 +88,7 @@ sections = {
         C("exclude_ip", "제외 IP 관리", settings_pages.exclude_ip),
     ],
     "기타 채널": [
-        C("brand_app", "브랜드앱 분석", settings_pages.brand_app),
+        C("brand_app", "브랜드앱 분석 · 미운영", settings_pages.brand_app),
         C("google_yt", "구글 & 유튜브", settings_pages.google_yt),
     ],
     # 옛 대시보드 전체(모든 탭)가 한 페이지에 있어 별도 카테고리로 분리 — 권한 관리에서 사람별로 따로 허용

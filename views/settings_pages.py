@@ -210,6 +210,38 @@ def brand_app():
 # ─────────────────────────────────────────────
 # 24. 구글 & 유튜브 — google_raw_data
 # ─────────────────────────────────────────────
+def _google_sales(start, end):
+    """카페24 애널리틱스: 구글 도메인(www.google.com, 구글 앱 등)을 거친 방문·주문·매출. → (방문, 주문, 매출, 오류)"""
+    dv, e1 = cafe24.frame("visitpaths/domains", start, end, num=["visit_count"])
+    ds, e2 = cafe24.frame("visitpaths/domainsales", start, end, num=["order_count", "order_amount"])
+    is_g = lambda df: df["domain"].map(cafe24.engine_of) == "구글" if not df.empty else []
+    v = dv.loc[is_g(dv), "visit_count"].sum() if not dv.empty else 0
+    o = ds.loc[is_g(ds), "order_count"].sum() if not ds.empty else 0
+    a = ds.loc[is_g(ds), "order_amount"].sum() if not ds.empty else 0
+    return v, o, a, e1 or e2
+
+
+def _google_store_card(f, spend):
+    """구글 광고비와 '구글을 거쳐 들어온 쇼핑몰 실제 주문·매출'을 나란히 (2026-12-01 카페24 재연결 후 추가)"""
+    with card("gy_store", "구글 경유 쇼핑몰 실제 주문 · 매출", f"카페24 애널리틱스 · {f.cmp_txt}"):
+        v, o, a, err = _google_sales(f.start, f.end)
+        if err:
+            empty_state("카페24 데이터를 불러오지 못했습니다", err)
+            return
+        pv_, po, pa, _ = _google_sales(f.prev_start, f.prev_end) if f.has_prev else (None, None, None, "")
+        kpi_row([
+            dict(label="구글 경유 방문", value=f"{v:,.0f}", unit="회", pill=delta_pill(v, pv_)),
+            dict(label="구글 경유 주문", value=f"{o:,.0f}", unit="건", pill=delta_pill(o, po)),
+            dict(label="구글 경유 매출", value=f"{a / 10000:,.0f}", unit="만원", pill=delta_pill(a, pa)),
+            dict(label="광고비 1원당 구글 경유 매출", value=f"{a / spend:,.1f}" if spend else "-", unit="원",
+                 sub="참고값 · 일반 검색 매출 포함"),
+        ])
+        st.markdown('<div class="am-foot">쇼핑몰(카페24)이 집계한, 구글(www.google.com·구글 앱 등)을 거쳐 들어온 방문과 주문입니다. '
+                    '<b>구글 광고와 일반 검색이 합쳐진 값</b>이라 광고 성과만의 값은 아닙니다. 광고 링크에 UTM을 붙이면 광고 주문만 '
+                    '따로 볼 수 있습니다. 한두 건의 대량 주문(기업 구매)에 따라 월별 매출이 크게 달라질 수 있습니다.</div>',
+                    unsafe_allow_html=True)
+
+
 def google_yt():
     data = nav.data()
     f = filter_bar(data, export_name="google_ads")
@@ -242,6 +274,7 @@ def google_yt():
         charts.show(charts.combo_chart(d["날짜"], d["광고비(원)"], [("클릭수", d["클릭수"], charts.PINK)],
                                        bar_name="광고비", bar_unit="원", line_unit="회", bar_color=charts.BAR,
                                        note="" if unit == "일별" else "주별 합계"), key="gy_combo")
+    _google_store_card(f, s["광고비(원)"])
     with card("gy_camp", "캠페인별 성과", f.period_txt):
         cs = campaign_summary(cur).sort_values("광고비(원)", ascending=False)
         raw = cur.groupby("캠페인명")[["전환수_원본", "전환매출액_원본"]].sum() if "전환수_원본" in cur else None
