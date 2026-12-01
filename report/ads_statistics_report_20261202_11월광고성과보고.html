@@ -152,16 +152,30 @@
   td.neg { color: var(--bad); } td.pos { color: var(--good); }
 
   /* 네비게이션 */
-  .nav {
-    position: fixed; bottom: 16px; right: 20px; display: flex; gap: 8px; align-items: center;
-    font-size: 13px; color: var(--text-secondary); z-index: 5;
+  .arrow-btn {
+    position: fixed; top: calc(50% - 28px); width: 52px; height: 52px; border-radius: 50%;
+    border: 1px solid var(--line); background: #fff; color: var(--accent); font-size: 30px; line-height: 1;
+    cursor: pointer; z-index: 6; box-shadow: 0 4px 16px rgba(20,30,50,.15); display: grid; place-items: center;
+    padding: 0 0 4px; transition: transform .15s, background .15s;
   }
-  .nav button {
-    border: 1px solid var(--line); background: #fff; border-radius: 6px; width: 34px; height: 30px;
-    cursor: pointer; font-size: 15px; color: var(--text-primary);
+  .arrow-btn:hover { background: var(--accent); color: #fff; transform: scale(1.06); }
+  .arrow-btn.prev { left: 14px; } .arrow-btn.next { right: 14px; }
+  .arrow-btn[hidden] { display: none; }
+  .pager {
+    position: fixed; bottom: 14px; left: 0; right: 0; display: flex; justify-content: center; align-items: center;
+    gap: 14px; z-index: 5; font-size: 13px; color: var(--text-secondary);
   }
-  .nav button:hover { background: var(--surface-2); }
-  .hint { position: fixed; bottom: 22px; left: 20px; font-size: 12px; color: var(--text-muted); }
+  .dots { display: flex; gap: 8px; }
+  .dots button {
+    width: 10px; height: 10px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: #c4cad2;
+  }
+  .dots button.on { background: var(--accent); width: 26px; border-radius: 5px; }
+  .pager .hint { font-size: 12px; color: var(--text-muted); }
+  .cover-next {
+    margin-top: 48px; align-self: flex-start; border: 0; border-radius: 999px; cursor: pointer;
+    background: #fff; color: var(--accent); font: inherit; font-size: 17px; font-weight: 700; padding: 12px 26px;
+  }
+  .cover-next:hover { background: #dbe8f8; }
 
   @media print {
     @page { size: 338.67mm 190.5mm; margin: 0; }
@@ -169,7 +183,7 @@
     .stage { position: static; display: block; }
     .deck { transform: none !important; width: 1280px; height: auto; }
     .slide { display: flex !important; position: relative; height: 720px; box-shadow: none; border-radius: 0; page-break-after: always; break-after: page; }
-    .nav, .hint, .tip { display: none !important; }
+    .arrow-btn, .pager, .tip, .cover-next { display: none !important; }
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 </style>
@@ -188,6 +202,7 @@
       <div>분석 기간<b>11. 1. ~ 11. 29.</b></div>
       <div>비교 기준<b>10월 같은 기간 (10. 1. ~ 10. 29.)</b></div>
     </div>
+    <button class="cover-next" id="coverNext" type="button">다음 장 보기 →</button>
   </section>
 
   <!-- 2. 한눈에 보기 -->
@@ -354,8 +369,9 @@
 </div>
 
 <div class="tip" id="tip"></div>
-<div class="hint">← → 키 또는 클릭으로 이동 · F 전체화면 · Ctrl+P 로 PDF 저장</div>
-<div class="nav"><button id="prev" aria-label="이전">‹</button><span id="pg" class="num">1 / 9</span><button id="next" aria-label="다음">›</button></div>
+<button class="arrow-btn prev" id="prev" type="button" aria-label="이전 장">‹</button>
+<button class="arrow-btn next" id="next" type="button" aria-label="다음 장">›</button>
+<div class="pager"><div class="dots" id="dots"></div><span id="pg" class="num">1 / 9</span><span class="hint">키보드 ← → 로도 넘길 수 있습니다</span></div>
 
 <script>
 // ── 데이터 (2026-12-01 집계) ──
@@ -581,10 +597,20 @@ function go(i) {
   cur = Math.max(0, Math.min(slides.length - 1, i));
   slides.forEach((s, k) => s.classList.toggle("on", k === cur));
   document.getElementById("pg").textContent = `${cur + 1} / ${slides.length}`;
+  document.querySelectorAll("#dots button").forEach((b, k) => b.classList.toggle("on", k === cur));
+  document.getElementById("prev").hidden = cur === 0;
+  document.getElementById("next").hidden = cur === slides.length - 1;
   hideTip();
 }
+slides.forEach((_, k) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.setAttribute("aria-label", `${k + 1}장으로 이동`);
+  b.onclick = () => go(k);
+  document.getElementById("dots").appendChild(b);
+});
+document.getElementById("coverNext").onclick = e => { e.stopPropagation(); go(1); };
 function fit() {
-  const s = Math.min(innerWidth / 1320, (innerHeight - 76) / 720);
+  const s = Math.min((innerWidth - 150) / 1280, (innerHeight - 70) / 720);
   document.getElementById("deck").style.transform = `scale(${s})`;
 }
 addEventListener("resize", fit); fit();

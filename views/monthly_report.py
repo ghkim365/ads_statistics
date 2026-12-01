@@ -19,21 +19,32 @@ from core.data import BASE_DIR
 from ui.components import empty_state, info_banner, page_title
 
 REPORT_DIR = os.path.join(BASE_DIR, "report")
-KINDS = [  # (파일 이름 끝, 표시 이름, 화면 높이, 스크롤)
-    ("광고성과보고.html", "성과 보고 (슬라이드)", 820, False),
-    ("온라인광고현황.html", "전 직원 공유 문서", 1400, True),
+KINDS = [  # (파일 이름 끝, 형식, 화면 높이, 스크롤)
+    ("광고성과보고.html", "슬라이드", 820, False),
+    ("온라인광고현황.html", "문서", 1400, True),
 ]
+
+
+def _title(path, fallback):
+    """보고서 HTML의 <title>을 표시 이름으로 쓴다 (없으면 파일 이름)."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            m = re.search(r"<title>([^<]+)</title>", f.read(4000))
+        return m.group(1).strip() if m else fallback
+    except OSError:
+        return fallback
 
 
 def _reports():
     out = []
-    for suffix, label, height, scroll in KINDS:
+    for suffix, kind, height, scroll in KINDS:
         for path in glob.glob(os.path.join(REPORT_DIR, f"*{suffix}")):
             name = os.path.basename(path)
             m = re.search(r"_(\d{8})_", name)
-            day = f"{m.group(1)[:4]}.{m.group(1)[4:6]}.{m.group(1)[6:]}" if m else ""
-            title = name.rsplit("_", 1)[-1].removesuffix(".html")
-            out.append(dict(path=path, name=name, day=day, label=f"{day} · {label} · {title}",
+            d = m.group(1) if m else ""
+            day = f"{d[:4]}. {int(d[4:6])}. {int(d[6:])}." if d else ""
+            title = _title(path, name.rsplit("_", 1)[-1].removesuffix(".html"))
+            out.append(dict(path=path, name=name, day=day, label=f"{day} · {title} ({kind})",
                             height=height, scroll=scroll))
     return sorted(out, key=lambda r: r["name"], reverse=True)
 
@@ -53,5 +64,5 @@ def render():
     c2.download_button("HTML 내려받기", html.encode("utf-8"), file_name=pick["name"], mime="text/html",
                        use_container_width=True)
     if pick["name"].endswith("광고성과보고.html"):
-        info_banner("슬라이드를 한 번 클릭한 뒤 ← → 키로 넘길 수 있습니다 · 인쇄는 내려받은 파일을 브라우저에서 열고 Ctrl+P")
+        info_banner("슬라이드 양옆의 ‹ › 버튼이나 아래 점을 눌러 넘깁니다 · 인쇄는 내려받은 파일을 브라우저에서 열고 Ctrl+P")
     components.html(html, height=pick["height"], scrolling=pick["scroll"])
