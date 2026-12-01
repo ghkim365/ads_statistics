@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>온라인 광고 성과 보고 · 2026년 11월</title>
+<title>11월 온라인 광고 성과 보고</title>
 <style>
   :root {
     --surface-0: #eef0f3;
@@ -14,12 +14,14 @@
     --text-primary: #191919;
     --text-secondary: #5f6670;
     --text-muted: #8a9099;
-    --series-1: #257de0;      /* 네이버 */
+    --series-1: #257de0;      /* 네이버 / PC 검색 */
     --series-2: #f47230;      /* 구글 */
-    --ref: #b9c0c8;           /* 비교 기준(광고비 비중) */
+    --series-3: #00b894;      /* 모바일 검색 */
+    --ref: #b9c0c8;           /* 비교 기준 */
     --good: #0a7d24;
     --bad: #c62f30;
     --warn-bg: #fff4f2;
+    --info-bg: #eef5fd;
     --accent: #0d2b52;
   }
   * { box-sizing: border-box; }
@@ -67,7 +69,7 @@
   .kpi .v small { font-size: 20px; font-weight: 600; margin-left: 2px; }
   .kpi .d { font-size: 15px; font-weight: 600; }
   .kpi .d span { color: var(--text-muted); font-weight: 400; margin-left: 4px; }
-  .up-bad { color: var(--bad); } .down-bad { color: var(--bad); } .up-good { color: var(--good); }
+  .down-bad, .up-bad { color: var(--bad); } .up-good { color: var(--good); }
   .takeaways { margin-top: 26px; display: grid; gap: 12px; }
   .take { display: flex; gap: 14px; align-items: flex-start; font-size: 19px; line-height: 1.5; }
   .take i {
@@ -105,32 +107,28 @@
   .point b { display: block; font-size: 17px; margin-bottom: 3px; }
   .point p { margin: 0; font-size: 15px; color: var(--text-secondary); line-height: 1.55; }
   .point.alert { border-color: var(--bad); }
+  .point.calm { border-color: var(--ref); }
 
   /* 도식 */
-  .flow { display: flex; align-items: stretch; gap: 0; }
+  .flow { display: flex; align-items: stretch; }
   .node {
     flex: 1; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
-    padding: 16px 16px; text-align: center; display: flex; flex-direction: column; justify-content: center;
+    padding: 16px; text-align: center; display: flex; flex-direction: column; justify-content: center;
   }
   .node .t { font-size: 17px; font-weight: 700; }
   .node .s { font-size: 13.5px; color: var(--text-secondary); margin-top: 4px; line-height: 1.45; }
-  .node.broken { background: var(--warn-bg); border: 2px dashed var(--bad); }
-  .node.broken .t { color: var(--bad); }
-  .arrow { width: 44px; flex: none; display: grid; place-items: center; color: var(--text-muted); font-size: 22px; }
-  .arrow.x { color: var(--bad); font-weight: 700; }
-  .badge {
+  .node.problem { background: var(--warn-bg); border-color: #f3c9c7; }
+  .node.problem .t { color: var(--bad); }
+  .node.pending { background: var(--info-bg); border: 2px dashed var(--series-1); }
+  .node.pending .t { color: var(--series-1); }
+  .node.goal { background: var(--accent); border-color: var(--accent); }
+  .node.goal .t { color: #fff; } .node.goal .s { color: #c9d6e8; }
+  .arrow { width: 40px; flex: none; display: grid; place-items: center; color: var(--text-muted); font-size: 22px; }
+  .rowlab { width: 92px; flex: none; display: flex; align-items: center; font-size: 15px; font-weight: 700; color: var(--text-secondary); }
+  .chip {
     display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700;
-    color: var(--bad); background: var(--warn-bg); border: 1px solid #f3c9c7; border-radius: 999px; padding: 3px 10px;
+    color: var(--series-1); background: var(--info-bg); border: 1px solid #c7ddf7; border-radius: 999px; padding: 3px 10px;
   }
-
-  /* 2트랙 */
-  .tracks { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-  .track { border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; background: var(--surface-1); }
-  .track .tag { font-size: 13px; font-weight: 700; color: #fff; background: var(--series-1); border-radius: 4px; padding: 3px 9px; }
-  .track.ceo .tag { background: var(--accent); }
-  .track h4 { font-size: 21px; margin: 12px 0 6px; }
-  .track ul { margin: 8px 0 0; padding-left: 20px; font-size: 15.5px; line-height: 1.7; color: var(--text-secondary); }
-  .track ul b { color: var(--text-primary); }
 
   /* 실행 과제 */
   .acts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
@@ -140,8 +138,8 @@
   .act .t { font-size: 16.5px; font-weight: 700; margin-top: 4px; }
   .act .s { font-size: 14px; color: var(--text-secondary); margin-top: 6px; line-height: 1.5; }
   .act .w { margin-top: auto; padding-top: 10px; font-size: 12.5px; color: var(--text-muted); }
-  .act.alert { background: var(--warn-bg); }
-  .act.alert .n { color: var(--bad); }
+  .act.goal { background: var(--accent); color: #fff; }
+  .act.goal .s { color: #c9d6e8; } .act.goal .w { color: #9fb3cf; }
   .decide { margin-top: 22px; border: 2px solid var(--accent); border-radius: 12px; padding: 18px 22px; }
   .decide h4 { margin: 0 0 10px; font-size: 18px; color: var(--accent); }
   .decide ol { margin: 0; padding-left: 22px; font-size: 16.5px; line-height: 1.75; }
@@ -183,10 +181,10 @@
   <!-- 1. 표지 -->
   <section class="slide cover on">
     <div class="eyebrow">경영 보고 · 온라인 광고</div>
-    <h1>11월 온라인 광고 성과와<br>다음 달 실행 계획</h1>
+    <h1>11월 온라인 광고 성과와<br>앞으로의 실행 계획</h1>
     <p>네이버 · 구글 검색광고 집행 결과를 한 화면씩 정리했습니다.</p>
     <div class="meta">
-      <div>보고일<b>2026. 12. 1.</b></div>
+      <div>보고일<b>2026. 12. 2.</b></div>
       <div>분석 기간<b>11. 1. ~ 11. 29.</b></div>
       <div>비교 기준<b>10월 같은 기간 (10. 1. ~ 10. 29.)</b></div>
     </div>
@@ -196,19 +194,19 @@
   <section class="slide">
     <div class="eyebrow">01 · 한눈에 보기</div>
     <h2>광고비는 9% 늘었는데, 광고로 생긴 매출은 17% 줄었습니다</h2>
-    <p class="sub">클릭(방문)은 늘었지만 구매로 이어지는 비율이 낮아졌습니다.</p>
+    <p class="sub">클릭(방문)은 늘었지만, 검색광고 단가가 오르고 구매로 이어지는 비율이 낮아졌습니다.</p>
     <div style="margin-top:28px" class="kpis">
       <div class="kpi"><div class="l">광고비 (네이버+구글)</div><div class="v num">521<small>만 원</small></div><div class="d up-bad num">▲ 9.3% <span>전월 477만 원</span></div></div>
       <div class="kpi"><div class="l">광고 경유 매출 (네이버 집계)</div><div class="v num">3,207<small>만 원</small></div><div class="d down-bad num">▼ 16.8% <span>전월 3,856만 원</span></div></div>
-      <div class="kpi"><div class="l">광고비 1원당 매출 (네이버 ROAS)</div><div class="v num">7.9<small>원</small></div><div class="d down-bad num">▼ 2.7원 <span>전월 10.6원</span></div></div>
+      <div class="kpi"><div class="l">광고비 1원당 매출 (네이버)</div><div class="v num">7.9<small>원</small></div><div class="d down-bad num">▼ 2.7원 <span>전월 10.6원</span></div></div>
       <div class="kpi"><div class="l">광고 클릭 (사이트 방문)</div><div class="v num">8,614<small>회</small></div><div class="d up-good num">▲ 4.0% <span>전월 8,281회</span></div></div>
     </div>
     <div class="takeaways">
-      <div class="take"><i>1</i><div><b>쇼핑검색 광고 1개가 매출의 64%</b>를 만들고 있습니다. 여기에 집중하면 효과가 가장 큽니다.</div></div>
-      <div class="take"><i>2</i><div><b>구글 광고(월 118만 원)는 매출 기여를 측정하지 못하고 있습니다.</b> 측정 설정부터 고쳐야 합니다.</div></div>
-      <div class="take"><i>3</i><div>품절 상품 광고 정리·입찰가 조정 등 <b>바로 실행할 과제 548건</b>을 대행업체와 함께 처리합니다.</div></div>
+      <div class="take"><i>1</i><div><b>쇼핑검색 광고 1개가 매출의 64%</b>를 만들고 있습니다. 가장 효율이 좋은 광고입니다.</div></div>
+      <div class="take"><i>2</i><div>검색광고 경쟁이 심해져 <b>클릭 단가가 1년 새 최대 2배</b>가 됐고, 하루 예산이 일찍 소진됩니다.<br><b>광고비는 그대로 두고, 점검을 거쳐 광고 노출 시간을 늘리겠습니다.</b></div></div>
+      <div class="take"><i>3</i><div>구글 광고는 <b>네이버 키워드 검색광고의 1/3 이하 단가로 방문 고객</b>을 모으고 있습니다. 구매 성과까지 연결해 함께 보고드리겠습니다.</div></div>
     </div>
-    <div class="foot"><span>광고 경유 매출 = 네이버가 집계한 광고 클릭 후 구매 금액 (카페24 실제 매출과 다를 수 있음)</span><span>2 / 8</span></div>
+    <div class="foot"><span>광고 경유 매출 = 네이버가 집계한 광고 클릭 후 구매 금액 (카페24 실제 매출과 다를 수 있음)</span><span>2 / 9</span></div>
   </section>
 
   <!-- 3. 월별 흐름 -->
@@ -229,10 +227,10 @@
         <div class="chart" id="chRev"></div>
       </div>
     </div>
-    <div class="foot"><span>올해 누계(1. 1.~11. 29.) 광고비 5,863만 원 · 광고 경유 매출 4억 9,726만 원 · 11월은 네이버 11. 30., 구글 11. 29.까지</span><span>3 / 8</span></div>
+    <div class="foot"><span>올해 누계(1. 1.~11. 29.) 광고비 5,863만 원 · 광고 경유 매출 4억 9,726만 원 · 11월은 네이버 11. 30., 구글 11. 29.까지</span><span>3 / 9</span></div>
   </section>
 
-  <!-- 4. 매출은 어디서 -->
+  <!-- 4. 캠페인별 기여 -->
   <section class="slide">
     <div class="eyebrow">03 · 캠페인별 기여</div>
     <h2>쇼핑검색 광고가 광고비 27%로 매출 64%를 만듭니다</h2>
@@ -244,102 +242,112 @@
         <div class="chart" id="chShare"></div>
       </div>
       <div class="side">
-        <div class="point"><b>쇼핑검색 (퍼시스_쇼핑_신규)</b><p>광고비 141만 원으로 매출 2,037만 원. 1원당 14.5원을 벌어오는 핵심 광고입니다. 다만 전월(18.2원)보다 효율이 떨어졌습니다.</p></div>
-        <div class="point alert"><b>모바일 검색 효율 하락</b><p>광고비는 20% 늘었는데 매출은 29% 줄었습니다. 입찰가를 다시 점검해야 합니다.</p></div>
-        <div class="point"><b>솔루션 · 오피언 (B2B)</b><p>온라인 구매는 0건이지만, 기업 견적 문의로 이어지는 광고라 구매 수치만으로 끄지 않습니다.</p></div>
+        <div class="point"><b>쇼핑검색 (퍼시스_쇼핑_신규)</b><p>광고비 141만 원으로 매출 2,037만 원. 1원당 14.5원을 벌어오는 핵심 광고입니다.</p></div>
+        <div class="point alert"><b>모바일 검색 효율 하락</b><p>광고비는 20% 늘었는데 매출은 29% 줄었습니다. 클릭 단가가 한 달 새 38% 올랐습니다.</p></div>
+        <div class="point calm"><b>솔루션 · 오피언 (기업 고객)</b><p>온라인 구매보다 기업 견적 문의로 이어지는 광고라, 구매 수치만으로 판단하지 않습니다.</p></div>
       </div>
     </div>
-    <div class="foot"><span>11. 1.~11. 29. 기준 · 전체 광고비 521만 원 · 네이버 광고 경유 매출 3,207만 원</span><span>4 / 8</span></div>
+    <div class="foot"><span>11. 1.~11. 29. 기준 · 전체 광고비 521만 원 · 네이버 광고 경유 매출 3,207만 원</span><span>4 / 9</span></div>
   </section>
 
-  <!-- 5. 구글 -->
+  <!-- 5. 클릭 단가 -->
   <section class="slide">
-    <div class="eyebrow">04 · 점검 필요</div>
-    <h2>구글 광고는 돈은 쓰는데, 매출이 얼마나 났는지 알 수 없습니다</h2>
-    <p class="sub">구글이 '구매'가 아닌 페이지 이벤트까지 전환으로 세고 있어, 실제 구매가 몇 건인지 알 수 없습니다.</p>
+    <div class="eyebrow">04 · 시장 변화</div>
+    <h2>검색광고 경쟁이 심해져, 클릭 1번의 값이 1년 새 2배가 됐습니다</h2>
+    <div class="body">
+      <div class="card">
+        <h3>네이버 광고 클릭 1회당 비용 (월별)</h3>
+        <p class="cap">단위: 원 · 같은 예산으로 살 수 있는 클릭 수가 그만큼 줄어듭니다.</p>
+        <div class="legend"><span style="--c:var(--series-1)">PC 검색</span><span style="--c:var(--series-3)">모바일 검색</span><span style="--c:var(--ref)">쇼핑검색</span></div>
+        <div class="chart" id="chCpc"></div>
+      </div>
+      <div class="side">
+        <div class="point alert"><b>PC 검색 851원 → 1,824원</b><p>1월 대비 2.1배. 특히 10월 이후 오름폭이 커졌습니다.</p></div>
+        <div class="point alert"><b>모바일 검색 984원 → 1,358원</b><p>10월에서 11월, 한 달 사이 38% 올랐습니다.</p></div>
+        <div class="point calm"><b>쇼핑검색 385원 → 324원</b><p>쇼핑검색은 오히려 낮아져 안정적입니다.</p></div>
+        <div class="note" style="margin-top:4px"><b style="color:var(--text-primary)">영향</b> · 하루 예산이 이른 시간에 소진되어, 그 뒤 시간대에는 광고가 보이지 않습니다.</div>
+      </div>
+    </div>
+    <div class="foot"><span>PC 검색 = 퍼시스_PC, 모바일 검색 = 퍼시스_Mobile, 쇼핑검색 = 퍼시스_쇼핑_신규 캠페인 · 월 광고비 ÷ 월 클릭</span><span>5 / 9</span></div>
+  </section>
+
+  <!-- 6. 구글 -->
+  <section class="slide">
+    <div class="eyebrow">05 · 구글 광고</div>
+    <h2>구글 광고는 낮은 단가로 방문 고객을 꾸준히 모아 오고 있습니다</h2>
+    <div class="body">
+      <div class="card">
+        <h3>클릭 1회당 비용 비교 (11월)</h3>
+        <p class="cap">단위: 원 · 구글은 네이버 키워드 검색광고(PC·모바일)의 1/4~1/3 비용으로 방문자를 데려옵니다.</p>
+        <div class="legend" style="visibility:hidden"><span style="--c:var(--series-2)">구글</span></div>
+        <div class="chart" id="chGcpc"></div>
+      </div>
+      <div class="side">
+        <div class="kpi"><div class="l">올해 구글 광고 방문 (1~11월)</div><div class="v num">30,120<small>회</small></div><div class="d"><span style="margin:0">광고비 23%로 전체 광고 방문의 <b style="color:var(--text-primary)">29%</b></span></div></div>
+        <div class="kpi"><div class="l">11월 클릭률 (노출 대비 클릭)</div><div class="v num">6.2<small>%</small></div><div class="d"><span style="margin:0">네이버 광고 평균 1.9%의 약 3배</span></div></div>
+        <div class="note"><b style="color:var(--text-primary)">구매 성과</b> · 카페24 주문의 유입 경로와 연결해, 구글을 거쳐 들어온 구매를 함께 보고드리겠습니다. <span class="chip" style="margin-top:6px">구매 연결 집계 준비 중</span></div>
+      </div>
+    </div>
+    <div class="foot"><span>이번 보고의 매출 합계는 네이버 집계 기준이며, 구글을 거친 구매는 연결 집계 후 더해집니다</span><span>6 / 9</span></div>
+  </section>
+
+  <!-- 7. 12월 운영 방향 -->
+  <section class="slide">
+    <div class="eyebrow">06 · 앞으로의 운영 방향</div>
+    <h2>광고비는 그대로, 광고가 보이는 시간은 더 길게</h2>
+    <p class="sub">예산을 늘리지 않고, 새는 곳을 정리해 하루 예산이 늦은 시간까지 유지되게 합니다.</p>
     <div style="margin-top:34px" class="flow">
-      <div class="node"><div class="t">구글 광고 노출·클릭</div><div class="s">11월 클릭 2,484회<br>광고비 118만 원</div></div>
+      <div class="rowlab">지금</div>
+      <div class="node"><div class="t">입찰 경쟁 심화</div><div class="s">검색광고 단가 상승</div></div>
       <div class="arrow">→</div>
-      <div class="node"><div class="t">퍼시스 스토어 방문</div><div class="s">fursys-store.com</div></div>
-      <div class="arrow x">✕</div>
-      <div class="node broken"><div class="t">구매 확인 안 됨</div><div class="s">'전환'에 페이지 이벤트가 섞여<br>11월 2,389건 · 1건당 1원으로 기록</div></div>
+      <div class="node"><div class="t">클릭당 비용 증가</div><div class="s">PC 2.1배 · 모바일 +38%</div></div>
+      <div class="arrow">→</div>
+      <div class="node problem"><div class="t">하루 예산 조기 소진</div><div class="s">늦은 시간대 광고 미노출</div></div>
     </div>
-    <div style="margin-top:34px; display:flex; gap:22px">
-      <div class="kpi" style="flex:1"><div class="l">올해 구글 광고비 (1~11월)</div><div class="v num">1,328<small>만 원</small></div><div class="d"><span style="margin:0">전체 광고비의 23%</span></div></div>
-      <div class="kpi" style="flex:1"><div class="l">측정된 구매 매출</div><div class="v num" style="color:var(--bad)">확인 불가</div><div class="d"><span class="badge">⚠ 측정 설정 오류</span></div></div>
-      <div class="kpi" style="flex:1.4; background:#fff; border:1px solid var(--line)"><div class="l">조치</div><div style="font-size:16px; line-height:1.65; margin-top:8px">① 구글 Ads 전환을 <b>'구매 완료'</b>로 다시 설정<br>② 2주간 측정 후 예산 유지·축소 결정<br>③ 그 전까지는 예산을 늘리지 않음</div></div>
+    <div style="text-align:center; color:var(--text-muted); font-size:22px; margin:10px 0 10px 92px">↓</div>
+    <div class="flow">
+      <div class="rowlab">앞으로</div>
+      <div class="node"><div class="t">광고비 총액 유지</div><div class="s">월 약 520만 원 수준</div></div>
+      <div class="arrow">→</div>
+      <div class="node"><div class="t">비효율 지출 정리</div><div class="s">품절 상품 광고 중단<br>효율 낮은 소재 입찰가 점검</div></div>
+      <div class="arrow">→</div>
+      <div class="node goal"><div class="t">노출 시간대 확대</div><div class="s">같은 예산으로 더 오래 노출</div></div>
     </div>
-    <div class="foot"><span>대시보드에서는 잘못된 구글 전환 수치를 합계에서 빼고 표시 중 (2026. 11. 27. 결정)</span><span>5 / 8</span></div>
+    <div class="foot"><span>점검 결과를 보고 시간대별 노출 계획을 정해 다시 보고드리겠습니다</span><span>7 / 9</span></div>
   </section>
 
-  <!-- 6. 운영 체계 -->
+  <!-- 8. 실행 과제 -->
   <section class="slide">
-    <div class="eyebrow">05 · 운영 방식</div>
-    <h2>같은 최신 데이터를 두 갈래로 나눠 씁니다</h2>
-    <p class="sub">매일 자동으로 모은 데이터 하나를, 실무는 화면으로, 보고는 요약 자료로 봅니다.</p>
-    <div style="margin-top:26px" class="flow">
-      <div class="node"><div class="t">네이버 광고</div><div class="s">매일 자동 수집 (API)</div></div>
-      <div class="arrow">→</div>
-      <div class="node" style="flex:1.2"><div class="t">광고 데이터 저장소</div><div class="s">구글 시트 · 내부 계정만 접근</div></div>
-      <div class="arrow">←</div>
-      <div class="node"><div class="t">구글 광고</div><div class="s">매일 자동 수집 (스크립트)</div></div>
-    </div>
-    <div style="text-align:center; color:var(--text-muted); font-size:22px; margin:8px 0">↓</div>
-    <div class="tracks">
-      <div class="track">
-        <span class="tag">트랙 1 · 실무</span>
-        <h4>광고 대행업체 — AD MONITOR 화면 공유</h4>
-        <ul>
-          <li>대행업체 이메일로 로그인, <b>'AD MONITOR 운영' 메뉴만</b> 열어 줌</li>
-          <li>같은 숫자를 보며 <b>수정할 점·개선할 점을 양방향으로</b> 주고받음</li>
-          <li>원본 시트·내부 메뉴는 공개하지 않음</li>
-        </ul>
-      </div>
-      <div class="track ceo">
-        <span class="tag">트랙 2 · 보고</span>
-        <h4>대표 보고 — 월간 요약 슬라이드 (본 자료)</h4>
-        <ul>
-          <li>그래프와 도식 위주, <b>한 장에 메시지 하나</b></li>
-          <li>성과 변화 · 문제점 · <b>결정이 필요한 사항</b>만 정리</li>
-          <li>매월 초, 전월 실적으로 갱신</li>
-        </ul>
-      </div>
-    </div>
-    <div class="foot"><span>외부 접속은 이메일 인증(Cloudflare Access)을 거쳐야 하며, 사용자별로 볼 수 있는 메뉴를 따로 정합니다</span><span>6 / 8</span></div>
-  </section>
-
-  <!-- 7. 실행 과제 -->
-  <section class="slide">
-    <div class="eyebrow">06 · 12월 실행 계획</div>
+    <div class="eyebrow">07 · 앞으로의 실행 계획</div>
     <h2>바로 실행할 과제와 결정이 필요한 사항</h2>
     <div style="margin-top:26px" class="acts">
-      <div class="act"><div class="n num">57<small>건</small></div><div class="t">품절·단종 키워드 광고 중단</div><div class="s">팔 수 없는 상품에 나가는 광고비를 막습니다.</div><div class="w">담당: 대행업체 · AD MONITOR</div></div>
-      <div class="act"><div class="n num">347<small>건</small></div><div class="t">쇼핑 광고 입찰가 조정</div><div class="s">효율 낮은 소재의 입찰가를 낮춥니다. 월 최대 약 30만 원 절감.</div><div class="w">담당: 대행업체 · AD MONITOR</div></div>
+      <div class="act"><div class="n num">57<small>건</small></div><div class="t">품절·단종 키워드 광고 중단</div><div class="s">팔 수 없는 상품에 쓰이던 예산을 판매 중인 상품으로 돌립니다.</div><div class="w">담당: 광고 대행업체</div></div>
+      <div class="act"><div class="n num">347<small>건</small></div><div class="t">쇼핑 광고 입찰가 점검</div><div class="s">효율이 낮은 소재의 입찰가를 조정해 하루 예산이 늦게까지 유지되게 합니다.</div><div class="w">담당: 광고 대행업체</div></div>
       <div class="act"><div class="n num">144<small>건</small></div><div class="t">상품 페이지 점검</div><div class="s">광고는 나가는데 품절(127건)·삭제(17건)된 상품 페이지입니다.</div><div class="w">담당: 온라인몰 운영</div></div>
-      <div class="act alert"><div class="n">구글</div><div class="t">구매 전환 측정 재설정</div><div class="s">'구매 완료'만 전환으로 세도록 고치고 2주간 확인합니다.</div><div class="w">담당: 대행업체 + 내부</div></div>
+      <div class="act goal"><div class="n">확대</div><div class="t">광고 노출 시간대</div><div class="s">위 점검을 마친 뒤, 같은 예산으로 광고 노출 시간을 늘립니다.</div><div class="w">담당: 광고 대행업체 + 내부</div></div>
     </div>
     <div class="decide">
       <h4>결정 요청</h4>
       <ol>
-        <li>구글 광고 예산(월 약 120만 원)은 <b>측정이 고쳐질 때까지 현 수준 유지</b>, 2주 뒤 결과를 보고 유지·축소를 결정</li>
-        <li>대행업체에 <b>AD MONITOR 운영 화면 공유 승인</b> — 담당자 이메일을 받아 접속 권한 부여</li>
+        <li>광고비 총액은 <b>현 수준(월 약 520만 원) 유지</b>, 점검 후 <b>노출 시간대 확대</b> 진행</li>
+        <li>구글 광고는 <b>현 수준 유지</b>, 카페24 주문과 연결한 <b>구매 성과를 확인한 뒤</b> 예산 방향 보고</li>
       </ol>
     </div>
-    <div class="foot"><span>과제 건수: 2026. 11. 26. 분석 기준 (AD MONITOR '오늘 처리할 작업')</span><span>7 / 8</span></div>
+    <div class="foot"><span>과제 건수: 2026. 11. 26. 분석 기준</span><span>8 / 9</span></div>
   </section>
 
-  <!-- 8. 부록 -->
+  <!-- 9. 부록 -->
   <section class="slide">
     <div class="eyebrow">부록 · 데이터 표</div>
     <h2>캠페인별 11월 성과 (전월 같은 기간 대비)</h2>
     <div style="margin-top:22px">
       <table class="num" id="tbl">
-        <thead><tr><th>캠페인</th><th>매체</th><th>광고비</th><th>전월 대비</th><th>클릭</th><th>광고 경유 매출</th><th>전월 대비</th><th>1원당 매출</th></tr></thead>
+        <thead><tr><th>캠페인</th><th>매체</th><th>광고비</th><th>전월 대비</th><th>클릭</th><th>클릭 단가</th><th>광고 경유 매출</th><th>전월 대비</th><th>1원당 매출</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
-    <p class="note" style="margin-top:18px">네이버 구매 건수는 광고 이벤트를 실제 주문 수준으로 보정(× 0.0823)한 값을 대시보드에서 쓰고 있으며, 매출 금액은 네이버 집계 그대로입니다. 기업 견적(게시판·메일·견적 사이트) 매출은 포함되지 않습니다.</p>
-    <div class="foot"><span>출처: 광고 데이터 저장소 (naver_raw_data · google_raw_data) · 11. 1.~11. 29. vs 10. 1.~10. 29.</span><span>8 / 8</span></div>
+    <p class="note" style="margin-top:18px">매출 금액은 네이버가 집계한 광고 경유 구매 금액입니다. 기업 견적(게시판·메일·견적 사이트)으로 이어진 매출은 포함되지 않습니다.</p>
+    <div class="foot"><span>출처: 네이버 검색광고 · 구글 Ads 집계 · 11. 1.~11. 29. vs 10. 1.~10. 29.</span><span>9 / 9</span></div>
   </section>
 
 </div>
@@ -347,14 +355,19 @@
 
 <div class="tip" id="tip"></div>
 <div class="hint">← → 키 또는 클릭으로 이동 · F 전체화면 · Ctrl+P 로 PDF 저장</div>
-<div class="nav"><button id="prev" aria-label="이전">‹</button><span id="pg" class="num">1 / 8</span><button id="next" aria-label="다음">›</button></div>
+<div class="nav"><button id="prev" aria-label="이전">‹</button><span id="pg" class="num">1 / 9</span><button id="next" aria-label="다음">›</button></div>
 
 <script>
-// ── 데이터 (core/data.py 계산 규칙으로 집계, 2026-12-01) ──
+// ── 데이터 (2026-12-01 집계) ──
 const MONTHS = ["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월"];
 const SPEND_N = [4395963,3903339,4494688,4228269,3916745,4071680,4203470,4187505,4082934,3839365,4186709];
 const SPEND_G = [1202661,1216019,1217437,1216259,1196623,1215877,1212948,1215995,1216682,1186377,1179741];
 const REV_N   = [75197200,39590380,62555060,48694730,28853110,48938920,38002800,32924000,50834700,39603600,32067200];
+const CPC = {
+  pc:   [851,899,945,1086,1130,1293,1399,1394,1391,1512,1824],
+  mob:  [816,779,797,844,802,814,914,929,951,984,1358],
+  shop: [385,387,372,362,369,351,336,325,347,356,324],
+};
 // [캠페인, 매체, 11월 광고비, 11월 매출, 11월 클릭, 10월 광고비, 10월 매출]
 const CAMPS = [
   ["퍼시스_쇼핑_신규","네이버",1405479,20370400,4344,1417856,25787300],
@@ -364,6 +377,7 @@ const CAMPS = [
   ["솔루션_PC","네이버",227225,0,195,191909,0],
   ["오피언","네이버",167490,0,146,122220,0],
 ];
+const PENDING = "구매 연결 집계 준비 중";
 
 const NS = "http://www.w3.org/2000/svg";
 const tip = document.getElementById("tip");
@@ -385,7 +399,6 @@ function showTip(evt, html) {
   tip.style.left = x + "px"; tip.style.top = y + "px";
 }
 const hideTip = () => tip.style.display = "none";
-// 위쪽 모서리만 4px 둥근 막대 경로 (기준선 쪽은 직각)
 function topRounded(x, y, w, h, r) {
   r = Math.min(r, h, w / 2);
   return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
@@ -394,8 +407,15 @@ function rightRounded(x, y, w, h, r) {
   r = Math.min(r, w, h / 2);
   return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
 }
+function axisY(svg, m, W, y, max, step, fmt) {
+  for (let t = 0; t <= max; t += step) {
+    el("line", {x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), stroke: t ? css("--grid") : "#c9ced4", "stroke-width": 1}, svg);
+    const lb = el("text", {x: m.l - 8, y: y(t) + 4, "text-anchor": "end", "font-size": 12, fill: css("--text-muted")}, svg);
+    lb.textContent = fmt(t);
+  }
+}
 
-// 세로 막대 (series: [{vals, color, name}] 누적)
+// 세로 막대 (누적)
 function columns(id, series, opt) {
   const box = document.getElementById(id);
   const W = box.clientWidth || 520, H = box.clientHeight || 330;
@@ -403,13 +423,9 @@ function columns(id, series, opt) {
   const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opt.label}, box);
   const n = series[0].vals.length;
   const totals = series[0].vals.map((_, i) => series.reduce((s, se) => s + se.vals[i], 0));
-  const max = opt.max, iw = W - m.l - m.r, ih = H - m.t - m.b;
-  const y = v => m.t + ih - v / max * ih;
-  for (let t = 0; t <= max; t += opt.step) {
-    el("line", {x1: m.l, x2: W - m.r, y1: y(t), y2: y(t), stroke: t ? css("--grid") : "#c9ced4", "stroke-width": 1}, svg);
-    const lb = el("text", {x: m.l - 8, y: y(t) + 4, "text-anchor": "end", "font-size": 12, fill: css("--text-muted")}, svg);
-    lb.textContent = t / 1e6;
-  }
+  const ih = H - m.t - m.b, iw = W - m.l - m.r;
+  const y = v => m.t + ih - v / opt.max * ih;
+  axisY(svg, m, W, y, opt.max, opt.step, t => t / 1e6);
   const band = iw / n, bw = Math.min(30, band * 0.56);
   for (let i = 0; i < n; i++) {
     const x = m.l + band * i + (band - bw) / 2;
@@ -417,27 +433,75 @@ function columns(id, series, opt) {
     series.forEach((se, si) => {
       const v = se.vals[i]; if (!v) return;
       const y0 = y(base), y1 = y(base + v);
-      const gap = si > 0 ? 2 : 0;                 // 누적 구간 사이 2px 여백
-      const h = y0 - y1 - gap;
+      const h = y0 - y1 - (si > 0 ? 2 : 0);
       const top = si === series.length - 1;
       el("path", {d: top ? topRounded(x, y1, bw, h, 4) : `M${x},${y1}h${bw}v${h}h${-bw}Z`,
                   fill: opt.highlight != null && i !== opt.highlight ? se.dim || se.color : se.color}, svg);
       base += v;
     });
-    const lab = el("text", {x: x + bw / 2, y: H - 8, "text-anchor": "middle", "font-size": 12.5, fill: css("--text-secondary")}, svg);
-    lab.textContent = MONTHS[i];
-    if (opt.labels && opt.labels.includes(i)) {
-      const v = el("text", {x: x + bw / 2, y: y(totals[i]) - 7, "text-anchor": "middle", "font-size": 12.5, "font-weight": 700, fill: css("--text-primary")}, svg);
-      v.textContent = (totals[i] / 1e6).toFixed(1);
-    }
+    el("text", {x: x + bw / 2, y: H - 8, "text-anchor": "middle", "font-size": 12.5, fill: css("--text-secondary")}, svg).textContent = MONTHS[i];
+    if (opt.labels && opt.labels.includes(i))
+      el("text", {x: x + bw / 2, y: y(totals[i]) - 7, "text-anchor": "middle", "font-size": 12.5, "font-weight": 700, fill: css("--text-primary")}, svg)
+        .textContent = (totals[i] / 1e6).toFixed(1);
     const hit = el("rect", {x: m.l + band * i, y: m.t, width: band, height: ih, fill: "transparent"}, svg);
     hit.addEventListener("mousemove", e => showTip(e, opt.tip(i)));
     hit.addEventListener("mouseleave", hideTip);
   }
 }
 
+// 가로 막대 (항목별 값 비교, 단위 원)
+function hbars(id, rows) {
+  const box = document.getElementById(id);
+  const W = box.clientWidth || 640, H = box.clientHeight || 330;
+  const m = {t: 10, r: 70, b: 10, l: 110};
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "클릭 1회당 비용 비교"}, box);
+  const max = Math.max(...rows.map(r => r[1]));
+  const row = (H - m.t - m.b) / rows.length, bh = Math.min(30, row * 0.5);
+  el("line", {x1: m.l, x2: m.l, y1: m.t, y2: H - m.b, stroke: "#c9ced4"}, svg);
+  rows.forEach(([name, v, col], i) => {
+    const y0 = m.t + row * i + (row - bh) / 2, w = v / max * (W - m.l - m.r);
+    el("text", {x: m.l - 12, y: y0 + bh / 2 + 5, "text-anchor": "end", "font-size": 15, "font-weight": i ? 500 : 700, fill: css("--text-primary")}, svg).textContent = name;
+    el("path", {d: rightRounded(m.l, y0, w, bh, 4), fill: col}, svg);
+    el("text", {x: m.l + w + 8, y: y0 + bh / 2 + 5, "font-size": 15, "font-weight": 700, fill: css("--text-primary")}, svg).textContent = v.toLocaleString("ko-KR") + "원";
+    const hit = el("rect", {x: 0, y: m.t + row * i, width: W, height: row, fill: "transparent"}, svg);
+    hit.addEventListener("mousemove", e => showTip(e, `<b>${name}</b><br>클릭 1회당 ${v.toLocaleString("ko-KR")}원 (11월)`));
+    hit.addEventListener("mouseleave", hideTip);
+  });
+}
+
+// 꺾은선 (월별 클릭 단가)
+function lines(id, series, opt) {
+  const box = document.getElementById(id);
+  const W = box.clientWidth || 640, H = box.clientHeight || 330;
+  const m = {t: 16, r: 92, b: 28, l: 44};
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opt.label}, box);
+  const n = MONTHS.length, ih = H - m.t - m.b, iw = W - m.l - m.r;
+  const y = v => m.t + ih - v / opt.max * ih;
+  const x = i => m.l + iw * i / (n - 1);
+  axisY(svg, m, W, y, opt.max, opt.step, t => t.toLocaleString("ko-KR"));
+  MONTHS.forEach((mo, i) => el("text", {x: x(i), y: H - 8, "text-anchor": "middle", "font-size": 12.5, fill: css("--text-secondary")}, svg).textContent = mo);
+  const cross = el("line", {y1: m.t, y2: m.t + ih, stroke: "#9aa1aa", "stroke-dasharray": "3 3", visibility: "hidden"}, svg);
+  series.forEach(se => {
+    el("path", {d: se.vals.map((v, i) => `${i ? "L" : "M"}${x(i)},${y(v)}`).join(""), fill: "none", stroke: se.color, "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round"}, svg);
+    // 시작·끝 점 + 끝 라벨
+    [0, n - 1].forEach(i => el("circle", {cx: x(i), cy: y(se.vals[i]), r: 4.5, fill: se.color, stroke: "#fff", "stroke-width": 2}, svg));
+    const t = el("text", {x: x(n - 1) + 10, y: y(se.vals[n - 1]) + 4, "font-size": 13, "font-weight": 700, fill: css("--text-primary")}, svg);
+    t.textContent = `${se.name} ${se.vals[n - 1].toLocaleString("ko-KR")}`;
+  });
+  const hit = el("rect", {x: m.l, y: m.t, width: iw, height: ih, fill: "transparent"}, svg);
+  hit.addEventListener("mousemove", e => {
+    const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    const lp = p.matrixTransform(svg.getScreenCTM().inverse());
+    const i = Math.max(0, Math.min(n - 1, Math.round((lp.x - m.l) / iw * (n - 1))));
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+    showTip(e, `<b>${MONTHS[i]}</b><br>` + series.map(se => `${se.name} ${se.vals[i].toLocaleString("ko-KR")}원`).join("<br>"));
+  });
+  hit.addEventListener("mouseleave", () => { hideTip(); cross.setAttribute("visibility", "hidden"); });
+}
+
 // 숨겨진 슬라이드는 크기가 0이라, 차트를 그리는 동안만 모든 슬라이드를 펼쳐 실제 크기를 잰다
 document.querySelectorAll(".slide").forEach(s => s.style.display = "flex");
+
 columns("chSpend", [
   {vals: SPEND_N, color: css("--series-1")},
   {vals: SPEND_G, color: css("--series-2")},
@@ -448,7 +512,19 @@ columns("chRev", [{vals: REV_N, color: css("--series-1"), dim: "#a9cbf2"}],
   {max: 8e7, step: 2e7, labels: [0, 8, 10], highlight: 10, label: "월별 광고 경유 매출 막대",
    tip: i => `<b>${MONTHS[i]}</b><br>광고 경유 매출 ${man(REV_N[i])}<br>광고비 1원당 ${(REV_N[i] / SPEND_N[i]).toFixed(1)}원 (네이버)`});
 
-// 가로 막대: 캠페인별 광고비 비중 vs 매출 비중
+hbars("chGcpc", [
+  ["구글", 475, css("--series-2")],
+  ["쇼핑검색", 324, css("--ref")],
+  ["모바일 검색", 1358, css("--ref")],
+  ["PC 검색", 1824, css("--ref")],
+]);
+
+lines("chCpc", [
+  {name: "PC 검색", vals: CPC.pc, color: css("--series-1")},
+  {name: "모바일 검색", vals: CPC.mob, color: css("--series-3")},
+  {name: "쇼핑검색", vals: CPC.shop, color: css("--ref")},
+], {max: 2000, step: 500, label: "월별 클릭 1회당 비용 꺾은선"});
+
 (function share() {
   const box = document.getElementById("chShare");
   const W = box.clientWidth || 640, H = box.clientHeight || 330;
@@ -460,23 +536,21 @@ columns("chRev", [{vals: REV_N, color: css("--series-1"), dim: "#a9cbf2"}],
   el("line", {x1: m.l, x2: m.l, y1: m.t, y2: H - m.b, stroke: "#c9ced4"}, svg);
   CAMPS.forEach((c, i) => {
     const y0 = m.t + row * i + (row - bh * 2 - 2) / 2;
-    const nm = el("text", {x: m.l - 12, y: y0 + bh + 4, "text-anchor": "end", "font-size": 14, "font-weight": 600, fill: css("--text-primary")}, svg);
-    nm.textContent = c[0];
-    const md = el("text", {x: m.l - 12, y: y0 + bh + 20, "text-anchor": "end", "font-size": 12, fill: css("--text-muted")}, svg);
-    md.textContent = c[1];
+    el("text", {x: m.l - 12, y: y0 + bh + 4, "text-anchor": "end", "font-size": 14, "font-weight": 600, fill: css("--text-primary")}, svg).textContent = c[0];
+    el("text", {x: m.l - 12, y: y0 + bh + 20, "text-anchor": "end", "font-size": 12, fill: css("--text-muted")}, svg).textContent = c[1];
     [[c[2] / sumS, css("--ref"), 0], [c[3] / sumR, css("--series-1"), bh + 2]].forEach(([p, col, dy]) => {
       const w = Math.max(x(p), 0);
       if (w > 0.5) el("path", {d: rightRounded(m.l, y0 + dy, w, bh, 4), fill: col}, svg);
-      const t = el("text", {x: m.l + w + 6, y: y0 + dy + bh - 2.5, "font-size": 12.5, "font-weight": dy ? 700 : 400,
-                            fill: dy ? css("--text-primary") : css("--text-secondary")}, svg);
-      t.textContent = dy && c[1] === "구글" ? "측정 불가" : (p * 100).toFixed(0) + "%";
-      if (dy && c[1] === "구글") t.setAttribute("fill", css("--bad"));
+      const google = dy && c[1] === "구글";
+      const t = el("text", {x: m.l + w + 6, y: y0 + dy + bh - 2.5, "font-size": 12.5, "font-weight": dy && !google ? 700 : 400,
+                            fill: google ? css("--series-1") : dy ? css("--text-primary") : css("--text-secondary")}, svg);
+      t.textContent = google ? PENDING : (p * 100).toFixed(0) + "%";
     });
     const hit = el("rect", {x: 0, y: m.t + row * i, width: W, height: row, fill: "transparent"}, svg);
     hit.addEventListener("mousemove", e => showTip(e,
       `<b>${c[0]} (${c[1]})</b><br>광고비 ${man(c[2])} · 비중 ${(c[2] / sumS * 100).toFixed(1)}%<br>` +
       (c[3] ? `매출 ${man(c[3])} · 비중 ${(c[3] / sumR * 100).toFixed(1)}%<br>1원당 ${(c[3] / c[2]).toFixed(1)}원`
-            : (c[1] === "구글" ? "구매 매출 측정 불가 (전환 설정 오류)" : "온라인 구매 0건 · 견적 문의형 광고"))));
+            : (c[1] === "구글" ? "방문 유입 채널 · 구매는 카페24 주문과 연결해 집계 예정" : "기업 견적 문의형 광고"))));
     hit.addEventListener("mouseleave", hideTip);
   });
 })();
@@ -492,11 +566,12 @@ document.querySelectorAll(".slide").forEach(s => s.style.display = "");
   CAMPS.forEach(c => {
     S = [S[0] + c[2], S[1] + c[3], S[2] + c[4], S[3] + c[5], S[4] + c[6]];
     tb.insertAdjacentHTML("beforeend", `<tr><td>${c[0]}</td><td>${c[1]}</td><td>${won(c[2])}</td>${cell(pct(c[2], c[5]), false)}` +
-      `<td>${c[4].toLocaleString()}</td><td>${c[3] ? won(c[3]) : (c[1] === "구글" ? "측정 불가" : "0원")}</td>` +
+      `<td>${c[4].toLocaleString()}</td><td>${won(c[2] / c[4])}</td>` +
+      `<td>${c[3] ? won(c[3]) : (c[1] === "구글" ? PENDING : "0원")}</td>` +
       `${c[3] ? cell(pct(c[3], c[6]), true) : "<td>–</td>"}<td>${c[3] ? (c[3] / c[2]).toFixed(1) + "원" : "–"}</td></tr>`);
   });
   tb.insertAdjacentHTML("beforeend", `<tr style="font-weight:700"><td>합계</td><td></td><td>${won(S[0])}</td>${cell(pct(S[0], S[3]), false)}` +
-    `<td>${S[2].toLocaleString()}</td><td>${won(S[1])}</td>${cell(pct(S[1], S[4]), true)}<td>${(S[1] / S[0]).toFixed(1)}원</td></tr>`);
+    `<td>${S[2].toLocaleString()}</td><td>${won(S[0] / S[2])}</td><td>${won(S[1])}</td>${cell(pct(S[1], S[4]), true)}<td>${(S[1] / S[0]).toFixed(1)}원</td></tr>`);
 })();
 
 // ── 슬라이드 이동 · 화면 맞춤 ──
