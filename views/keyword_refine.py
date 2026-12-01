@@ -10,7 +10,9 @@ import os
 
 import streamlit as st
 
+from core import access
 from core import refine as R
+from ui import nav
 from ui.components import card, empty_state, esc, info_banner, kpi_row, page_title
 
 KPI_SHEETS = ["전체분석결과", "유지대상", "Z_보류_비활성_코드그룹_OFF", "Z_보류_비활성_상품코드", "Z_보류_미조회_일반",
@@ -118,15 +120,31 @@ def _fmt_time(iso):
         return iso
 
 
+def _can_edit() -> bool:
+    """관리자(이 PC 또는 관리자 이메일)만 삭제·이동·추가·동기화. 대행업체 등은 보기·CSV만 (2026-12-01 결정)."""
+    return access.is_admin(nav.USER, access.load_config())
+
+
 def render():
-    page_title("파워링크 키워드 정제", "엑셀(analysis/powerlink_refine_result.xlsx) ↔ 키워드 정제 구글 시트")
-    info_banner("이 화면은 키워드 정제 '목록'(PC 엑셀과 구글 시트)만 바꿉니다. 네이버 광고의 키워드 상태는 바뀌지 않습니다.",
-                "구글 시트 열기", R.REFINE_SHEET_URL)
+    can_edit = _can_edit()
+    page_title("파워링크 키워드 정제", "엑셀(analysis/powerlink_refine_result.xlsx) ↔ 키워드 정제 구글 시트" if can_edit
+               else "파워링크 키워드 분류 목록 (보기 전용)")
+    if can_edit:
+        info_banner("이 화면은 키워드 정제 '목록'(PC 엑셀과 구글 시트)만 바꿉니다. 네이버 광고의 키워드 상태는 바뀌지 않습니다.",
+                    "구글 시트 열기", R.REFINE_SHEET_URL)
+    else:
+        info_banner("보기 전용 화면입니다. 목록 확인과 CSV 내려받기만 할 수 있으며, 분류 변경 요청은 메신저로 전달해 주세요.")
     state = R.load_sync()
     pending = state.get("pending", [])
     pulled = bool(state.get("fingerprints"))
 
-    # ── 동기화 상태 ──
+    # ── 동기화 상태 (관리자만) ──
+    if can_edit:
+        _sync_card(state, pending, pulled)
+    _body(pulled, can_edit)
+
+
+def _sync_card(state, pending, pulled):
     with card("kr_sync", "동기화 상태", "수정하려면 먼저 구글 시트에서 가져와야 합니다"):
         mtime = os.path.getmtime(R.EXCEL_PATH) if os.path.exists(R.EXCEL_PATH) else None
         backups = R.list_backups()
@@ -160,6 +178,8 @@ def render():
             st.markdown('<div class="am-foot">이 화면에서 아직 가져오기를 한 적이 없습니다. 구글 시트가 PC 엑셀보다 최신일 수 있으니 '
                         '가져오기 후에 삭제·이동·추가 버튼이 켜집니다.</div>', unsafe_allow_html=True)
 
+
+def _body(pulled, can_edit):
     book = _load()
     if not book:
         empty_state("엑셀 파일 없음", "analysis/powerlink_refine_result.xlsx 가 없습니다. 구글 시트에서 가져오기를 하세요.")
@@ -176,7 +196,7 @@ def render():
                         "\n".join(f"| {a} | {b} | {c} |" for a, b, c in R.SHEET_GUIDE))
 
     # ── 목록 · 작업 ──
-    with card("kr_list", "키워드 목록", "행을 체크하면 삭제·이동 버튼이 나타납니다"):
+    with card("kr_list", "키워드 목록", "행을 체크하면 삭제·이동 버튼이 나타납니다" if can_edit else "분류를 고르고 키워드를 검색해 보세요"):
         names = list(book.keys())
         c1, c2 = st.columns([1.4, 2])
         sheet = c1.selectbox("분류", names, index=names.index(R.ALL) if R.ALL in names else 0, key="kr_sheet")
@@ -187,6 +207,12 @@ def render():
             return
         kc = R.key_col(df)
         view = df[df[kc].astype(str).str.contains(q.strip(), case=False, na=False, regex=False)] if q.strip() else df
+        if not can_edit:
+            st.dataframe(view, hide_index=True, width="stretch", height=420)
+            st.markdown(f'<div class="am-foot">{len(view):,}행 표시</div>', unsafe_allow_html=True)
+            st.download_button(f"{sheet} CSV 내려받기 ({len(view):,}행)", view.to_csv(index=False).encode("utf-8-sig"),
+                               file_name=f"{sheet}.csv", mime="text/csv", key="kr_csv")
+            return
         show = view.copy()
         show.insert(0, "선택", False)
         ver = st.session_state.get("kr_ver", 0)
