@@ -7,7 +7,10 @@ WshShell.CurrentDirectory = strPath
 
 ' Run run_ads_dashboard_hidden.bat in hidden window mode (0)
 If fso.FileExists("run_ads_dashboard_hidden.bat") Then
-    WshShell.Run "cmd /c """ & strPath & "\run_ads_dashboard_hidden.bat""", 0, False
+    ' Forward the first argument (e.g. /autostart from the logon scheduled task)
+    strArg = ""
+    If WScript.Arguments.Count > 0 Then strArg = " " & WScript.Arguments(0)
+    WshShell.Run "cmd /c """ & strPath & "\run_ads_dashboard_hidden.bat""" & strArg, 0, False
 Else
     MsgBox "File not found: " & strPath & "\run_ads_dashboard_hidden.bat"
 End If

@@ -44,7 +44,8 @@ ping 127.0.0.1 -n 2 >nul
 goto check_port
 
 :port_opened
-start "" "http://localhost:8508"
+:: /autostart (logon scheduled task "ads_dashboard_autostart"): don't pop up a browser
+if /i not "%~1"=="/autostart" start "" "http://localhost:8508"
 
 :: 4. Collect recent ads data after the dashboard is up (output saved to logs\collector_last_run.log)
 echo ===== %date% %time% ===== > "logs\collector_last_run.log"
