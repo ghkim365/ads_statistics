@@ -201,6 +201,160 @@
   <div id="log-tab" class="tab-content active">
     <h2>📝 프로젝트 작업 일지 (일자별 요약 및 채팅 기록)</h2>
 
+    <div class="session-box" id="log-20261215">
+      <div class="session-head">
+        <div class="session-title">📅 2026-12-15 — 새 로고(파비콘·사이드바), 이 PC 접속 4자리 로그인 팝업, 카페24 토큰 만료 확인·재인증·시작 때 자동 갱신</div>
+        <div style="display:flex; gap:6px;">
+          <a href="ads_statistics_chat_history_20261215.html" class="log-badge primary">💬 채팅 기록 (HTML)</a>
+          <a href="ads_statistics_chat_history_20261215.md" class="log-badge success">📄 채팅 기록 (MD)</a>
+        </div>
+      </div>
+      <div class="grid-cards">
+        <div class="mini-card mc-blue">
+          <div class="t">🎨 새 로고 적용</div>
+          • 원본 <code>assets/ad-monitor_logo.png</code>에서 여백·워터마크를 잘라 둥근 모서리 파비콘 생성(<code>ui/brand/admonitor-favicon.png</code>, <code>favicon.ico</code>)<br>
+          • 사이드바: 펼침은 새 아이콘+글자(<code>admonitor-lockup-new-on-dark.svg</code>), 접힘은 심볼 — <code>app.py</code> <code>page_icon</code>·<code>st.logo</code> 교체<br>
+          • 예전 로고 파일·표지(admonitor-cover)는 그대로 둠 — 정리 여부 결정 대기
+        </div>
+        <div class="mini-card mc-green">
+          <div class="t">🔐 이 PC(localhost) 로그인 팝업</div>
+          • 접속하면 닫을 수 없는 팝업 모달에서 아이디 + <b>숫자 4자리</b> 비밀번호 입력(최초 접속 때 직접 계정 만들기)<br>
+          • 비밀번호는 pbkdf2 해시로 <code>data/access_control.json</code>에만 저장(GitHub 제외), 연속 5회 실패 시 60초 잠금<br>
+          • 로그인 유지: 쿠키 12시간(서버 메모리 기억, 로그아웃·서버 재시작 시 해제) — 새로고침 때마다 로그인하던 문제 수정<br>
+          • 외부(Cloudflare) 접속은 기존 이메일 인증 그대로 · 코드: <code>core/access.py</code>, <code>app.py</code>
+        </div>
+        <div class="mini-card mc-amber">
+          <div class="t">🛒 카페24 토큰 만료 → 재인증·자동 갱신</div>
+          • 원인: 갱신 토큰 2주 만료(<code>invalid_grant</code>), 12/01 이후 갱신이 한 번도 없었음 → 카페24 화면 데이터 공백<br>
+          • 재인증 완료(갱신 토큰 12/29까지), 주문·애널리틱스 API 200 확인, 화면 데이터 복구<br>
+          • 재발 방지: <code>cafe24_token_refresh.py</code> 신설 + <code>run_ads_dashboard_hidden.bat</code>이 PC 시작 때마다 실행(로그 <code>logs\cafe24_refresh.log</code>)<br>
+          • 네이버 광고 수집은 12/08~12/14까지 정상이라 별개
+        </div>
+        <div class="mini-card mc-red">
+          <div class="t">📌 작업 원칙(메모 저장)</div>
+          • 인증 정보를 쓰거나 바꾸는 API 호출(갱신·코드 교환·점검)과 클립보드 읽기는 먼저 말하고 승인받는다<br>
+          • 채팅에 붙여도 되는 것: 승인 후 주소의 1회용 코드 / 안 되는 것: 토큰·client secret·API 키·비밀번호
+        </div>
+      </div>
+      <div class="next-box">
+        <strong>⏭️ 다음에 할 일</strong><br>
+        ① 로그인 팝업·새로고침 유지 화면 확인 ② 다음 부팅 후 <code>logs\cafe24_refresh.log</code>에 '갱신 완료' 확인 ③ 예전 로고 파일·표지 정리 결정 ④ Cloudflare Access 정책을 Cloudflare 대시보드에서 확인 ⑤ GitHub push(오늘 커밋 <code>55bc3b0</code>, <code>768a931</code> 포함)<br>
+        ⑥ <b>[계획] fursys-solution.com 통합 검토</b> — 워드프레스(호스팅 카페24) 사이트, 별도 프로젝트 <code>E:\Antigravity\fursys-solution\</code>에서 관리 중. 광고 성과 분석을 AD MONITOR 한곳으로 모을지 검토. 착수 전 확인: 이 사이트로 오는 광고 매체·UTM, 방문·문의 전환 집계 위치, 쇼핑몰 지표와 분리한 메뉴 구성, 두 프로젝트의 수집·자격증명 분리<br>
+        &nbsp;&nbsp;※ 광고 계정은 쇼핑몰과 동일(같은 법인 사업자)하나 <b>운영상 이미 분리</b>(네이버 캠페인 '솔루션_PC'(소액, 일 예산 1만 원)·구글 캠페인 'fursys-solution'(현재 일시중지)로 각각 별도 운영) → 착수 때 AD MONITOR 현재 집계에 솔루션 캠페인이 포함되는지 확인하고, 포함·제외 기준(캠페인·광고그룹 이름)만 정하면 됨<br>
+        &nbsp;&nbsp;※ <b>핵심 목표: 유입→이탈 성과분석</b> — 견적 사이트라 매출이 아니라 방문·이탈률·페이지 이동과 <b>견적 요청 완료</b>를 성과로 봄. 확인: 견적 요청 전환은 <b>이미 세팅돼 있을 것으로 봄</b>(사용자 기억) → 세팅된 전환이 무엇인지만 확인(네이버·구글 광고 전환 설정, 웹 분석 도구 목표), 방문·이탈 데이터 출처(분석 도구 설치 여부·카페24 호스팅 통계), 광고 UTM 부착 여부<br>
+        &nbsp;&nbsp;※ <b>구글 광고는 아직 미진행</b> — 구글 Ads 캠페인 <code>fursys-solution</code>(2만 원/일·클릭수 최대화)은 세팅만 하고 일시중지. 블로그형 글을 어느 정도 작성한 뒤 <b>2027년 1분기</b>에 시작 예정 → 통합은 네이버 기준으로 먼저, 구글은 광고 시작 시점에 맞춰 연결<br>
+        &nbsp;&nbsp;※ <b>네이버는 이미 소액 진행 중</b> — 별도 캠페인 <code>솔루션_PC</code>(파워링크, 일 예산 1만 원). 12/08~12/14 노출 3,201·클릭 56·클릭률 1.75%·평균 CPC 1,141원·비용 63,879원 → 통합 첫 대상은 네이버, 착수 때 현재 집계에 이 캠페인이 쇼핑몰 지표와 섞이는지 확인<br>
+        &nbsp;&nbsp;※ <b>증액 계획</b> — 콘텐츠(블로그형 글)가 어느 정도 쌓이면 증액해서 활성화(시점 미정). 지금의 소액 단계 수치는 <b>증액 전 기준선</b>으로 보관하고, 증액 후 유입·이탈·견적 요청 변화를 비교<br>
+        &nbsp;&nbsp;※ <b>결정(12/15): 광고 성과 분석은 ads_statistics에서 한다</b> — 같은 광고 계정·수집기 재사용·접속자 권한 기능 재사용이 이유<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• 원칙: 쇼핑몰 합계에 섞지 않고 <b>'솔루션' 메뉴를 따로</b> 만든다 · ads_statistics는 워드프레스를 건드리지 않고 읽기만 한다<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• 역할 분담: 광고비·클릭·CPC·전환·유입·이탈·견적 요청 분석 = <code>ads_statistics</code> / 워드프레스 운영·블로그 글 작성 = <code>fursys-solution</code><br>
+        &nbsp;&nbsp;&nbsp;&nbsp;• 시기: 증액 때 네이버 <code>솔루션_PC</code>를 별도 메뉴로 먼저 분리, 유입·이탈 연결(워드프레스 방문 데이터)은 콘텐츠가 쌓인 뒤 — 가장 큰 작업이며 쓰는 분석 도구에 따라 난이도가 달라짐
+      </div>
+    </div>
+
+    <div class="session-box">
+      <div class="session-head">
+        <div class="session-title">📅 2026-12-01 (오후) — 11월 광고 성과 보고(슬라이드·PDF)·전 직원 공유 문서, 대행업체용 이용 안내·권한, 카페24 재인증·애널리틱스 실데이터 연결, 구글 경유 매출 집계, 대행업체 담당자 등록</div>
+        <div style="display:flex; gap:6px;">
+          <a href="ads_statistics_chat_history_20261201.html" class="log-badge primary">💬 채팅 기록 (HTML)</a>
+          <a href="ads_statistics_chat_history_20261201.md" class="log-badge success">📄 채팅 기록 (MD)</a>
+        </div>
+      </div>
+      <div class="grid-cards">
+        <div class="mini-card mc-blue">
+          <div class="t">📊 11월 광고 성과 보고 (12/02 보고용 출력물)</div>
+          • 9장 슬라이드 HTML + 인쇄용 PDF: <a href="../report/ads_statistics_report_20261202_11월광고성과보고.pdf">PDF</a> · <a href="../report/ads_statistics_report_20261202_11월광고성과보고.html">HTML</a><br>
+          • 11/1~29 vs 10/1~29: 광고비 521만 원(+9.3%), 네이버 경유 매출 3,207만 원(−16.8%), 쇼핑검색이 광고비 27%로 매출 64%<br>
+          • 검색광고 클릭 단가 PC 851→1,824원(2.1배) → <b>광고비 유지 · 노출 시간대 확대</b> 방향 도식<br>
+          • 표현 기준: '대표'·'경영 보고'·AD MONITOR·절감·'측정 불가' 등 부정 표현 삭제, 구글은 '낮은 단가 방문 채널'로 표기
+        </div>
+        <div class="mini-card mc-green">
+          <div class="t">📢 전 직원 공유 문서</div>
+          • <a href="../report/ads_statistics_report_20261201_전직원공유_11월온라인광고현황.html">11월 온라인 광고 현황 공유</a> — 발신 담당 이사, '~바랍니다' 공문 말투<br>
+          • 직원 요청(협조 사항)은 모두 삭제 → 현황·향후 일정만 (품절·신제품 일정·기업 유입 집계는 직접 진행)
+        </div>
+        <div class="mini-card mc-green">
+          <div class="t">🤝 대행업체 공유 준비</div>
+          • 이용 안내:<br>&nbsp;&nbsp;<a href="../manual/ads_statistics_manual_AD_MONITOR_운영_이용안내.html">AD_MONITOR_운영_이용안내.html</a><br> + 대시보드 'AD MONITOR 운영 › 이용 안내'(화면 캡처 6장·번호 설명, 첫 화면)<br>
+          • 대행업체 계정: 키워드 정제 보기 전용, 내부 시트·스크립트 이름·업무 리소스 링크 숨김, '월간 성과 보고서' 화면(대시보드 글자 크기)<br>
+          • 입찰 이력 차트: 마지막 입찰가 점선 연장(기록 1건 키워드도 보이게)<br>
+          • 담당자 <b>ruby0218@naver.com</b>: 권한(AD MONITOR 운영만) + Cloudflare '허용 사용자' 정책 추가
+        </div>
+        <div class="mini-card mc-amber">
+          <div class="t">🛒 카페24 재인증 · 실데이터 연결</div>
+          • 원인: 앱 권한이 저장·설치되지 않아 <code>invalid_scope</code> → 개발정보에서 운영자 권한 4개(주문·접속통계·매출통계·회원 읽기)·OIDC 끔·저장·<b>테스트 실행</b> 후 인증 성공<br>
+          • 순서 문서: <a href="../report/ads_statistics_report_20261201_카페24인증순서.html">카페24인증순서.html</a> · 도구 <code>cafe24_token_exchange.py url / "주소" / check</code><br>
+          • 실데이터 화면: 유입·방문자·구매자·상품·이동 경로·매출·구매 퍼널(쇼핑몰 퍼널) · 체류 분석은 API 미제공, 브랜드앱은 미운영 표시
+        </div>
+        <div class="mini-card mc-blue">
+          <div class="t">📈 구글 경유 실제 매출 (카페24 기준)</div>
+          • 11/1~29: 17건 · 737만 원 (광고+일반 검색), 쇼핑몰 전체 142건 · 7,390만 원<br>
+          • 10월 2,141만 원 중 10/22 대량 주문 962만 원(45%) → 제외 시 11월과 비슷<br>
+          • '구글 & 유튜브' 화면에 구글 경유 방문·주문·매출 카드 추가 (보고서에는 넣지 않음)
+        </div>
+        <div class="mini-card mc-red">
+          <div class="t">🔒 시트 공유 점검</div>
+          • 광고 성과 스프레드시트: ghkim365·opc4546·서비스계정 3개만(정상)<br>
+          • '상세페이지 FURSYS' 시트 링크 공개 → 해제 필요, 정제 시트·Looker 보고서 확인 필요
+        </div>
+      </div>
+      <div class="next-box">
+        <strong>⏭️ 다음 할 일</strong><br>
+        ① 12/02 경영 보고 PDF 출력<br>
+        ② Cloudflare 정책 Save 확인 · 미리보기로 ruby0218 화면 확인 후 담당자에게 주소·로그인 방법 전달<br>
+        ③ 대시보드 재시작 (마지막 병합 bb3b3e1 반영)<br>
+        ④ UTM 적용 (네이버 대기 233·오류 63, 구글 링크) → 광고/일반 검색 매출 분리<br>
+        ⑤ 구글 Ads 전환 액션 수정<br>
+        ⑥ 상세페이지 FURSYS 시트 링크 공개 해제<br>
+        ⑦ GitHub push (4aa2490~bb3b3e1) · 작업 공간 정리<br>
+        <span style="color:#64748b; display:block; margin-top:6px">커밋:<br>4aa2490 · 85ce149 · ad6c6af · 019421a · a864fdd · 5f388e2 · 280b9a1<br>9495bd1 · f2c4f21 · e7831e5 · c6b7868 · a31439c · c027c8b · 8438657<br>aea367f · 6813626 · 79ee474 · c917e60 · 2da9beb · bb3b3e1</span>
+      </div>
+    </div>
+
+    <div class="session-box">
+      <div class="session-head">
+        <div class="session-title">📅 2026-12-01 — 외부 주소 접속 불가(530) 복구, 터널·대시보드 재부팅 자동 실행, Cloudflare Access 이메일 로그인 적용, 대시보드 권한 연결(이메일별 메뉴), 기존 화면 카테고리 분리</div>
+        <div style="display:flex; gap:6px;">
+          <a href="ads_statistics_chat_history_20261201.html" class="log-badge primary">💬 채팅 기록 (HTML)</a>
+          <a href="ads_statistics_chat_history_20261201.md" class="log-badge success">📄 채팅 기록 (MD)</a>
+        </div>
+      </div>
+      <div class="grid-cards">
+        <div class="mini-card mc-red">
+          <div class="t">🚨 fursys-ads.ramines.com 접속 불가 (530)</div>
+          • 원인: 아침 재부팅 후 <code>cloudflared</code> 터널이 꺼져 있었음(8508 대시보드는 정상 200)<br>
+          • 조치: <code>run_ads_tunnel.bat</code> 재실행 → 외부 200 확인
+        </div>
+        <div class="mini-card mc-green">
+          <div class="t">🔁 재부팅 자동 실행</div>
+          • 터널: Windows 서비스 <strong><code>cloudflared-ads</code></strong>(자동 시작, 실패 시 10/30/60초 후 재시작, <code>--config ads-dashboard.yml</code> 명시, 로그 <code>%USERPROFILE%\.cloudflared\ads-dashboard.log</code>) — 이제 <code>run_ads_tunnel.bat</code> 실행 불필요<br>
+          • 대시보드: 작업 스케줄러 <strong><code>ads_dashboard_autostart</code></strong>(fix 로그온 +30초 → <code>run_ads_dashboard_hidden.vbs /autostart</code>, 브라우저 안 띄움, 이어서 수집기 실행) — Windows 로그인 필요<br>
+          • 실제 재시작 시험: 8508 종료 → 작업 실행 → 로컬·외부 200 · 커밋 <code>efc2622</code>
+        </div>
+        <div class="mini-card mc-blue">
+          <div class="t">🔐 Cloudflare Access 이메일 로그인</div>
+          • 정책 <strong>허용 사용자</strong>(Allow, Emails: ghkim365@gmail.com, opc4546@gmail.com, web365@naver.com)<br>
+          • 앱 <code>fursys-ads.ramines.com</code>(Self-hosted, One-time PIN) — 미로그인 접속은 302 → <code>ramines.cloudflareaccess.com</code> 로그인 화면<br>
+          • 주의: Subdomain 칸에 주소 전체를 넣으면 <code>fursys-ads.ramines.com.ramines.com</code>이 됨 → <code>fursys-ads</code>만 입력<br>
+          • 설정 순서 보고서:<br>&nbsp;&nbsp;<a href="../report/ads_statistics_report_20261201_CloudflareAccess설정순서.html">CloudflareAccess설정순서.html</a>
+        </div>
+        <div class="mini-card mc-green">
+          <div class="t">👥 대시보드 권한 연결</div>
+          • <code>data/access_control.json</code>: 인증 도메인 <code>fursys-ads.ramines.com</code>, 관리자 ghkim365·opc4546, web365 → AD MONITOR 운영만, 미등록 이메일 → 메뉴 없음<br>
+          • 사이드바에 접속 계정 표시 + 로그아웃 링크(<code>/cdn-cgi/access/logout</code>)<br>
+          • <strong>기존 AD MONITOR (전체 탭)</strong>을 AD MONITOR 운영에서 빼 <strong>기존 화면</strong> 카테고리로 분리(옛 탭 전체 노출 방지) · 커밋 <code>4f554ec</code><br>
+          • 시험: web365 → AD MONITOR 운영 5개만, ghkim365 → 관리자 메뉴까지 확인
+        </div>
+      </div>
+      <div class="next-box">
+        <strong>⏭️ 다음 할 일</strong><br>
+        ① 실제 재부팅 후 터널·대시보드 자동 실행 확인 (로그인 없이도 켜야 하면 작업을 '로그온 여부와 관계없이'로 변경 — 계정 비밀번호 저장 필요)<br>
+        ② 사람 추가 시 Cloudflare 정책 + 권한 관리 화면 두 곳 함께 수정<br>
+        ③ Cloudflare DNS 예전 <code>dashboard</code> CNAME 삭제<br>
+        ④ 11/30 남은 작업(집 PC theme.css, 카페24 재인증, 구글 전환값, 키워드 정제 테스트, UTM 오류 63건, 입찰 기록, Gemini 키)
+      </div>
+    </div>
+
     <div class="session-box">
       <div class="session-head">
         <div class="session-title">📅 2026-11-30 — 집·회사 PC 화면 폭 차이 점검, 본문 폭을 카페24처럼 화면 폭에 맞춤, 프로젝트 용량 정리(1GB→56MB), 배포 방식 검토 → Cloudflare Tunnel 외부 접속(fursys-ads.ramines.com), AD MONITOR 운영 메뉴 최상단, 좌측 상단 로고, 접속자별 권한 페이지</div>
@@ -708,7 +862,19 @@
       <input type="checkbox" id="task-renewal-access" checked>
       <span class="task-text"><a href="file:///E:/Antigravity/ads_statistics/views/access_admin.py" target="_blank">접속자별 카테고리 권한 페이지 + 미리보기(데모 모드)</a></span>
       <input type="date" class="task-date-input" id="task-renewal-access-date" value="2026-11-30">
-      <input type="text" class="task-memo-input" id="task-renewal-access-memo" value="완료 · Cloudflare Access 켠 뒤 인증 도메인 입력·실제 이메일 시험 필요" placeholder="비고/메모 입력">
+      <input type="text" class="task-memo-input" id="task-renewal-access-memo" value="완료 · 12/1 Cloudflare Access 연결·이메일별 메뉴 시험 완료" placeholder="비고/메모 입력">
+    </li>
+  <li class="task-item completed">
+      <input type="checkbox" id="task-renewal-cf-access" checked>
+      <span class="task-text"><a href="../report/ads_statistics_report_20261201_CloudflareAccess설정순서.html" target="_blank">외부 주소 이메일 로그인 (Cloudflare Access) + 기존 화면 카테고리 분리</a></span>
+      <input type="date" class="task-date-input" id="task-renewal-cf-access-date" value="2026-12-01">
+      <input type="text" class="task-memo-input" id="task-renewal-cf-access-memo" value="완료 (허용 이메일 3개, One-time PIN) · 사람 추가 시 정책+권한 화면 둘 다 수정" placeholder="비고/메모 입력">
+    </li>
+  <li class="task-item completed">
+      <input type="checkbox" id="task-renewal-autostart" checked>
+      <span class="task-text"><a href="file:///E:/Antigravity/ads_statistics/run_ads_dashboard_hidden.vbs" target="_blank">재부팅 자동 실행 (터널 서비스 cloudflared-ads + 대시보드 로그온 작업)</a></span>
+      <input type="date" class="task-date-input" id="task-renewal-autostart-date" value="2026-12-01">
+      <input type="text" class="task-memo-input" id="task-renewal-autostart-memo" value="완료 · 실제 재부팅 확인 필요, 대시보드는 Windows 로그인 후 시작" placeholder="비고/메모 입력">
     </li>
   <li class="task-item">
       <input type="checkbox" id="task-renewal-legacy-cleanup">
@@ -821,7 +987,7 @@ py -3 cafe24_token_exchange.py 방금복사한코드
     </div>
     <div class="guide-box" style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-bottom: 20px;">
       <div class="guide-step" style="color: #2563eb; font-size: 17px; margin-bottom: 12px;">📋 현재 세팅 값 (2026-11-30 기준)</div>
-      <table style="width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 6px;"><tr><th style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left;">항목</th><th style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left;">값</th><th style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left;">비고</th></tr><tr><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">외부 주소</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>https://fursys-ads.ramines.com</code></td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">처음엔 dashboard.ramines.com → 당일 이름 변경</td></tr><tr><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">도메인 / Cloudflare 계정</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>ramines.com</code> (n8n2.ramines.com과 같은 계정·영역)</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">네임서버 elijah.ns.cloudflare.com 등 Cloudflare 관리</td></tr><tr><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">터널 이름 / ID</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>ads-dashboard</code> / <code>994e53f7-e834-40e6-b1b1-eb8250d18b9c</code></td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">2026-11-30 17:13 생성</td></tr><tr><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">터널 설정 파일</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>C:\Users\fix\.cloudflared\ads-dashboard.yml</code></td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">n8n용 <code>config.yml</code>과 <strong>별개</strong></td></tr><tr><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">터널 인증 파일</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>C:\Users\fix\.cloudflared\994e53f7-….json</code></td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">⚠️ 비밀번호와 같음 — 공유·Git 업로드 금지</td></tr><tr><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">계정 인증서</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>C:\Users\fix\.cloudflared\cert.pem</code></td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>cloudflared tunnel login</code>으로 생성(터널 만들기·DNS 연결에 필요)</td></tr><tr><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">cloudflared 프로그램</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>C:\Program Files (x86)\cloudflared\cloudflared.exe</code></td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">버전 2026.11.2</td></tr><tr><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">터널 실행 파일</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>E:\Antigravity\ads_statistics\run_ads_tunnel.bat</code></td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">반드시 CRLF 줄바꿈(아래 오류 해결 참고)</td></tr><tr><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">연결 대상</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>http://localhost:8508</code> (app.py)</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>.streamlit/config.toml</code>의 address=localhost 그대로 둬도 됨</td></tr></table>
+      <table style="width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 6px;"><tr><th style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left;">항목</th><th style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left;">값</th><th style="background: #f1f5f9; border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left;">비고</th></tr><tr><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">외부 주소</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>https://fursys-ads.ramines.com</code></td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">처음엔 dashboard.ramines.com → 당일 이름 변경</td></tr><tr><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">도메인 / Cloudflare 계정</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>ramines.com</code> (n8n2.ramines.com과 같은 계정·영역)</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">네임서버 elijah.ns.cloudflare.com 등 Cloudflare 관리</td></tr><tr><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">터널 이름 / ID</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>ads-dashboard</code> / <code>994e53f7-e834-40e6-b1b1-eb8250d18b9c</code></td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">2026-11-30 17:13 생성</td></tr><tr><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">터널 설정 파일</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>C:\Users\fix\.cloudflared\ads-dashboard.yml</code></td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">n8n용 <code>config.yml</code>과 <strong>별개</strong></td></tr><tr><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">터널 인증 파일</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>C:\Users\fix\.cloudflared\994e53f7-….json</code></td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">⚠️ 비밀번호와 같음 — 공유·Git 업로드 금지</td></tr><tr><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">계정 인증서</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>C:\Users\fix\.cloudflared\cert.pem</code></td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>cloudflared tunnel login</code>으로 생성(터널 만들기·DNS 연결에 필요)</td></tr><tr><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">cloudflared 프로그램</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>C:\Program Files (x86)\cloudflared\cloudflared.exe</code></td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">버전 2026.11.2</td></tr><tr><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">터널 실행 파일</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>E:\Antigravity\ads_statistics\run_ads_tunnel.bat</code></td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">반드시 CRLF 줄바꿈(아래 오류 해결 참고) · <strong>12/1부터 Windows 서비스 <code>cloudflared-ads</code>로 자동 실행 → bat 실행 불필요</strong>(재시작: 관리자 PowerShell <code>Restart-Service cloudflared-ads</code>)</td></tr><tr><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">로그인 보호 (12/1)</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">Cloudflare Access 앱 <code>fursys-ads.ramines.com</code> + 정책 <code>허용 사용자</code></td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">One-time PIN(이메일 코드) · 로그아웃 <code>/cdn-cgi/access/logout</code></td></tr><tr><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;">연결 대상</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>http://localhost:8508</code> (app.py)</td><td style="border: 1px solid #cbd5e1; padding: 8px 10px; vertical-align: top;"><code>.streamlit/config.toml</code>의 address=localhost 그대로 둬도 됨</td></tr></table>
     </div>
     <div class="guide-box" style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-bottom: 20px;">
       <div class="guide-step" style="color: #2563eb; font-size: 17px; margin-bottom: 12px;">1️⃣단계: cloudflared 설치 · Cloudflare 계정 로그인 (PC당 최초 1회)</div>
