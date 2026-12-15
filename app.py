@@ -23,11 +23,11 @@ from views import (access_admin, agency_guide, attribution, bid_monitor, cafe24_
                    utm, waste_keywords)
 
 _BRAND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui", "brand")
-st.set_page_config(page_title="AD MONITOR", page_icon=os.path.join(_BRAND, "admonitor-mark-square.svg"), layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="AD MONITOR", page_icon=os.path.join(_BRAND, "admonitor-favicon.png"), layout="wide", initial_sidebar_state="expanded")
 keep_filter_state()
 # 좌측 상단 로고 (사이드바 펼침: 로고+글자 / 접힘: 심볼만)
-st.logo(os.path.join(_BRAND, "admonitor-lockup-on-dark.svg"), size="large",
-        icon_image=os.path.join(_BRAND, "admonitor-mark-square.svg"))
+st.logo(os.path.join(_BRAND, "admonitor-lockup-new-on-dark.svg"), size="large",
+        icon_image=os.path.join(_BRAND, "admonitor-favicon.png"))
 
 
 def C(key, title, fn):
@@ -98,6 +98,9 @@ sections = {
 # ── 접속자별 메뉴 권한 (core/access.py · 설정은 관리자 > 접속자 권한 관리) ──
 _acfg = access.load_config()
 _real_user = access.current_user(_acfg)
+if _real_user["kind"] in ("local_setup", "local_locked"):  # 이 PC 접속도 로그인해야 열린다
+    access.render_local_login(_real_user, _acfg)
+    st.stop()
 nav.SECTION_NAMES = list(sections)
 # 미리보기(데모 모드): 관리자가 권한 관리 화면에서 고른 사람 기준으로 메뉴를 보여 준다 (설정 파일은 안 바뀜)
 _preview = st.session_state.get("am_preview") if access.is_admin(_real_user, _acfg) else None
@@ -128,6 +131,9 @@ with st.sidebar:
                    "[로그아웃](/cdn-cgi/access/logout)")
     else:
         st.caption(f"👤 {_real_user['name']}")
+        if _real_user["kind"] == "local" and st.button("로그아웃", key="local_logout"):
+            access.local_logout()
+            st.rerun()
 
 if _preview:
     with st.sidebar:
