@@ -83,6 +83,8 @@ def current_user(cfg: dict) -> dict:
         lg = cfg.get("local_login")
         if not lg:
             return {"kind": "local_setup", "email": "", "name": "계정 만들기 필요"}
+        if st.session_state.get("local_authed") != lg["id"] and _cookie_ok(lg["id"]):
+            st.session_state["local_authed"] = lg["id"]
         if st.session_state.get("local_authed") != lg["id"]:
             return {"kind": "local_locked", "email": "", "name": "로그인 필요"}
         return {"kind": "local", "email": "", "name": f"{lg['id']} (관리자)"}
@@ -120,6 +122,31 @@ def _hash_pw(pw: str, salt: str) -> str:
     return hashlib.pbkdf2_hmac("sha256", pw.encode("utf-8"), bytes.fromhex(salt), 200_000).hex()
 
 
+_COOKIE = "am_local_auth"
+_REMEMBER_SEC = 12 * 3600  # 로그인 유지 시간 (새로고침해도 유지, 서버를 재시작하면 다시 로그인)
+
+
+@st.cache_resource
+def _remembered() -> dict:
+    return {}  # {토큰: 만료 시각} — 서버 메모리에만 있고 파일에는 남기지 않는다
+
+
+def _cookie_ok(login_id: str) -> bool:
+    tok = st.context.cookies.get(_COOKIE) or ""
+    mem = _remembered()
+    exp = mem.get(tok)
+    if exp and exp > time.time() and tok.split(".", 1)[0] == hashlib.sha256(login_id.encode()).hexdigest()[:8]:
+        return True
+    return False
+
+
+def _remember_js() -> str:
+    login_id = st.session_state["local_authed"]
+    tok = hashlib.sha256(login_id.encode()).hexdigest()[:8] + "." + secrets.token_urlsafe(24)
+    _remembered()[tok] = time.time() + _REMEMBER_SEC
+    return (f"<script>window.parent.document.cookie='{_COOKIE}={tok}; max-age={_REMEMBER_SEC}; path=/; SameSite=Strict';</script>")
+
+
 @st.cache_resource
 def _fail_state() -> dict:
     return {"n": 0, "until": 0.0}  # 프로세스 전체 공용 (새로고침해도 초기화되지 않음)
@@ -130,6 +157,13 @@ _GATE_CSS = """<style>
 [data-testid="stHeader"], [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] { display: none; }
 div[data-testid="stModal"] > div:first-child, div[role="dialog"] ~ div { backdrop-filter: blur(6px); }
 </style>"""
+
+
+def _finish_login():
+    import streamlit.components.v1 as components
+    components.html(_remember_js(), height=0)
+    time.sleep(1.0)  # 브라우저가 쿠키를 심을 시간
+    st.rerun()
 
 
 @st.dialog("AD MONITOR 관리자 인증", dismissible=False)
@@ -157,7 +191,7 @@ def _login_dialog(user: dict, cfg: dict):
             cfg["local_login"] = {"id": uid.strip(), "salt": salt, "hash": _hash_pw(pw, salt)}
             save_config(cfg)
             st.session_state["local_authed"] = uid.strip()
-            st.rerun()
+            _finish_login()
         return
     wait = fs["until"] - time.time()
     if wait > 0:
@@ -168,7 +202,7 @@ def _login_dialog(user: dict, cfg: dict):
     if ok:
         fs["n"] = 0
         st.session_state["local_authed"] = lg["id"]
-        st.rerun()
+        _finish_login()
     fs["n"] += 1
     if fs["n"] >= 5:  # 4자리 비밀번호 대비: 연속 5회 실패 시 60초 잠금
         fs["n"], fs["until"] = 0, time.time() + 60
@@ -184,4 +218,6 @@ def render_local_login(user: dict, cfg: dict):
 
 
 def local_logout():
+    tok = st.context.cookies.get(_COOKIE) or ""
+    _remembered().pop(tok, None)
     st.session_state.pop("local_authed", None)

@@ -47,6 +47,9 @@ goto check_port
 :: /autostart (logon scheduled task "ads_dashboard_autostart"): don't pop up a browser
 if /i not "%~1"=="/autostart" start "" "http://localhost:8508"
 
+:: 3-1. Keep the Cafe24 refresh token alive (it expires after 2 weeks unused) - log: logs\cafe24_refresh.log
+python cafe24_token_refresh.py >> "logs\cafe24_refresh.log" 2>&1
+
 :: 4. Collect recent ads data after the dashboard is up (output saved to logs\collector_last_run.log)
 echo ===== %date% %time% ===== > "logs\collector_last_run.log"
 python naver_ads_collector.py >> "logs\collector_last_run.log" 2>&1
