@@ -201,6 +201,32 @@
   <div id="log-tab" class="tab-content active">
     <h2>📝 프로젝트 작업 일지 (일자별 요약 및 채팅 기록)</h2>
 
+    <div class="session-box" id="log-20261221">
+      <div class="session-head">
+        <div class="session-title">📅 2026-12-21 — run_ads_dashboard_hidden.vbs 미실행 복구(.venv_%USERNAME% 최우선), .venv_fix 필수 패키지 일괄 설치</div>
+        <div style="display:flex; gap:6px;">
+          <a href="ads_statistics_chat_history_20261221.html" class="log-badge primary">💬 채팅 기록 (HTML)</a>
+          <a href="ads_statistics_chat_history_20261221.md" class="log-badge success">📄 채팅 기록 (MD)</a>
+        </div>
+      </div>
+      <div class="grid-cards">
+        <div class="mini-card mc-blue">
+          <div class="t">🔧 배치파일 가상환경 탐색 순서 수정</div>
+          • 원인: 집 PC(<code>fix</code>)에 <code>.venv_Administrator</code> 폴더가 함께 존재해 1순위 고정 조건에 걸렸고, base Python 경로 불일치(<code>ModuleNotFoundError: encodings</code>)로 Streamlit이 즉시 종료됨<br>
+          • 조치: <code>run_ads_dashboard_hidden.bat</code>에서 <code>.venv_%USERNAME%</code>을 최우선으로 변경 → 집(<code>fix</code>)·회사(<code>Administrator</code>/<code>GHKIM</code>) 모두 자동 인식 및 <code>localhost:8508</code> Listen 복구
+        </div>
+        <div class="mini-card mc-green">
+          <div class="t">📦 .venv_fix 필수 패키지 일괄 설치</div>
+          • 대시보드 로드 시 발생한 <code>plotly</code>, <code>google.oauth2</code> 누락 오류 해결<br>
+          • <code>plotly</code>, <code>google-auth</code>, <code>google-auth-oauthlib</code>, <code>google-auth-httplib2</code>, <code>google-api-python-client</code>, <code>gspread</code>, <code>google-genai</code>, <code>openpyxl</code>, <code>python-dotenv</code> 설치 완료
+        </div>
+      </div>
+      <div class="next-box">
+        <strong>⏭️ 다음에 할 일</strong><br>
+        ① <code>run_ads_dashboard_hidden.bat</code> 수정사항 Git 커밋·푸시 ② 회사 PC <code>git pull</code> 후 자동 인식 확인 ③ 12/15 이월 항목(로그인 팝업 확인, <code>cafe24_refresh.log</code> 확인, 예전 로고 정리, Cloudflare Access 정책 확인, <code>fursys-solution.com</code> 통합 검토) 진행
+      </div>
+    </div>
+
     <div class="session-box" id="log-20261215">
       <div class="session-head">
         <div class="session-title">📅 2026-12-15 — 새 로고(파비콘·사이드바), 이 PC 접속 4자리 로그인 팝업, 카페24 토큰 만료 확인·재인증·시작 때 자동 갱신</div>

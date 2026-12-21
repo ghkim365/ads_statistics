@@ -10,12 +10,12 @@ set "USER_ENV="
 cd /d "%~dp0"
 set "ROOT_DIR=E:\Antigravity"
 
-if exist "%ROOT_DIR%\.venv_Administrator\Scripts\activate.bat" (
+if exist "%ROOT_DIR%\.venv_%USERNAME%\Scripts\activate.bat" (
+    set "USER_ENV=.venv_%USERNAME%"
+) else if exist "%ROOT_DIR%\.venv_Administrator\Scripts\activate.bat" (
     set "USER_ENV=.venv_Administrator"
 ) else if exist "%ROOT_DIR%\.venv_GHKIM\Scripts\activate.bat" (
     set "USER_ENV=.venv_GHKIM"
-) else if exist "%ROOT_DIR%\.venv_%USERNAME%\Scripts\activate.bat" (
-    set "USER_ENV=.venv_%USERNAME%"
 )
 
 if not "%USER_ENV%"=="" (
@@ -45,7 +45,7 @@ goto check_port
 
 :port_opened
 :: /autostart (logon scheduled task "ads_dashboard_autostart"): don't pop up a browser
-if /i not "%~1"=="/autostart" start "" "http://localhost:8508"
+if /i not "%~1"=="/autostart" explorer "http://localhost:8508"
 
 :: 3-1. Keep the Cafe24 refresh token alive (it expires after 2 weeks unused) - log: logs\cafe24_refresh.log
 python cafe24_token_refresh.py >> "logs\cafe24_refresh.log" 2>&1
